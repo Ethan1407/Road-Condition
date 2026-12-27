@@ -1,5 +1,5 @@
 {
- "at": "2026-12-27T22:09:10+08:00",
+ "at": "2026-12-27T22:21:41+08:00",
  "sources": [
   {
    "id": "heo",
@@ -56,15 +56,6 @@
    "enabled": true,
    "ok": true,
    "count": 18
-  },
-  {
-   "id": "tytraffic",
-   "name": "桃園市交通局",
-   "enabled": true,
-   "ok": false,
-   "count": 0,
-   "error": "連線失敗：fetch failed，UND_ERR_CONNECT_TIMEOUT",
-   "fails": 2
   },
   {
    "id": "tydaxi",
