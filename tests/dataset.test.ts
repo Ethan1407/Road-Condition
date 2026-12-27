@@ -21,6 +21,10 @@ describe("資料集", () => {
   it("未審核的資料混進正式資料夾會失敗", () => { put("closures", draft()); expect(() => load()).toThrow("只能放已審核"); });
   it("測試資料混進 data 會失敗", () => { put("closures", closure()); expect(() => load(false, false)).toThrow("測試資料"); });
   it("被取代的公告必須存在", () => { put("closures", closure({ supersedes: ["test-x"] })); expect(() => load()).toThrow("找不到被取代的公告"); });
+  it("被取代的舊公告還是草稿時，正式建置照常通過", () => {
+    put("closures", closure({ supersedes: ["test-old"] })); put("drafts/closures", draft({ id: "test-old", status: "cancelled" }));
+    expect(load().closures.map((c) => c.id)).toEqual(["test-c"]);
+  });
   it("草稿模式會檢查活動與封路狀態一致", () => { put("drafts/events", event({ closureStatus: "announced" })); expect(() => load(true)).toThrow("closureStatus"); });
   it("活動先核准、封路未核准時，顯示尚未公布", () => {
     put("events", event({ closureStatus: "announced", startDate: "2026-12-31" })); put("drafts/closures", draft({ eventId: "test-e" }));

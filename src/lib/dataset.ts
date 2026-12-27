@@ -28,16 +28,19 @@ export function loadDataset(root: string, opts: { drafts: boolean; allowTest?: b
   const de = opts.drafts ? readDir(path.join(draftRoot, "events"), eventSchema, errors) : [];
   for (const c of dc) if (c.verification === "verified") errors.push(`${c.id}：草稿不能標成已審核`);
   let allC = [...closures, ...dc], allE = [...events, ...de];
-  if (!opts.drafts) [allC, allE] = withoutPending(allC, allE);
+  if (!opts.drafts) [allC, allE] = withoutPending(allC, allE, new Set(readDir(path.join(draftRoot, "closures"), closureSchema, []).map((c) => c.id)));
   check(allC, allE, errors, opts.allowTest ?? false);
   if (errors.length) throw new Error("資料有問題：\n\n" + errors.join("\n\n"));
   return { closures: allC, events: allE, draftIds: [...dc, ...de].map((x) => x.id) };
 }
 
 /** 活動和封路分開審核：另一邊還沒核准時，先當成沒有那筆資料，而不是讓建置失敗。 */
-function withoutPending(closures: Closure[], events: SportsEvent[]): [Closure[], SportsEvent[]] {
+function withoutPending(closures: Closure[], events: SportsEvent[], draftIds: Set<string>): [Closure[], SportsEvent[]] {
   const eid = new Set(events.map((e) => e.id));
-  const c = closures.map((x) => (x.eventId && !eid.has(x.eventId) ? { ...x, eventId: undefined } : x));
+  const c = closures.map((x) => ({
+    ...x, eventId: x.eventId && eid.has(x.eventId) ? x.eventId : undefined,
+    supersedes: x.supersedes?.filter((id) => !draftIds.has(id)), // 舊公告還是草稿，本來就不會公開
+  }));
   const e = events.map((x) => {
     if (x.closureStatus !== "announced" && x.closureStatus !== "estimated") return x;
     return { ...x, closureStatus: closureStatusOf(x.id, c) ?? ("not_announced" as const) };
