@@ -1,15 +1,6 @@
 {
- "at": "2026-12-27T21:24:59+08:00",
+ "at": "2026-12-27T21:27:34+08:00",
  "sources": [
-  {
-   "id": "pbs",
-   "name": "警廣即時路況",
-   "enabled": true,
-   "ok": false,
-   "count": 1000,
-   "error": "連線失敗：fetch failed，ETIMEDOUT",
-   "fails": 1
-  },
   {
    "id": "heo",
    "name": "臺北市水利處",

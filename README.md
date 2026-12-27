@@ -22,9 +22,12 @@
 ## 收集資料
 
     npm run collect:events     # 全台賽事
-    npm run collect:closures   # 雙北桃園施工與管制
+    npm run collect:closures   # 臺北、新北機關公告
+    npm run update             # 取得 GitHub 最新草稿，再抓警廣路況
 
-GitHub 每天早上 5 點多也會自動執行一次（`.github/workflows/collect.yml`），新草稿會直接提交到 `main`。審核前先執行 `git pull` 取得最新草稿。要手動執行，到 GitHub 的 Actions 頁面，選「每天收集資料」，按 Run workflow。
+**審核前先執行 `npm run update`。** 警廣從 GitHub 連不上，只能在自己的電腦上抓；超過 2 天沒抓，審核頁會提醒。
+
+GitHub 每天早上 5 點多也會自動執行一次（`.github/workflows/collect.yml`），新草稿會直接提交到 `main`。要手動執行，到 GitHub 的 Actions 頁面，選「每天收集資料」，按 Run workflow。
 
 只會新增或更新 `data/drafts/` 和 `data/status/`，不會改已核准的資料。
 

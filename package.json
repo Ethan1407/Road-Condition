@@ -13,6 +13,8 @@
     "collect:events": "node scripts/collect-events.ts",
     "collect:report": "node scripts/collect-report.ts",
     "collect:guard": "node scripts/collect-guard.ts",
+    "update": "node scripts/collect-pbs.ts --pull",
+    "collect:pbs": "node scripts/collect-pbs.ts",
     "unverified": "node scripts/sync-unverified.ts",
     "collect:closures": "node scripts/collect-closures.ts",
     "roads": "node scripts/build-roads.ts",
