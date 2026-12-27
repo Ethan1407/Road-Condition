@@ -1,0 +1,41 @@
+{
+ "excerpt": "「大直橋下U型防汛道路汽車道路面銑鋪及標線復原」及 「迎風河濱公園7號疏散門前方至足球場兩側巡防道路面銑鋪及標線復原」 銑鋪工程 施工封閉\n為優化河濱公園自行車道及汽機車道,北市水利處預計於8/23晚間22時至8/24下午18時(遇雨順延至8/27-28)辦理「大直橋下及迎風河濱公園7號疏散門前方至足球場兩側防汛道路路面銑鋪加鋪」,屆時將進行汽機車道封閉;\n施工期間將封閉-「基7疏散門」、「大直橋下U型防汛道路汽車道路面」及「迎風河濱公園7號疏散門前方至足球場兩側巡防道路」等,以利施工;",
+ "issues": [
+  "公告有好幾段日期，請看片段填寫",
+  "請對照原公告的起訖點畫線"
+ ],
+ "closure": {
+  "id": "2026-08-21-heo-5fb03022b58368ce",
+  "title": "大直橋下U型防汛道路汽車道路面銑鋪及標線復原",
+  "category": "riverside",
+  "status": "confirmed",
+  "basis": "government",
+  "severity": "partial",
+  "bicycleAccess": "unknown",
+  "windows": [],
+  "segments": [
+   {
+    "name": "大直橋下U型防汛道路汽車道路面銑鋪及標線復原",
+    "geometry": null,
+    "problem": "請依公告的起訖點畫線",
+    "extent": "approximate",
+    "level": "riverside",
+    "direction": "unknown"
+   }
+  ],
+  "city": [
+   "taipei"
+  ],
+  "sources": [
+   {
+    "name": "臺北市水利處",
+    "url": "https://heo.gov.taipei/News_Content.aspx?n=1FE45A3FEA3D194E&sms=72544237BBE4C5F6&s=5FB03022B58368CE",
+    "publishedAt": "2026-08-21",
+    "fetchedAt": "2026-12-27T21:49:27+08:00",
+    "readFrom": [
+     "text"
+    ]
+   }
+  ]
+ }
+}

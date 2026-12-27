@@ -1,0 +1,46 @@
+{
+ "excerpt": "「彩虹河濱公園河道區麥帥二橋下至下游網球場旁自行車道」 11/29-12/1 因施工封閉\n為優化河濱公園自行車道及汽機車道,北市水利處將於11/29晚間21時至12/1下午18時止(遇雨順延),進行「彩虹河濱公園河道區麥帥二橋下至下游網球場旁自行車道路面銑鋪及標線復原」工程作業,屆時將封閉部分車道;",
+ "issues": [
+  "時間是程式從文字讀出，請對照片段",
+  "請對照原公告的起訖點畫線"
+ ],
+ "closure": {
+  "id": "2026-11-20-heo-75969ff123ddc0ec",
+  "title": "彩虹河濱公園河道區麥帥二橋下至下游網球場旁自行車道",
+  "category": "riverside",
+  "status": "confirmed",
+  "basis": "government",
+  "severity": "partial",
+  "bicycleAccess": "unknown",
+  "windows": [
+   {
+    "start": "2026-11-29T21:00:00+08:00",
+    "end": "2026-12-01T18:00:00+08:00"
+   }
+  ],
+  "segments": [
+   {
+    "name": "彩虹河濱公園河道區麥帥二橋下至下游網球場旁自行車道",
+    "geometry": null,
+    "problem": "請依公告的起訖點畫線",
+    "extent": "approximate",
+    "level": "riverside",
+    "direction": "unknown"
+   }
+  ],
+  "city": [
+   "taipei"
+  ],
+  "sources": [
+   {
+    "name": "臺北市水利處",
+    "url": "https://heo.gov.taipei/News_Content.aspx?n=1FE45A3FEA3D194E&sms=72544237BBE4C5F6&s=75969FF123DDC0EC",
+    "publishedAt": "2026-11-20",
+    "fetchedAt": "2026-12-27T21:49:27+08:00",
+    "readFrom": [
+     "text"
+    ]
+   }
+  ]
+ }
+}

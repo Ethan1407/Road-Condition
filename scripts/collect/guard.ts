@@ -1,7 +1,7 @@
 // 自動提交前的把關。草稿會直接公開，沒有人先看過。
 import type { SportsEvent } from "../../src/lib/schema.ts";
 import type { CollectStatus } from "../../src/lib/event-draft.ts";
-import { scrub } from "./pbs.ts";
+import { NAME_FIRST, NAMED, scrub } from "./pbs.ts";
 
 const PRIVATE = [/(?<![\d./=_-])(?:\+?886[-\s]?|0)(?:9\d{2}[-\s]?\d{3}[-\s]?\d{3}|[2-8]\d?[-\s)]\s?\d{3,4}[-\s]?\d{3,4})(?!\d)/, /[\w.+-]+@[\w-]+\.[a-z]{2,}/i];
 /** 主辦欄位只有兩三個字時多半是人名，不收 */
@@ -17,7 +17,7 @@ export function guard(changes: string, read: (file: string) => string): string[]
     if (!/^data\/(drafts|status|unverified)\/[\w/.-]+\.json$/.test(file) || file.includes("..")) return [`不能自動修改：${file}`];
     if (code === "D" && file.startsWith("data/unverified/")) return []; // 核准、退回後要移除
     if (!["M", "A", "??"].includes(code)) return [`只能新增或修改，不能 ${code}：${file}`];
-    return strings(JSON.parse(read(file))).some((s) => !/^https?:/.test(s) && PRIVATE.some((r) => r.test(s))) ? [`可能含有電話或信箱：${file}`] : [];
+    return strings(JSON.parse(read(file))).some((s) => !/^https?:/.test(s) && (PRIVATE.some((r) => r.test(s)) || new RegExp(NAMED.source.replace("|(?=[\\s,，、(（]|$)", ""), "u").test(s) || new RegExp(NAME_FIRST.source, "u").test(s))) ? [`可能含有電話、信箱或姓名：${file}`] : [];
   });
 }
 type Src = CollectStatus["sources"];

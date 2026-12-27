@@ -1,0 +1,41 @@
+{
+ "excerpt": "成蘆橋分隔島拆除工程 分階段封閉匝道 12/7起夜間施工至明年1/15\n施工時間為每晚10時至翌日清晨6時,分兩階段實施交通管制,籲請用路人留意管制時段及行車動線。\n施工日期及行車動線如下: ‧第一階段12月7日至明年1月4日:封閉成蘆橋往蘆洲方向、通往環堤大道之匝道,主橋段佔用外側一車道及機車道,僅保留內側一車道通行,往環堤大道的車輛請依現場告示改道。\n‧第二階段明年1月5日至1月15日:封閉蘆洲端環堤大道往五股方向上橋匝道至汽機車分隔島終點處,由三民路上橋的車輛通過施工區域後,即恢復原有兩線汽車道及兩線機車道行駛;",
+ "issues": [
+  "公告沒有寫明時間，請看片段填寫",
+  "請對照原公告的起訖點畫線"
+ ],
+ "closure": {
+  "id": "2026-12-05-ntpw-aa059e508e36f9f56d5c08d9ef40a781",
+  "title": "成蘆橋分隔島拆除工程 分階段封閉匝道 12/7起夜間施工至明年1/15",
+  "category": "roadwork",
+  "status": "confirmed",
+  "basis": "government",
+  "severity": "unknown",
+  "bicycleAccess": "unknown",
+  "windows": [],
+  "segments": [
+   {
+    "name": "成蘆橋分隔島拆除工程 分階段封閉匝道 12/7起夜間施工至明年1/15",
+    "geometry": null,
+    "problem": "請依公告的起訖點畫線",
+    "extent": "approximate",
+    "level": "ground",
+    "direction": "unknown"
+   }
+  ],
+  "city": [
+   "new_taipei"
+  ],
+  "sources": [
+   {
+    "name": "新北市工務局",
+    "url": "https://www.publicwork.ntpc.gov.tw/home.jsp?id=d127e0ce0f4f407b&act=be4f48068b2b0031&dataserno=aa059e508e36f9f56d5c08d9ef40a781",
+    "publishedAt": "2026-12-05",
+    "fetchedAt": "2026-12-27T21:49:27+08:00",
+    "readFrom": [
+     "text"
+    ]
+   }
+  ]
+ }
+}

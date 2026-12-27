@@ -1,0 +1,41 @@
+{
+ "excerpt": "115年天母SOGO週年慶登場 士林警加強管制維護交通秩序\n相關重點如下: 一、開幕日(12月2日)及假日(12月5-6、12、13日)10時至22時,於中山北路與德行西路口、中山北路6段75巷口、SOGO天母店周邊、中山北路與忠誠路口、福華路與德行西路口及天母SOGO百貨停車場北側出口實施彈性交通管制。\n二、平日上述路段重點時段(15時至22時)進行彈性交通管制。",
+ "issues": [
+  "公告有好幾段日期，請看片段填寫",
+  "請對照原公告的起訖點畫線"
+ ],
+ "closure": {
+  "id": "2026-11-28-td-e49aa698bc2abe4e",
+  "title": "115年天母SOGO週年慶登場 士林警加強管制維護交通秩序",
+  "category": "event",
+  "status": "confirmed",
+  "basis": "government",
+  "severity": "unknown",
+  "bicycleAccess": "unknown",
+  "windows": [],
+  "segments": [
+   {
+    "name": "115年天母SOGO週年慶登場 士林警加強管制維護交通秩序",
+    "geometry": null,
+    "problem": "請依公告的起訖點畫線",
+    "extent": "approximate",
+    "level": "ground",
+    "direction": "unknown"
+   }
+  ],
+  "city": [
+   "taipei"
+  ],
+  "sources": [
+   {
+    "name": "臺北市交通警察大隊",
+    "url": "https://td.police.gov.taipei/News_Content.aspx?n=B19CFD7B4346611D&sms=72544237BBE4C5F6&s=E49AA698BC2ABE4E",
+    "publishedAt": "2026-11-28",
+    "fetchedAt": "2026-12-27T21:49:27+08:00",
+    "readFrom": [
+     "text"
+    ]
+   }
+  ]
+ }
+}

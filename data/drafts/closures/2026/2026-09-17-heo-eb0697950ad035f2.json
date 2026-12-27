@@ -1,0 +1,46 @@
+{
+ "excerpt": "「木新路二段79巷12弄(含道南橋下)至43巷25號九桶花圃水防道路」 9/18因施工封閉 請駕駛人改道通行\n北市水利處表示,「木新路二段79巷12弄(含道南橋下)至43巷25號九桶花圃水防道路」計畫於115年9月18日上午8時至下午6時進行汽機車道路面銑刨加鋪工程(遇雨順延)。\n考量施工期間有重型機具進出,為維護安全,此路段將全面封閉以利施工,請行經此路段的民眾配合改道通行。",
+ "issues": [
+  "時間是程式從文字讀出，請對照片段",
+  "請對照原公告的起訖點畫線"
+ ],
+ "closure": {
+  "id": "2026-09-17-heo-eb0697950ad035f2",
+  "title": "木新路二段79巷12弄(含道南橋下)至43巷25號九桶花圃水防道路",
+  "category": "riverside",
+  "status": "confirmed",
+  "basis": "government",
+  "severity": "full",
+  "bicycleAccess": "unknown",
+  "windows": [
+   {
+    "start": "2026-09-18T08:00:00+08:00",
+    "end": "2026-09-18T18:00:00+08:00"
+   }
+  ],
+  "segments": [
+   {
+    "name": "木新路二段79巷12弄(含道南橋下)至43巷25號九桶花圃水防道路",
+    "geometry": null,
+    "problem": "請依公告的起訖點畫線",
+    "extent": "approximate",
+    "level": "riverside",
+    "direction": "unknown"
+   }
+  ],
+  "city": [
+   "taipei"
+  ],
+  "sources": [
+   {
+    "name": "臺北市水利處",
+    "url": "https://heo.gov.taipei/News_Content.aspx?n=1FE45A3FEA3D194E&sms=72544237BBE4C5F6&s=EB0697950AD035F2",
+    "publishedAt": "2026-09-17",
+    "fetchedAt": "2026-12-27T21:49:27+08:00",
+    "readFrom": [
+     "text"
+    ]
+   }
+  ]
+ }
+}

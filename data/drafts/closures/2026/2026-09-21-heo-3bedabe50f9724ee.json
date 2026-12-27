@@ -1,0 +1,46 @@
+{
+ "excerpt": "文山區恆光街這段水防道路9/23施工封路 請汽機車提前改道\n北市水利處表示,因應施工「恆光街30巷17號至恆光街61巷底水防道路」將於115年9月23日上午8時至下午6時,進行汽機車道路面銑刨加鋪工程(遇雨順延)。\n考量施工期間有重型機具進出,為維護安全,此路段將全面封閉以利施工,請行經此路段的民眾配合改道通行。",
+ "issues": [
+  "時間是程式從文字讀出，請對照片段",
+  "請對照原公告的起訖點畫線"
+ ],
+ "closure": {
+  "id": "2026-09-21-heo-3bedabe50f9724ee",
+  "title": "文山區恆光街這段水防道路9/23施工封路 請汽機車提前改道",
+  "category": "riverside",
+  "status": "confirmed",
+  "basis": "government",
+  "severity": "full",
+  "bicycleAccess": "unknown",
+  "windows": [
+   {
+    "start": "2026-09-23T08:00:00+08:00",
+    "end": "2026-09-23T18:00:00+08:00"
+   }
+  ],
+  "segments": [
+   {
+    "name": "文山區恆光街這段水防道路9/23施工封路 請汽機車提前改道",
+    "geometry": null,
+    "problem": "請依公告的起訖點畫線",
+    "extent": "approximate",
+    "level": "riverside",
+    "direction": "unknown"
+   }
+  ],
+  "city": [
+   "taipei"
+  ],
+  "sources": [
+   {
+    "name": "臺北市水利處",
+    "url": "https://heo.gov.taipei/News_Content.aspx?n=1FE45A3FEA3D194E&sms=72544237BBE4C5F6&s=3BEDABE50F9724EE",
+    "publishedAt": "2026-09-21",
+    "fetchedAt": "2026-12-27T21:49:27+08:00",
+    "readFrom": [
+     "text"
+    ]
+   }
+  ]
+ }
+}

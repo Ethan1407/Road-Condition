@@ -1,0 +1,41 @@
+{
+ "excerpt": "2026第26屆牯嶺街書香創意市集 相關道路交通管制資訊看這邊!\n南門口社區發展協會訂於115年12月12日(六)10時至20時及12月13日(日)10時至17時於牯嶺街舉辦「2026第二十六屆牯嶺街書香創意市集」活動,交通管制資訊如下:一、管制路段:臺北市中正區牯嶺街(南海路至寧波西街段)。\n二、管制時間:115年12月11(五)20時至12月13日(日)22時。\n三、管制期間牯嶺街(南海路至寧波西街段)全線封閉,管制路段停車格位暫停開放使用(依本市停車管理工程處公告)、周邊公車站位取消停靠並改道行駛(依本市公共運輸處公告),請民眾至鄰近站位候車或於改道動線上之現有站位乘車,相關公告請民眾多加留意。",
+ "issues": [
+  "公告有好幾段日期，請看片段填寫",
+  "請對照原公告的起訖點畫線"
+ ],
+ "closure": {
+  "id": "2026-12-10-td-62dfafd3e943f907",
+  "title": "2026第26屆牯嶺街書香創意市集 相關道路交通管制資訊看這邊!",
+  "category": "event",
+  "status": "confirmed",
+  "basis": "government",
+  "severity": "full",
+  "bicycleAccess": "unknown",
+  "windows": [],
+  "segments": [
+   {
+    "name": "2026第26屆牯嶺街書香創意市集 相關道路交通管制資訊看這邊!",
+    "geometry": null,
+    "problem": "請依公告的起訖點畫線",
+    "extent": "approximate",
+    "level": "ground",
+    "direction": "unknown"
+   }
+  ],
+  "city": [
+   "taipei"
+  ],
+  "sources": [
+   {
+    "name": "臺北市交通警察大隊",
+    "url": "https://td.police.gov.taipei/News_Content.aspx?n=B19CFD7B4346611D&sms=72544237BBE4C5F6&s=62DFAFD3E943F907",
+    "publishedAt": "2026-12-10",
+    "fetchedAt": "2026-12-27T21:49:27+08:00",
+    "readFrom": [
+     "text"
+    ]
+   }
+  ]
+ }
+}

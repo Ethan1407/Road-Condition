@@ -1,0 +1,46 @@
+{
+ "excerpt": "因應施工 道南河濱公園3段14巷全段水防道路 18日將封閉 請改道通行\n北市水利處表示,「道南河濱公園指南路3段14巷全段水防道路」將於115年8月18日上午9時至下午6時進行汽機車道銑刨加鋪工程(遇雨順延)。\n考量施工期間有重型機具進出,為維護安全,此路段將全面封閉以利施工,請行經此路段的民眾配合改道通行。",
+ "issues": [
+  "時間是程式從文字讀出，請對照片段",
+  "請對照原公告的起訖點畫線"
+ ],
+ "closure": {
+  "id": "2026-08-17-heo-3e55738ea5cce041",
+  "title": "因應施工 道南河濱公園3段14巷全段水防道路 18日將封閉 請改道通行",
+  "category": "riverside",
+  "status": "confirmed",
+  "basis": "government",
+  "severity": "full",
+  "bicycleAccess": "unknown",
+  "windows": [
+   {
+    "start": "2026-08-18T09:00:00+08:00",
+    "end": "2026-08-18T18:00:00+08:00"
+   }
+  ],
+  "segments": [
+   {
+    "name": "因應施工 道南河濱公園3段14巷全段水防道路 18日將封閉 請改道通行",
+    "geometry": null,
+    "problem": "請依公告的起訖點畫線",
+    "extent": "approximate",
+    "level": "riverside",
+    "direction": "unknown"
+   }
+  ],
+  "city": [
+   "taipei"
+  ],
+  "sources": [
+   {
+    "name": "臺北市水利處",
+    "url": "https://heo.gov.taipei/News_Content.aspx?n=1FE45A3FEA3D194E&sms=72544237BBE4C5F6&s=3E55738EA5CCE041",
+    "publishedAt": "2026-08-17",
+    "fetchedAt": "2026-12-27T21:49:27+08:00",
+    "readFrom": [
+     "text"
+    ]
+   }
+  ]
+ }
+}

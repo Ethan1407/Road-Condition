@@ -1,0 +1,41 @@
+{
+ "excerpt": "北投泉源路邊坡緊急搶修 11/10起實施日夜雙時段交通管制 請用路人配合改道\n考量施工期間大型機具進場、紐澤西護欄鑽孔等作業需求將佔用道路,為確保施工安全及夜間行車安全,自11月10日至11月30日止,每日分日間及夜間兩時段實施交通管制,請用路人特別留意並提前改道。\n相關交通管制與改道措施說明如下: 一、施工與管制時間 自11月10日起至11月30日止,每日實施兩時段管制: * 日間管制:每日上午9時至17時。\n* 夜間管制:每日晚間 23時至翌日清晨5時。",
+ "issues": [
+  "公告沒有寫明時間，請看片段填寫",
+  "請對照原公告的起訖點畫線"
+ ],
+ "closure": {
+  "id": "2026-11-09-nco-e98c97a0a981179f",
+  "title": "北投泉源路邊坡緊急搶修 11/10起實施日夜雙時段交通管制 請用路人配合改道",
+  "category": "roadwork",
+  "status": "confirmed",
+  "basis": "government",
+  "severity": "unknown",
+  "bicycleAccess": "unknown",
+  "windows": [],
+  "segments": [
+   {
+    "name": "北投泉源路邊坡緊急搶修 11/10起實施日夜雙時段交通管制 請用路人配合改道",
+    "geometry": null,
+    "problem": "請依公告的起訖點畫線",
+    "extent": "approximate",
+    "level": "ground",
+    "direction": "unknown"
+   }
+  ],
+  "city": [
+   "taipei"
+  ],
+  "sources": [
+   {
+    "name": "臺北市新工處",
+    "url": "https://nco.gov.taipei/News_Content.aspx?n=BB8CF6F431E10630&sms=72544237BBE4C5F6&s=E98C97A0A981179F",
+    "publishedAt": "2026-11-09",
+    "fetchedAt": "2026-12-27T21:49:27+08:00",
+    "readFrom": [
+     "text"
+    ]
+   }
+  ]
+ }
+}

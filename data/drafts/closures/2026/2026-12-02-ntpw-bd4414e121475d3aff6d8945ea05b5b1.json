@@ -1,0 +1,41 @@
+{
+ "excerpt": "成蘆橋五股端、林口區仁愛路一段12/4起道路銑鋪 部分車道封閉 請用路人配合交通管制\n【新北市訊】為提升道路品質,新北市政府養工處辦理成蘆橋五股端下橋機車道銑鋪工程,將於12月4日夜間封閉往五股方向汽、機車道及橋下洲后路;\n林口區仁愛路一段(興林路至粉寮路)道路銑鋪則於12月5及6日上午9時至下午5時施工,屆時將封閉雙向車道及部分路口,請用路人留意施工時段,並配合交通管制措施。\n養工處說明,成蘆橋五股端下橋機車道於12月4日夜間11時至翌日6時進行銑鋪工程,以改善路面積水情形。\n林口區仁愛路一段(興林路至粉寮路)為當地重要交通幹道,將於12月5、6日上午9時至下午5時辦理全面銑鋪,提升行車安全與舒適度。",
+ "issues": [
+  "公告沒有寫明時間，請看片段填寫",
+  "請對照原公告的起訖點畫線"
+ ],
+ "closure": {
+  "id": "2026-12-02-ntpw-bd4414e121475d3aff6d8945ea05b5b1",
+  "title": "成蘆橋五股端、林口區仁愛路一段12/4起道路銑鋪 部分車道封閉 請用路人配合交通管制",
+  "category": "roadwork",
+  "status": "confirmed",
+  "basis": "government",
+  "severity": "partial",
+  "bicycleAccess": "unknown",
+  "windows": [],
+  "segments": [
+   {
+    "name": "成蘆橋五股端、林口區仁愛路一段12/4起道路銑鋪 部分車道封閉 請用路人配合交通管制",
+    "geometry": null,
+    "problem": "請依公告的起訖點畫線",
+    "extent": "approximate",
+    "level": "ground",
+    "direction": "unknown"
+   }
+  ],
+  "city": [
+   "new_taipei"
+  ],
+  "sources": [
+   {
+    "name": "新北市工務局",
+    "url": "https://www.publicwork.ntpc.gov.tw/home.jsp?id=d127e0ce0f4f407b&act=be4f48068b2b0031&dataserno=bd4414e121475d3aff6d8945ea05b5b1",
+    "publishedAt": "2026-12-02",
+    "fetchedAt": "2026-12-27T21:49:27+08:00",
+    "readFrom": [
+     "text"
+    ]
+   }
+  ]
+ }
+}

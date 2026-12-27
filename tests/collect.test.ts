@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { parseCyclist, parseEventpal, parseEventpalList, parseJoinnow, parseSportsnet, parseTaipeiMarathon, regPeriod, sportOf, type Raw } from "../scripts/collect/events.ts";
 import { Fetcher, Refused, robotsAllow } from "../scripts/collect/http.ts";
 import { merge } from "../scripts/collect/merge.ts";
-import { articleBody, gist, isLead, NOTICE_SOURCES, noticeDraft, parseNotices, parseNtpc } from "../scripts/collect/notices.ts";
-import { parseTimes, pbsDrafts, scrub, type PbsRow } from "../scripts/collect/pbs.ts";
+import { articleBody, gist, isLead, isReopen, NOTICE_SOURCES, noticeDraft, ntpcBody, parseNotices, parseNtpc } from "../scripts/collect/notices.ts";
+import { isFast, parseTimes, pbsDrafts, scrub, type PbsRow } from "../scripts/collect/pbs.ts";
 import { inspectEvent } from "../src/lib/event-draft.ts";
 
 const AT = "2026-12-27T19:00:00+08:00";
@@ -94,6 +94,15 @@ describe("機關公告", () => {
     expect(d.closure.segments[0]!.geometry).toBeNull(); expect(d.excerpt).not.toContain("感謝");
   });
   it("已結束的不收；看標題就知道，不用抓內文", () => { expect(make("「寶橋下往下游處堤外自行車道」 11/3-4 因施工封閉", "", "2026-11-01")).toEqual({ skip: "已結束" }); });
+  it("日期和封閉分兩句寫也讀得到，最後一天不多算一晚", () => {
+    const d = make("寶橋下往下游處堤外自行車道 1/3-4 因施工封閉", "北市水利處表示,「寶橋下往下游處堤外自行車道」將於116年1月3日至4日(夜間22:00時起至隔日下午18:00止)進行銑刨加鋪工程(遇雨順延)。考量施工期間有重型機具,此路段將全面封閉以利施工。敬請見諒。"); if ("skip" in d) throw new Error(d.skip);
+    expect(d.closure).toMatchObject({ severity: "full", windows: [{ start: "2027-01-03T22:00:00+08:00", end: "2027-01-04T18:00:00+08:00" }] }); expect(d.excerpt).not.toContain("見諒");
+  });
+  it("去掉發稿聯絡資料和受訪者姓名", () => { const s = gist("某路封閉", "發稿單位:新工處 聯絡人:王小明 聯絡電話:02-23456789 新聞聯絡人:橋隧科長李大華 聯絡電話:02-23456788 某路1月5日22時封閉。工務所主任陳小美說明,1月6日6時前封閉。"); expect(s).not.toMatch(/王小明|李大華|陳小美|2345/); expect(s).toContain("主任說明"); expect(scrub("聯絡人:橋隧科長李大華 電話")).not.toContain("李大華"); });
+  it("汽車專用道路：河濱自行車道用高架橋當地標不算，兼有一般道路的要收", () => { expect(["水快(青年路至萬大路)往士林方向", "市民高架道路(光復匝道至建國匝道) 西向路面更新", "基隆河左岸新生高架橋至中山橋間自行車道", "板橋區環河快速道路4匝道、中和區橋和路 8月29日起銑鋪"].map(isFast)).toEqual([true, true, false, false]); });
+  it("疏散門：只出不進是封閉，陸續開啟是解除", () => { expect(make("北市今(28)日18時起執行全市疏散門「只出不進」管制", "", "2026-12-28")).toMatchObject({ closure: { category: "floodgate" } }); expect(isReopen(n("北市今(9)日18時起 除基隆河以下越堤道維持封閉 其餘疏散門陸續開啟"))).toBe(true); });
+  it("新北內文取「內容」到聯絡人之前", () => { expect(ntpcBody("<p>內 容: 【新北市訊】1月5日封閉。 主辦單位聯絡人:王小明</p>")).toBe("【新北市訊】1月5日封閉。"); });
+  it("姓名在職稱前面也去掉，單位名不動", () => { expect(scrub("通行。 王小明主任,本次施工")).toBe("通行。 主任,本次施工"); expect(scrub("養工處處長說明,新工處科長表示")).toBe("養工處處長說明,新工處科長表示"); });
   it("片段有長度上限，並去掉電話", () => { const s = gist("標題", "12/5封閉，洽02-2345-6789。".repeat(80)); expect(s.length).toBeLessThanOrEqual(500); expect(s).not.toContain("2345"); });
   it("內文取自結構化欄位", () => { expect(articleBody('{"articleBody" : "\\r\\n<p>甲&nbsp;乙</p>"}')).toBe("甲 乙"); expect(articleBody("<p>x</p>")).toBe(""); });
   it("線索排除完工、招標等新聞", () => { expect(["樂群三路交通管制", "金龍路路面更新完成 管制解除", "颱風撤離工程招標 封閉"].map((t) => isLead(n(t)))).toEqual([true, false, false]); });

@@ -2,7 +2,7 @@
 import type { DraftFile } from "../../src/lib/draft.ts";
 import { ms } from "../../src/lib/time.ts";
 import { text } from "./events.ts";
-import { FAST, parseTimes, scrub } from "./pbs.ts";
+import { isFast, parseTimes, scrub } from "./pbs.ts";
 
 export type Notice = { title: string; url: string; date: string };
 export type NoticeSource = { id: string; name: string; enabled: boolean; url: string; draft: boolean; parse: (h: string, page: string) => Notice[] };
@@ -18,7 +18,7 @@ export function parseNtpc(h: string, page: string): Notice[] {
   const plain = h.replace(/&#x([0-9a-f]+);/gi, (_, x: string) => String.fromCodePoint(parseInt(x, 16))).replaceAll("&amp;", "&"), out = new Map<string, Notice>(), parts = plain.split(/(?=<a\b)/i);
   for (const [i, p] of parts.entries()) {
     const a = /^<a\b[^>]*href=["']([^"']*dataserno=[^"']+)["'][^>]*>([\s\S]*?)<\/a>([\s\S]*)/i.exec(p); if (!a) continue;
-    const date = /(?:(20\d\d)|(1[12]\d))[-/.](\d{1,2})[-/.](\d{1,2})/, d = date.exec(text(a[2]!)) ?? date.exec(text(a[3]!)) ?? date.exec(text((parts[i - 1] ?? "").slice(-300))), title = text(a[2]!).replace(date, "").replace(/\s*新北市政府\S{2,6}局$/, "").trim(), url = new URL(a[1]!, page).href;
+    const date = /(?:(20\d\d)|(1[12]\d))[-/.](\d{1,2})[-/.](\d{1,2})/, d = date.exec(text(a[2]!)) ?? date.exec(text(a[3]!)) ?? date.exec(text((parts[i - 1] ?? "").slice(-300))), title = text(a[2]!).replace(date, "").replace(/\s*新北市政府\S{2,6}局\s*$/, "").trim(), url = new URL(a[1]!, page).href;
     if (d && title.length > 5 && !out.has(url)) out.set(url, { title, url, date: `${d[1] ?? +d[2]! + 1911}-${d[3]!.padStart(2, "0")}-${d[4]!.padStart(2, "0")}` });
   }
   return [...out.values()];
@@ -32,24 +32,33 @@ export const NOTICE_SOURCES: NoticeSource[] = [
   nt("ntpw", "新北市工務局", "https://www.publicwork.ntpc.gov.tw/home.jsp?id=d127e0ce0f4f407b"),
   nt("nttraffic", "新北市交通局", "https://www.traffic.ntpc.gov.tw/home.jsp?id=54fa46e9e522dde4"),
 ];
+/** 疏散門陸續開啟是解除，不是封閉 */
+export const isReopen = (n: Notice) => /開啟|恢復通行|開放通行/.test(n.title) && !/封閉|關閉|封路/.test(n.title.replace(/維持封閉/, ""));
 const HIT = /管制|改道|封閉|封路|銑鋪|禁止通行|升旗|路跑|馬拉松|繞圈/, NOT = /完工|完成|金質獎|採訪通知|動土|說明會|招標|澄清|查獲|停車格|解除/;
 export const isLead = (n: Notice) => HIT.test(n.title) && !NOT.test(n.title);
 
 /** 內文放在網頁給搜尋引擎看的結構化欄位裡 */
 export function articleBody(h: string): string { const m = /"articleBody"\s*:\s*("(?:[^"\\]|\\.)*")/.exec(h); try { return m ? text(JSON.parse(m[1]!) as string) : ""; } catch { return ""; } }
+/** 新北的網頁沒有結構化欄位，內文夾在「內 容」和「聯絡人」或「瀏覽人次」之間 */
+export function ntpcBody(h: string): string {
+  const t = text(h.replace(/&#x([0-9a-f]+);/gi, (_, x: string) => String.fromCodePoint(parseInt(x, 16))).replace(/<(script|style)[\s\S]*?<\/\1>/g, ""));
+  return (/內\s*容\s*:\s*([\s\S]*?)(?:主辦單位聯絡人|新聞聯絡人|聯絡人|瀏覽人次|回上頁|$)/.exec(t)?.[1] ?? "").trim();
+}
 /** 只留說明時間、地點和管制方式的句子 */
 export function gist(title: string, body: string): string {
-  const s = body.split(/(?<=[。;；])/).filter((x) => /封閉|管制|改道|改行|禁止/.test(x) && /\d/.test(x)); let out = title;
+  const clean = body.replace(/^\s*發稿單位[\s\S]*?新聞聯絡人[\s\S]*?電話:?\s*[\d()#\-\s轉、]+/, "").replace(title, "").trim();
+  // 日期和「封閉」常分在兩句寫，兩種都要留
+  const s = clean.split(/(?<=[。;；])/).filter((x) => (/封閉|管制|改道|改行|禁止/.test(x) && /\d/.test(x)) || /全線封閉|全面封閉/.test(x) || (/\d+\s*[月/]\s*\d+/.test(x) && /\d+\s*[時:]/.test(x))); let out = title;
   for (const x of s) { if (out.length + x.length > 450) break; out += "\n" + x.trim(); } return scrub(out);
 }
 export function noticeDraft(n: Notice, body: string, s: NoticeSource, today: string, fetchedAt: string): DraftFile | { skip: string } {
-  const excerpt = gist(n.title, body), all = excerpt.normalize("NFKC"); if (!/封閉|封路|管制|禁止通行/.test(all)) return { skip: "沒有封閉或管制" }; if (FAST.test(n.title.normalize("NFKC"))) return { skip: "汽車專用道路" };
+  const excerpt = gist(n.title, body), all = excerpt.normalize("NFKC"); if (!/封閉|封路|管制|禁止通行/.test(all)) return { skip: "沒有封閉或管制" }; if (isFast(n.title)) return { skip: "汽車專用道路" };
   const inTitle = parseTimes(n.title, n.date), time = "windows" in inTitle ? inTitle : parseTimes(excerpt.split("\n")[1] ?? "", n.date), windows = "windows" in time ? time.windows : [];
   const until = windows.at(-1)?.end ?? lastDate(n.title, n.date); if (until && ms(until.length === 10 ? `${until}T23:59:59+08:00` : until) <= ms(`${today}T00:00:00+08:00`)) return { skip: "已結束" };
-  const name = (/「([^」]{3,60})」/.exec(n.title)?.[1] ?? n.title.replace(/[,，。].*$/, "")).slice(0, 60), key = (/[?&]s=([0-9A-F]+)/i.exec(n.url)?.[1] ?? "").toLowerCase(), river = /河濱|自行車道|堤外|水防道路|疏散門/.test(n.title); if (!key) return { skip: "沒有編號" };
+  const name = ((/只出不進/.test(n.title) ? undefined : /「([^」]{3,60})」/.exec(n.title)?.[1]) ?? n.title.replace(/[,，。].*$/, "")).slice(0, 60), key = (/[?&](?:s|dataserno)=([0-9A-F]+)/i.exec(n.url)?.[1] ?? "").toLowerCase(), gate = /疏散門|越堤/.test(n.title) && /只出不進|關閉/.test(n.title) || /只出不進/.test(n.title), river = !gate && /河濱|自行車道|堤外|水防道路|疏散門/.test(n.title), event = /馬拉松|路跑|RUN|市集|晚會|典禮|週年慶|活動/.test(n.title); if (!key) return { skip: "沒有編號" };
   return { excerpt, issues: ["windows" in time ? "時間是程式從文字讀出，請對照片段" : `${time.reason}，請看片段填寫`, "請對照原公告的起訖點畫線"], closure: {
-    id: `${n.date}-${s.id}-${key}`, title: name, category: river ? "riverside" : "roadwork", status: "confirmed", basis: "government", severity: /全線封閉|全面封閉/.test(all) ? "full" : /車道封閉|部分車道|分段|單側|半側/.test(all) ? "partial" : "unknown", bicycleAccess: "unknown", windows,
-    segments: [{ name, geometry: null, problem: "請依公告的起訖點畫線", extent: "approximate", level: river ? "riverside" : "ground", direction: "unknown" }], city: ["taipei"], sources: [{ name: s.name, url: n.url, publishedAt: n.date, fetchedAt, readFrom: ["text"] }],
+    id: `${n.date}-${s.id}-${key}`, title: name, category: gate ? "floodgate" : river ? "riverside" : event ? "event" : "roadwork", status: "confirmed", basis: "government", severity: /全線封閉|全面封閉/.test(all) ? "full" : /車道封閉|部分車道|分段|單側|半側/.test(all) ? "partial" : "unknown", bicycleAccess: "unknown", windows,
+    segments: [{ name, geometry: null, problem: "請依公告的起訖點畫線", extent: "approximate", level: river ? "riverside" : "ground", direction: "unknown" }], city: [/^nt/.test(s.id) ? "new_taipei" : "taipei"], sources: [{ name: s.name, url: n.url, publishedAt: n.date, fetchedAt, readFrom: ["text"] }],
   } };
 }
 /** 標題裡最後一個日期，用來判斷是不是已經結束 */

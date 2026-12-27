@@ -1,0 +1,46 @@
+{
+ "excerpt": "「龍山河濱公園-堤外中興橋下機車道(龍山085燈桿至龍山094燈桿)」11/14-15 因施工封閉\n北市水利處表示,「龍山河濱公園-堤外中興橋下機車道(龍山085燈桿至龍山094燈桿)」將於115年11月14日至11月15日期間 (夜間22:00起至隔日下午18:00止)進行機車道路面銑刨加鋪工程(遇雨順延)。",
+ "issues": [
+  "時間是程式從文字讀出，請對照片段",
+  "請對照原公告的起訖點畫線"
+ ],
+ "closure": {
+  "id": "2026-11-11-heo-d3181804e4c2090a",
+  "title": "龍山河濱公園-堤外中興橋下機車道(龍山085燈桿至龍山094燈桿)",
+  "category": "riverside",
+  "status": "confirmed",
+  "basis": "government",
+  "severity": "unknown",
+  "bicycleAccess": "unknown",
+  "windows": [
+   {
+    "start": "2026-11-14T22:00:00+08:00",
+    "end": "2026-11-15T18:00:00+08:00"
+   }
+  ],
+  "segments": [
+   {
+    "name": "龍山河濱公園-堤外中興橋下機車道(龍山085燈桿至龍山094燈桿)",
+    "geometry": null,
+    "problem": "請依公告的起訖點畫線",
+    "extent": "approximate",
+    "level": "riverside",
+    "direction": "unknown"
+   }
+  ],
+  "city": [
+   "taipei"
+  ],
+  "sources": [
+   {
+    "name": "臺北市水利處",
+    "url": "https://heo.gov.taipei/News_Content.aspx?n=1FE45A3FEA3D194E&sms=72544237BBE4C5F6&s=D3181804E4C2090A",
+    "publishedAt": "2026-11-11",
+    "fetchedAt": "2026-12-27T21:49:27+08:00",
+    "readFrom": [
+     "text"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "excerpt": "「萬板橋上游至華翠橋下游堤外便道」 12/5-7 因施工封閉 車輛改道,請注意!\n北市水利處表示,「萬板橋下至華翠橋下水防道路」將於115年12月5日至115年12月7日期間 (夜間22:00起至隔日下午18:00止),進行汽機車道路面銑刨加鋪工程(遇雨順延)。",
+ "issues": [
+  "時間是程式從文字讀出，請對照片段",
+  "請對照原公告的起訖點畫線"
+ ],
+ "closure": {
+  "id": "2026-12-03-heo-5d3d80a3d124443d",
+  "title": "萬板橋上游至華翠橋下游堤外便道",
+  "category": "riverside",
+  "status": "confirmed",
+  "basis": "government",
+  "severity": "unknown",
+  "bicycleAccess": "unknown",
+  "windows": [
+   {
+    "start": "2026-12-05T22:00:00+08:00",
+    "end": "2026-12-06T18:00:00+08:00"
+   },
+   {
+    "start": "2026-12-06T22:00:00+08:00",
+    "end": "2026-12-07T18:00:00+08:00"
+   }
+  ],
+  "segments": [
+   {
+    "name": "萬板橋上游至華翠橋下游堤外便道",
+    "geometry": null,
+    "problem": "請依公告的起訖點畫線",
+    "extent": "approximate",
+    "level": "riverside",
+    "direction": "unknown"
+   }
+  ],
+  "city": [
+   "taipei"
+  ],
+  "sources": [
+   {
+    "name": "臺北市水利處",
+    "url": "https://heo.gov.taipei/News_Content.aspx?n=1FE45A3FEA3D194E&sms=72544237BBE4C5F6&s=5D3D80A3D124443D",
+    "publishedAt": "2026-12-03",
+    "fetchedAt": "2026-12-27T21:49:27+08:00",
+    "readFrom": [
+     "text"
+    ]
+   }
+  ]
+ }
+}

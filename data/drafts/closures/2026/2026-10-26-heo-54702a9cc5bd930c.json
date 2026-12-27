@@ -1,0 +1,46 @@
+{
+ "excerpt": "大佳河濱中山抽水站出水口汽機車道 10/27因施工封閉\n為優化河濱公園自行車道及汽機車道,北市水利處將於10/27凌晨01時至10/27下午6時止(遇雨順延),進行道路銑鋪作業,大佳河濱中山抽水站出水口汽機車道,屆時將封閉部分車道;",
+ "issues": [
+  "時間是程式從文字讀出，請對照片段",
+  "請對照原公告的起訖點畫線"
+ ],
+ "closure": {
+  "id": "2026-10-26-heo-54702a9cc5bd930c",
+  "title": "大佳河濱中山抽水站出水口汽機車道 10/27因施工封閉",
+  "category": "riverside",
+  "status": "confirmed",
+  "basis": "government",
+  "severity": "partial",
+  "bicycleAccess": "unknown",
+  "windows": [
+   {
+    "start": "2026-10-27T01:00:00+08:00",
+    "end": "2026-10-27T18:00:00+08:00"
+   }
+  ],
+  "segments": [
+   {
+    "name": "大佳河濱中山抽水站出水口汽機車道 10/27因施工封閉",
+    "geometry": null,
+    "problem": "請依公告的起訖點畫線",
+    "extent": "approximate",
+    "level": "riverside",
+    "direction": "unknown"
+   }
+  ],
+  "city": [
+   "taipei"
+  ],
+  "sources": [
+   {
+    "name": "臺北市水利處",
+    "url": "https://heo.gov.taipei/News_Content.aspx?n=1FE45A3FEA3D194E&sms=72544237BBE4C5F6&s=54702A9CC5BD930C",
+    "publishedAt": "2026-10-26",
+    "fetchedAt": "2026-12-27T21:49:27+08:00",
+    "readFrom": [
+     "text"
+    ]
+   }
+  ]
+ }
+}

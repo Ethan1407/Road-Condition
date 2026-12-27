@@ -1,0 +1,41 @@
+{
+ "excerpt": "北投泉源路邊坡崩坍封路 7/18搶通 單線雙向管制通行\n臺北市北投區泉源路221號往陽明山方向115年7月11日因巴威颱風引發的邊坡崩坍事件,在臺北市政府工務局新建工程處搶修團隊全力趕工下,原本封閉通行的現場將於今日(18)上午正式開放「單線雙向」管制通行,因單線容車量極為有限,建議非當地居民儘量改道分流,將路權優先留給在地居民。\n為此,搶修團隊特別改採用「鑽鑿方式」進行裂解,在安全第一的前提下,成功分解巨石運離,並完成坡面浮石、樹木清除及掛網、帆布預防雨水沖刷坡面,路面及護欄也一併修復,得於今日提早開放1線車道,並採交管人員雙向管制輪流放行方式處理。",
+ "issues": [
+  "公告沒有寫明時間，請看片段填寫",
+  "請對照原公告的起訖點畫線"
+ ],
+ "closure": {
+  "id": "2026-07-17-nco-d17b965744ece8b2",
+  "title": "北投泉源路邊坡崩坍封路 7/18搶通 單線雙向管制通行",
+  "category": "roadwork",
+  "status": "confirmed",
+  "basis": "government",
+  "severity": "unknown",
+  "bicycleAccess": "unknown",
+  "windows": [],
+  "segments": [
+   {
+    "name": "北投泉源路邊坡崩坍封路 7/18搶通 單線雙向管制通行",
+    "geometry": null,
+    "problem": "請依公告的起訖點畫線",
+    "extent": "approximate",
+    "level": "ground",
+    "direction": "unknown"
+   }
+  ],
+  "city": [
+   "taipei"
+  ],
+  "sources": [
+   {
+    "name": "臺北市新工處",
+    "url": "https://nco.gov.taipei/News_Content.aspx?n=BB8CF6F431E10630&sms=72544237BBE4C5F6&s=D17B965744ECE8B2",
+    "publishedAt": "2026-07-17",
+    "fetchedAt": "2026-12-27T21:49:27+08:00",
+    "readFrom": [
+     "text"
+    ]
+   }
+  ]
+ }
+}
