@@ -22,4 +22,4 @@
 
 ## 下一步
 
-階段 1 尚未開始，等使用者同意。
+階段 1 已同意開始。資料模型 `docs/stage1-design.md` 和草圖 `docs/mockups/stage1.html` 等使用者確認，確認後才寫網站。
