@@ -32,6 +32,8 @@ jobs:
       - name: 收集雙北桃園封路
         continue-on-error: true
         run: node scripts/collect-closures.ts
+      - name: 更新未確認公告
+        run: node scripts/sync-unverified.ts
       - name: 檢查資料格式
         run: node scripts/build-data.ts --drafts
       - name: 檢查變動範圍和個人資料

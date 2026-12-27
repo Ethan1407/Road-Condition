@@ -14,7 +14,8 @@ function strings(v: unknown): string[] { return typeof v === "string" ? [v] : v 
 export function guard(changes: string, read: (file: string) => string): string[] {
   return changes.split("\0").filter(Boolean).flatMap((line) => {
     const code = line.slice(0, 2).trim(), file = line.slice(3);
-    if (!/^data\/(drafts|status)\/[\w/.-]+\.json$/.test(file) || file.includes("..")) return [`不能自動修改：${file}`];
+    if (!/^data\/(drafts|status|unverified)\/[\w/.-]+\.json$/.test(file) || file.includes("..")) return [`不能自動修改：${file}`];
+    if (code === "D" && file.startsWith("data/unverified/")) return []; // 核准、退回後要移除
     if (!["M", "A", "??"].includes(code)) return [`只能新增或修改，不能 ${code}：${file}`];
     return strings(JSON.parse(read(file))).some((s) => !/^https?:/.test(s) && PRIVATE.some((r) => r.test(s))) ? [`可能含有電話或信箱：${file}`] : [];
   });

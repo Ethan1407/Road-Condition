@@ -17,6 +17,8 @@ export type ReviewList = {
   drafts: { rev: string; file: DraftFile }[]; approved: Closure[]; rejected: Rejected[]; events: { id: string; name: string; startDate: string }[];
   eventDrafts: { rev: string; file: EventDraft }[]; approvedEvents: SportsEvent[]; rejectedEvents: z.infer<typeof rejectedEventSchema>[];
   status: CollectStatus | null; closureStatus: ClosureStatus | null;
+  /** 已經自動公開、標成「未確認」的封路編號 */
+  unverified: string[];
   /** 格式有問題、無法打開的檔案 */
   broken: string[];
 };
@@ -24,7 +26,7 @@ export type ClosureStatus = { at: string; sources: CollectStatus["sources"]; ski
 export type Picked = { id: string; rev: string }[];
 /** 訊息可以直接顯示給使用者 */
 export class ReviewError extends Error {}
-type Kind = `${"drafts/" | "" | "rejected/"}${"closures" | "events"}`;
+type Kind = "unverified" | `${"drafts/" | "" | "rejected/"}${"closures" | "events"}`;
 
 export class ReviewStore {
   private root: string; private now: () => number;
@@ -65,7 +67,7 @@ export class ReviewStore {
       drafts: this.all("drafts/closures", draftSchema, broken).map(({ value, rev }) => ({ rev, file: value })),
       approved: this.all("closures", closureSchema, broken).map((x) => x.value), rejected: this.all("rejected/closures", rejectedSchema, broken).map((x) => x.value),
       events: [...events, ...eventDrafts.map((d) => d.file.event)].sort((a, b) => a.startDate.localeCompare(b.startDate)).map((e) => ({ id: e.id, name: e.name, startDate: e.startDate })),
-      eventDrafts, approvedEvents: events, rejectedEvents: this.all("rejected/events", rejectedEventSchema, broken).map((x) => x.value), status: this.status("events"), closureStatus: this.status("closures"), broken,
+      eventDrafts, approvedEvents: events, rejectedEvents: this.all("rejected/events", rejectedEventSchema, broken).map((x) => x.value), status: this.status("events"), closureStatus: this.status("closures"), unverified: this.all("unverified", closureSchema, broken).map((x) => x.value.id), broken,
     };
   }
   save(input: DraftFile, rev: string) { const d = this.parse(input); this.current(d.closure.id, rev); this.write(this.file("drafts/closures", d.closure.id), d); }
@@ -81,13 +83,15 @@ export class ReviewStore {
     this.write(to, c.data);
     // 用正式建置的規則再檢查一次，有問題就還原
     try { loadDataset(this.root, { drafts: false, allowTest: true }); } catch (e) { fs.unlinkSync(to); throw new ReviewError((e as Error).message); }
-    fs.unlinkSync(this.file("drafts/closures", id));
+    fs.unlinkSync(this.file("drafts/closures", id)); this.withdraw(id);
   }
+  /** 核准或退回後，不再以「未確認」公開 */
+  private withdraw(id: string) { const f = this.file("unverified", id); if (fs.existsSync(f)) fs.unlinkSync(f); }
   reject(id: string, rev: string, reason: string, duplicateOf?: string) {
     const to = this.file("rejected/closures", id), d = this.current(id, rev);
     if (duplicateOf && !fs.existsSync(this.file("closures", duplicateOf))) throw new ReviewError(`找不到 ${duplicateOf}`);
     this.write(to, rejectedSchema.parse({ ...d, rejected: { reason: reason.trim().slice(0, 300), at: toIso(this.now()), ...(duplicateOf ? { duplicateOf } : {}) } }));
-    fs.unlinkSync(this.file("drafts/closures", id));
+    fs.unlinkSync(this.file("drafts/closures", id)); this.withdraw(id);
   }
   private toDrafts(from: string, id: string, make: (v: unknown) => DraftFile) {
     const to = this.file("drafts/closures", id);

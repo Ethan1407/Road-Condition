@@ -1,0 +1,32 @@
+name: 更新未確認公告
+on:
+  schedule: # 臺灣時間 09:37、13:37、18:37、22:37。每天 05:17 的收集也會更新一次
+    - cron: "37 1,5,10,14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write # 只用來提交 data/unverified
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  unverified:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+      - name: 更新未確認公告
+        run: node scripts/sync-unverified.ts
+      - name: 檢查資料格式
+        run: node scripts/build-data.ts --drafts
+      - name: 檢查變動範圍和個人資料
+        run: node scripts/collect-guard.ts
+      - name: 提交
+        run: bash scripts/collect-commit.sh "自動更新未確認公告"

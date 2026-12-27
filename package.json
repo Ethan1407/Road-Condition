@@ -13,6 +13,7 @@
     "collect:events": "node scripts/collect-events.ts",
     "collect:report": "node scripts/collect-report.ts",
     "collect:guard": "node scripts/collect-guard.ts",
+    "unverified": "node scripts/sync-unverified.ts",
     "collect:closures": "node scripts/collect-closures.ts",
     "roads": "node scripts/build-roads.ts",
     "review:practice": "node scripts/practice.ts",

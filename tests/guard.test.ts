@@ -8,6 +8,7 @@ describe("自動提交把關", () => {
     expect([run(`?? ${F}`), run(` M ${F}`), run(" M data/status/events.json")]).toEqual([[], [], []]);
     for (const f of ["src/lib/config.ts", "data/events/2027/a.json", "data/closures/2027/a.json", "data/rejected/events/2027/a.json", ".github/workflows/collect.yml", "data/drafts/../events/a.json"]) expect(run(` M ${f}`), f).toHaveLength(1);
     expect(run(` D ${F}`)).toHaveLength(1);
+    expect([run("?? data/unverified/2026/a.json"), run(" D data/unverified/2026/a.json")]).toEqual([[], []]);
   });
   it("擋下電話和信箱，不誤判日期、時間、編號", () => {
     for (const s of ["洽 0912-345-678", "洽0912345678", "電話02-2345-6789", "(02)2345-6789", "03-123-4567", "a.b@example.com"]) expect(run(`?? ${F}`, { event: { name: s } }), s).toHaveLength(1);

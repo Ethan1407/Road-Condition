@@ -36,3 +36,4 @@ body:has(.review){height:100dvh;overflow:hidden}
 .ev-form{display:grid;gap:10px;background:#f2f6f7;padding:12px;margin:8px 0}.ev-page details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--brand);font-weight:600}
 @media (max-width:599px){.ev-row{grid-template-columns:44px minmax(0,1fr) auto}.ev-row .when{grid-column:2/4}.ev-row .what{grid-column:2}}
 .ev-bar input{min-height:44px;border:1px solid var(--edge);border-radius:6px;padding:6px 10px;font-size:16px}
+.rows .name small{display:block;color:var(--muted);font-size:13px}

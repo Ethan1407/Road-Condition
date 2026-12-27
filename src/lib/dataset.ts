@@ -26,11 +26,15 @@ export function loadDataset(root: string, opts: { drafts: boolean; allowTest?: b
   const errors: string[] = [], draftRoot = path.join(root, "drafts");
   const closures = readDir(path.join(root, "closures"), closureSchema, errors), events = readDir(path.join(root, "events"), eventSchema, errors);
   for (const c of closures) if (c.verification !== "verified") errors.push(`${c.id}：data/closures 只能放已審核的資料`);
+  // 未確認的政府公告正式網站也會顯示。已核准或已退回的就算檔案還在也不用
+  const done = new Set(closures.map((c) => c.id)), no = path.join(root, "rejected/closures"); if (fs.existsSync(no)) for (const f of fs.readdirSync(no, { recursive: true, encoding: "utf8" })) if (f.endsWith(".json")) done.add(path.basename(f, ".json"));
+  const pending = readDir(path.join(root, "unverified"), closureSchema, errors).filter((c) => !done.has(c.id));
+  for (const c of pending) if (c.verification !== "unverified" || c.basis !== "government") errors.push(`${c.id}：data/unverified 只能放未審核的政府公告`);
   // 預覽時只顯示已經完整的封路草稿；還缺時間或路線的留在 /review 處理
-  const drafts = readDir(path.join(draftRoot, "closures"), draftSchema, opts.drafts ? errors : []), taken = new Set(closures.map((c) => c.id));
+  const drafts = readDir(path.join(draftRoot, "closures"), draftSchema, opts.drafts ? errors : []), taken = new Set([...closures, ...pending].map((c) => c.id));
   const dc = opts.drafts ? drafts.flatMap((d) => { const r = toClosure(d); return r.success && !taken.has(d.closure.id) ? [r.data] : []; }) : [];
   const de = opts.drafts ? readDir(path.join(draftRoot, "events"), eventDraftSchema, errors).map((d) => d.event).filter((e) => e.venue.city && !events.some((x) => x.id === e.id)) : [];
-  const [allC, allE] = link([...closures, ...dc], [...events, ...de], new Set(drafts.map((d) => d.closure.id)));
+  const [allC, allE] = link([...closures, ...pending, ...dc], [...events, ...de], new Set(drafts.map((d) => d.closure.id)));
   check(allC, allE, errors, opts.allowTest ?? false);
   if (errors.length) throw new Error("資料有問題：\n\n" + errors.join("\n\n"));
   return { closures: allC, events: allE, draftIds: [...dc, ...de].map((x) => x.id) };
