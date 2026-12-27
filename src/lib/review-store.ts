@@ -23,7 +23,9 @@ export type ReviewList = {
   /** 格式有問題、無法打開的檔案 */
   broken: string[];
 };
-export type ClosureStatus = { at: string; sources: CollectStatus["sources"]; skipped: Record<string, number>; updates: { id: string; title: string }[]; leads: { title: string; url: string; date: string; from?: string }[] };
+export type ClosureStatus = { at: string; sources: CollectStatus["sources"]; skipped: Record<string, number>; updates: { id: string; title: string }[]; leads: { title: string; url: string; date: string; from?: string }[];
+  /** 賽前比對：checks 是找到的官方公告，waiting 是兩週內要比賽、還沒看到公告的 */
+  official?: { checks: { event: string; date: string; title: string; url: string; from: string; diffs: string[] }[]; waiting: { id: string; name: string; date: string }[] } };
 export type Picked = { id: string; rev: string }[];
 /** 訊息可以直接顯示給使用者 */
 export class ReviewError extends Error {}

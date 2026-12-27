@@ -8,7 +8,7 @@ import { ReviewStore } from "../src/lib/review-store.ts";
 import { addDays, toIso } from "../src/lib/time.ts";
 import { Fetcher, why } from "./collect/http.ts";
 import { keeper } from "./collect/keep.ts";
-import { articleBody, isLead, isReopen, NOTICE_SOURCES, ntpcBody, noticeDraft, type Notice } from "./collect/notices.ts";
+import { bodyOf, isLead, isReopen, NOTICE_SOURCES, noticeDraft, type Notice } from "./collect/notices.ts";
 
 if (process.env.GITHUB_ACTIONS === "true") { console.error("歷史補抓不在 GitHub 上執行"); process.exit(1); }
 const root = process.env.REVIEW_ROOT ?? "data", FROM = addDays(HISTORY_START, -31), at = toIso(Date.now()), f = new Fetcher(), { keep, out } = keeper(path.join(root)), approved: Closure[] = new ReviewStore(root).list().approved, skipped: string[] = [], made: DraftFile[] = [];
@@ -20,7 +20,7 @@ await Promise.all(NOTICE_SOURCES.filter((s) => ["heo", "nco", "td", "ntpw"].incl
       const no = (w: string) => skipped.push(`${n.date} ${s.name}：${n.title.slice(0, 40)}（${w}）`);
       if (isReopen(n)) { no("是解除管制"); continue; }
       const first = noticeDraft(n, "", s, HISTORY_START, at); if ("skip" in first && first.skip !== "沒有封閉或管制") { no(first.skip); continue; }
-      const h = await f.text(n.url), d = noticeDraft(n, articleBody(h) || ntpcBody(h), s, HISTORY_START, at); if ("skip" in d) { no(d.skip); continue; }
+      const h = await f.text(n.url), d = noticeDraft(n, bodyOf(h), s, HISTORY_START, at); if ("skip" in d) { no(d.skip); continue; }
       // 最近發布又還沒確定結束的，已經在每天收集的線索裡
       const end = d.closure.windows.at(-1)?.end; if (n.date >= addDays(at.slice(0, 10), -10) && !(end && end < at)) { no("近期公告，由每天的收集處理"); continue; }
       const dup = similarTo(d, approved)[0]; if (dup) { no(`和已核准的「${dup.title}」重複`); continue; }

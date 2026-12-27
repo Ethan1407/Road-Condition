@@ -23,3 +23,9 @@ test("活動：有疑問的不會被全選帶到；退回後可以復原", async
   await box.check(); await page.getByLabel("退回原因").fill("日期不對"); await page.getByRole("button", { name: "退回", exact: true }).click(); await expect(page.locator(".okay")).toContainText("已退回 1 場活動"); await expect(row).toHaveCount(0);
   await page.getByText("已退回 1 場", { exact: true }).click(); await page.getByRole("button", { name: "復原" }).click(); await expect(row).toBeVisible();
 });
+test("賽前比對：列出差異和還沒看到公告的活動", async ({ page }) => {
+  await page.goto("/review"); const panel = page.locator("details", { hasText: "賽前比對：找到 2 則官方公告" });
+  await expect(panel).toContainText("時間不同：公告是 2 月 7 日 05:00"); await expect(panel).toContainText("和已核准的資料一致");
+  await page.getByText("兩週內比賽、還沒看到官方公告 1 場").click(); await expect(page.getByText("練習路跑丙")).toBeVisible();
+  await page.screenshot({ path: "test-results-review/official.png" });
+});

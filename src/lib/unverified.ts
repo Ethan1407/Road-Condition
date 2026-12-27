@@ -18,6 +18,7 @@ export function whyNot(d: DraftFile, o: { now: number; approved: Closure[]; reje
   if (lastEnd(c as Closure) <= o.now) r.push("已經結束");
   if (c.segments.some((s) => s.extent !== "exact" || s.problem)) r.push("路段沒有確實對到地圖");
   if (d.issues.some((i) => /不同|衝突|好幾段/.test(i))) r.push("資料互相衝突");
+  if (c.supersedes?.length) r.push("會取代已核准的封路，要由人決定");
   if (similarTo(d, o.approved).length) r.push("可能和已核准的封路重複");
   return r;
 }

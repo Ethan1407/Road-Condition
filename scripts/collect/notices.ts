@@ -5,7 +5,7 @@ import { text } from "./events.ts";
 import { isFast, parseTimes, scrub } from "./pbs.ts";
 
 export type Notice = { title: string; url: string; date: string };
-export type NoticeSource = { id: string; name: string; enabled: boolean; url: string; draft: boolean; parse: (h: string, page: string) => Notice[] };
+export type NoticeSource = { id: string; name: string; enabled: boolean; url: string; draft: boolean; city: "taipei" | "new_taipei" | "taoyuan"; /** 只談公車改道的來源不產生更新草稿 */ bus?: boolean; parse: (h: string, page: string) => Notice[] };
 /** 臺北市各機關共用的列表格式 */
 export function parseNotices(h: string, page: string): Notice[] {
   return h.split(/<tr\b/).slice(1).flatMap((r) => {
@@ -23,18 +23,32 @@ export function parseNtpc(h: string, page: string): Notice[] {
   }
   return [...out.values()];
 }
-const tp = (id: string, name: string, url: string, draft: boolean): NoticeSource => ({ id, name, enabled: true, url, draft, parse: parseNotices }), nt = (id: string, name: string, url: string): NoticeSource => ({ id, name, enabled: true, url, draft: false, parse: parseNtpc });
+/** 桃園市交通局：表格第一欄是日期 */
+export function parseTyTraffic(h: string, page: string): Notice[] {
+  const out = new Map<string, Notice>();
+  for (const r of h.split(/<tr\b/).slice(1)) { const a = /<a\b[^>]*href="(upt\.aspx\?p0=\d+)[^"]*"[^>]*>([\s\S]*?)<\/a>/.exec(r), d = /(1\d\d)\/(\d{2})\/(\d{2})/.exec(text(r)); if (a && d) { const url = new URL(a[1]!, page).href; out.set(url, { title: text(a[2]!), url, date: `${+d[1]! + 1911}-${d[2]}-${d[3]}` }); } }
+  return [...out.values()];
+}
+/** 桃園市警分局：完整標題在 title 屬性。摘要常有嫌犯資料，不讀 */
+export function parseTyPolice(h: string, page: string): Notice[] {
+  return [...h.matchAll(/<a\b[^>]*href="([^"]*action=view[^"]*)"[^>]*title="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].flatMap((m) => { const d = /更新日期[:：]\s*(\d{4}-\d{2}-\d{2})/.exec(text(m[3]!)); return d ? [{ title: text(m[2]!), url: new URL(m[1]!.replaceAll("&amp;", "&"), page).href, date: d[1]! }] : []; });
+}
+const tp = (id: string, name: string, url: string, draft: boolean): NoticeSource => ({ id, name, enabled: true, url, draft, city: "taipei", parse: parseNotices }), ty = (id: string, name: string, url: string): NoticeSource => ({ ...tp(id, name, url, true), city: "taoyuan" }), nt = (id: string, name: string, url: string): NoticeSource => ({ id, name, enabled: true, url, draft: false, city: "new_taipei", parse: parseNtpc });
 export const NOTICE_SOURCES: NoticeSource[] = [
   tp("heo", "臺北市水利處", "https://heo.gov.taipei/News.aspx?n=1FE45A3FEA3D194E&sms=72544237BBE4C5F6", true),
   tp("nco", "臺北市新工處", "https://nco.gov.taipei/News.aspx?n=BB8CF6F431E10630&sms=72544237BBE4C5F6", true),
-  tp("dot", "臺北市交通局", "https://dot.gov.taipei/News.aspx?n=C41A7FC0570A20B3&sms=72544237BBE4C5F6", false),
+  { ...tp("dot", "臺北市交通局", "https://dot.gov.taipei/News.aspx?n=C41A7FC0570A20B3&sms=72544237BBE4C5F6", false), bus: true },
   tp("td", "臺北市交通警察大隊", "https://td.police.gov.taipei/News.aspx?n=B19CFD7B4346611D&sms=72544237BBE4C5F6", false),
   nt("ntpw", "新北市工務局", "https://www.publicwork.ntpc.gov.tw/home.jsp?id=d127e0ce0f4f407b"),
   nt("nttraffic", "新北市交通局", "https://www.traffic.ntpc.gov.tw/home.jsp?id=54fa46e9e522dde4"),
+  ty("tyopc", "桃園市新工處", "https://opc.tycg.gov.tw/News.aspx?n=9330&sms=13483"),
+  ty("tyoram", "桃園市養工處", "https://oram.tycg.gov.tw/News.aspx?n=9204&sms=13433"),
+  { ...ty("tytraffic", "桃園市交通局", "https://traffic.tycg.gov.tw/businessD/post/list.aspx"), draft: false, parse: parseTyTraffic },
+  { ...ty("tydaxi", "桃園市大溪警分局", "https://www.typd.gov.tw/daxi/index.php?catid=384&cid=5"), draft: false, parse: parseTyPolice },
 ];
 /** 疏散門陸續開啟是解除，不是封閉 */
 export const isReopen = (n: Notice) => /開啟|恢復通行|開放通行/.test(n.title) && !/封閉|關閉|封路/.test(n.title.replace(/維持封閉/, ""));
-const HIT = /管制|改道|封閉|封路|銑鋪|禁止通行|升旗|路跑|馬拉松|繞圈/, NOT = /完工|完成|金質獎|採訪通知|動土|說明會|招標|澄清|查獲|停車格|解除/;
+const HIT = /管制|交管|交通疏導|改道|封閉|封路|銑鋪|禁止通行|升旗|路跑|馬拉松|繞圈/, NOT = /完工|完成|金質獎|採訪通知|動土|說明會|招標|澄清|查獲|停車格|解除/;
 export const isLead = (n: Notice) => HIT.test(n.title) && !NOT.test(n.title);
 
 /** 內文放在網頁給搜尋引擎看的結構化欄位裡 */
@@ -43,6 +57,11 @@ export function articleBody(h: string): string { const m = /"articleBody"\s*:\s*
 export function ntpcBody(h: string): string {
   const t = text(h.replace(/&#x([0-9a-f]+);/gi, (_, x: string) => String.fromCodePoint(parseInt(x, 16))).replace(/<(script|style)[\s\S]*?<\/\1>/g, ""));
   return (/內\s*容\s*:\s*([\s\S]*?)(?:主辦單位聯絡人|新聞聯絡人|聯絡人|瀏覽人次|回上頁|$)/.exec(t)?.[1] ?? "").trim();
+}
+/** 各機關的內文放在不同位置，依序試 */
+export function bodyOf(h: string): string {
+  const a = articleBody(h); if (a) return a; const t = text(h.replace(/<(script|style)[\s\S]*?<\/\1>/g, ""));
+  return (/發布單位:\S+\s+([\s\S]*?)(?:相關圖片|相關檔案|上版日期)/.exec(t)?.[1] ?? /推薦此新聞\s*([\s\S]*?)(?:\|?\s*相關檔案|最後修改日期)/.exec(t)?.[1] ?? /更新日期:\s*\d{4}-\d{2}-\d{2}\s+([\s\S]*?)回上頁/.exec(t)?.[1] ?? "").replaceAll("&rarr;", "→").trim() || ntpcBody(h);
 }
 /** 只留說明時間、地點和管制方式的句子 */
 export function gist(title: string, body: string): string {
@@ -55,14 +74,14 @@ export function noticeDraft(n: Notice, body: string, s: NoticeSource, today: str
   const excerpt = gist(n.title, body), all = excerpt.normalize("NFKC"); if (!/封閉|封路|管制|禁止通行/.test(all)) return { skip: "沒有封閉或管制" }; if (isFast(n.title)) return { skip: "汽車專用道路" };
   const inTitle = parseTimes(n.title, n.date), time = "windows" in inTitle ? inTitle : parseTimes(excerpt.split("\n")[1] ?? "", n.date), windows = "windows" in time ? time.windows : [];
   const until = windows.at(-1)?.end ?? lastDate(n.title, n.date); if (until && ms(until.length === 10 ? `${until}T23:59:59+08:00` : until) <= ms(`${today}T00:00:00+08:00`)) return { skip: "已結束" };
-  const name = ((/只出不進/.test(n.title) ? undefined : /「([^」]{3,60})」/.exec(n.title)?.[1]) ?? n.title.replace(/[,，。].*$/, "")).slice(0, 60), key = (/[?&](?:s|dataserno)=([0-9A-F]+)/i.exec(n.url)?.[1] ?? "").toLowerCase(), gate = /疏散門|越堤/.test(n.title) && /只出不進|關閉/.test(n.title) || /只出不進/.test(n.title), river = !gate && /河濱|自行車道|堤外|水防道路|疏散門/.test(n.title), event = /馬拉松|路跑|RUN|市集|晚會|典禮|週年慶|活動/.test(n.title); if (!key) return { skip: "沒有編號" };
+  const name = ((/只出不進/.test(n.title) ? undefined : /「([^」]{3,60})」/.exec(n.title)?.[1]) ?? n.title.replace(/[,，。].*$/, "")).slice(0, 60), key = (/[?&](?:s|dataserno|p0)=([0-9A-F]+)/i.exec(n.url)?.[1] ?? /[?&]id=(\d+)/.exec(n.url)?.[1] ?? "").toLowerCase(), gate = /疏散門|越堤/.test(n.title) && /只出不進|關閉/.test(n.title) || /只出不進/.test(n.title), river = !gate && /河濱|自行車道|堤外|水防道路|疏散門/.test(n.title), event = /馬拉松|路跑|RUN|市集|晚會|典禮|週年慶|活動/.test(n.title); if (!key) return { skip: "沒有編號" };
   return { excerpt, issues: ["windows" in time ? "時間是程式從文字讀出，請對照片段" : `${time.reason}，請看片段填寫`, "請對照原公告的起訖點畫線"], closure: {
     id: `${n.date}-${s.id}-${key}`, title: name, category: gate ? "floodgate" : river ? "riverside" : event ? "event" : "roadwork", status: "confirmed", basis: "government", severity: /全線封閉|全面封閉/.test(all) ? "full" : /車道封閉|部分車道|分段|單側|半側/.test(all) ? "partial" : "unknown", bicycleAccess: "unknown", windows,
-    segments: [{ name, geometry: null, problem: "請依公告的起訖點畫線", extent: "approximate", level: river ? "riverside" : "ground", direction: "unknown" }], city: [/^nt/.test(s.id) ? "new_taipei" : "taipei"], sources: [{ name: s.name, url: n.url, publishedAt: n.date, fetchedAt, readFrom: ["text"] }],
+    segments: [{ name, geometry: null, problem: "請依公告的起訖點畫線", extent: "approximate", level: river ? "riverside" : "ground", direction: "unknown" }], city: [s.city], sources: [{ name: s.name, url: n.url, publishedAt: n.date, fetchedAt, readFrom: ["text"] }],
   } };
 }
-/** 標題裡最後一個日期，用來判斷是不是已經結束 */
-function lastDate(title: string, base: string): string | undefined {
-  const t = title.normalize("NFKC"), all = [...t.matchAll(/(?:(1\d\d)[年/])?(\d{1,2})[月/](\d{1,2})(?:\s*[-~至]\s*(\d{1,2})(?![\d/月:時]))?/g)].map((m) => { const y = m[1] ? +m[1] + 1911 : +base.slice(0, 4) + (+m[2]! < +base.slice(5, 7) - 6 ? 1 : 0); return `${y}-${m[2]!.padStart(2, "0")}-${(m[4] ?? m[3]!).padStart(2, "0")}`; });
+/** 標題裡最後一個日期，用來判斷是不是已經結束。「12 月 23 日起」沒寫結束日，不能判斷 */
+export function lastDate(title: string, base: string): string | undefined {
+  const t = title.normalize("NFKC"); if (/\d\s*日?\s*(?:\([^)]*\))?\s*(?:上午|下午|晚間|夜間|晚上|\d{1,2}[時:]\d{0,2})*起/.test(t)) return undefined; const all = [...t.matchAll(/(?:(1\d\d)[年/])?(\d{1,2})[月/](\d{1,2})(?:\s*日?\s*[-~至]\s*(\d{1,2})(?![\d/月:時]))?/g)].map((m) => { const y = m[1] ? +m[1] + 1911 : +base.slice(0, 4) + (+m[2]! < +base.slice(5, 7) - 6 ? 1 : 0); return `${y}-${m[2]!.padStart(2, "0")}-${(m[4] ?? m[3]!).padStart(2, "0")}`; });
   return all.sort().at(-1);
 }
