@@ -2,3 +2,10 @@ node_modules/
 stage0/cache/
 .env*
 !.env.example
+.next/
+next-env.d.ts
+*.tsbuildinfo
+public/data/
+public/maplibre/
+test-results/
+playwright-report/

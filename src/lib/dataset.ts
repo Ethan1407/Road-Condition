@@ -1,0 +1,85 @@
+// 讀取、驗證並切分資料。只在建置與腳本中使用，不會進瀏覽器。
+import fs from "node:fs";
+import path from "node:path";
+import { z } from "zod";
+import { closureSchema, eventSchema, type Closure, type SportsEvent } from "./schema.ts";
+import { monthsOf } from "./closures.ts";
+import { HISTORY_START } from "./config.ts";
+
+function readDir<T>(dir: string, schema: z.ZodType<T>, errors: string[]): T[] {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".json")).sort().flatMap((f) => {
+    const file = path.join(dir, f);
+    try {
+      const r = schema.safeParse(JSON.parse(fs.readFileSync(file, "utf8")));
+      if (r.success) return [r.data];
+      errors.push(`${file}\n${z.prettifyError(r.error)}`);
+    } catch (e) { errors.push(`${file}：不是有效的 JSON（${(e as Error).message}）`); }
+    return [];
+  });
+}
+
+export type Dataset = { closures: Closure[]; events: SportsEvent[]; draftIds: string[] };
+export function loadDataset(root: string, opts: { drafts: boolean; allowTest?: boolean }): Dataset {
+  const errors: string[] = [], draftRoot = path.join(root, "drafts");
+  const closures = readDir(path.join(root, "closures"), closureSchema, errors), events = readDir(path.join(root, "events"), eventSchema, errors);
+  for (const c of closures) if (c.verification !== "verified") errors.push(`${c.id}：data/closures 只能放已審核的資料`);
+  const dc = opts.drafts ? readDir(path.join(draftRoot, "closures"), closureSchema, errors) : [];
+  const de = opts.drafts ? readDir(path.join(draftRoot, "events"), eventSchema, errors) : [];
+  for (const c of dc) if (c.verification === "verified") errors.push(`${c.id}：草稿不能標成已審核`);
+  let allC = [...closures, ...dc], allE = [...events, ...de];
+  if (!opts.drafts) [allC, allE] = withoutPending(allC, allE);
+  check(allC, allE, errors, opts.allowTest ?? false);
+  if (errors.length) throw new Error("資料有問題：\n\n" + errors.join("\n\n"));
+  return { closures: allC, events: allE, draftIds: [...dc, ...de].map((x) => x.id) };
+}
+
+/** 活動和封路分開審核：另一邊還沒核准時，先當成沒有那筆資料，而不是讓建置失敗。 */
+function withoutPending(closures: Closure[], events: SportsEvent[]): [Closure[], SportsEvent[]] {
+  const eid = new Set(events.map((e) => e.id));
+  const c = closures.map((x) => (x.eventId && !eid.has(x.eventId) ? { ...x, eventId: undefined } : x));
+  const e = events.map((x) => {
+    if (x.closureStatus !== "announced" && x.closureStatus !== "estimated") return x;
+    return { ...x, closureStatus: closureStatusOf(x.id, c) ?? ("not_announced" as const) };
+  });
+  return [c, e];
+}
+function closureStatusOf(eventId: string, closures: Closure[]): "announced" | "estimated" | null {
+  const mine = closures.filter((c) => c.eventId === eventId && c.status !== "cancelled");
+  return mine.some((c) => c.status === "confirmed") ? "announced" : mine.length ? "estimated" : null;
+}
+
+function check(closures: Closure[], events: SportsEvent[], errors: string[], allowTest: boolean) {
+  const cid = new Set<string>(), eid = new Set<string>();
+  for (const [list, ids] of [[closures, cid], [events, eid]] as const) for (const x of list) {
+    if (ids.has(x.id)) errors.push(`${x.id}：id 重複`); ids.add(x.id);
+    if (!allowTest && x.id.startsWith("test-")) errors.push(`${x.id}：測試資料不能放進 data/`);
+  }
+  for (const c of closures) {
+    if (c.eventId && !eid.has(c.eventId)) errors.push(`${c.id}：找不到活動 ${c.eventId}`);
+    for (const s of c.supersedes ?? []) if (!cid.has(s) || s === c.id) errors.push(`${c.id}：找不到被取代的公告 ${s}`);
+  }
+  for (const e of events) {
+    if (!e.venue.city) errors.push(`${e.id}：活動沒有縣市，不能發布`);
+    if (e.startDate < HISTORY_START) errors.push(`${e.id}：早於 ${HISTORY_START}`);
+    const real = closureStatusOf(e.id, closures);
+    if (real ? e.closureStatus !== real : e.closureStatus === "announced" || e.closureStatus === "estimated")
+      errors.push(`${e.id}：closureStatus 是 ${e.closureStatus}，但封路資料應為 ${real ?? "not_announced 或 none"}`);
+  }
+}
+
+export type DataIndex = { closureMonths: string[]; eventMonths: string[]; updatedAt: string | null; drafts: boolean; sources: { name: string; fetchedAt: string }[] };
+/** 切成每月一檔。沒有結束日的封路獨立成 open.json，任何月份都一起載入。 */
+export function split(d: Dataset) {
+  const closures: Record<string, Closure[]> = {}, open: Closure[] = [], events: Record<string, SportsEvent[]> = {};
+  const replaced = new Set(d.closures.filter((c) => c.status !== "cancelled").flatMap((c) => c.supersedes ?? []));
+  for (const c of d.closures) { if (c.status === "cancelled" || replaced.has(c.id)) continue; const m = monthsOf(c); if (m.openFrom) open.push(c); else for (const k of m.months) if (k >= HISTORY_START.slice(0, 7)) (closures[k] ??= []).push(c); }
+  for (const e of d.events) (events[e.startDate.slice(0, 7)] ??= []).push(e);
+  const src = new Map<string, string>();
+  for (const s of [...d.closures, ...d.events].flatMap((x) => x.sources)) if ((src.get(s.name) ?? "") < s.fetchedAt) src.set(s.name, s.fetchedAt);
+  const index: DataIndex = {
+    closureMonths: Object.keys(closures).sort(), eventMonths: Object.keys(events).sort(),
+    updatedAt: [...src.values()].sort().at(-1) ?? null, drafts: d.draftIds.length > 0, sources: [...src].map(([name, fetchedAt]) => ({ name, fetchedAt })),
+  };
+  return { closures, open, events, index };
+}

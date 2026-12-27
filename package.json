@@ -1,0 +1,40 @@
+{
+  "name": "road-closure-map",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "data": "node scripts/build-data.ts",
+    "data:drafts": "node scripts/build-data.ts --drafts",
+    "dev": "npm run data:drafts && next dev",
+    "build": "npm run data && next build",
+    "build:preview": "npm run data:drafts && next build",
+    "start": "next start",
+    "approve": "node scripts/approve.ts",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint .",
+    "test": "node scripts/vitest.mjs run",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "maplibre-gl": "^6.23.1",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.5.3",
+    "typescript": "~6.0",
+    "vitest": "^5.1.2"
+  }
+}

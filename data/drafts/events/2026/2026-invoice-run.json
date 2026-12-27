@@ -1,0 +1,26 @@
+{
+ "id": "2026-invoice-run",
+ "name": "統一發票盃路跑",
+ "sport": "running",
+ "startDate": "2026-11-08",
+ "venue": {
+  "name": "凱達格蘭大道",
+  "city": "臺北市"
+ },
+ "distances": [
+  "21K",
+  "10K",
+  "3K"
+ ],
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "announced",
+ "organizer": "財政部、財政部臺北國稅局",
+ "sources": [
+  {
+   "name": "自由時報（轉載臺北市警察局資訊）",
+   "url": "https://news.ltn.com.tw/news/life/breakingnews/5632382",
+   "fetchedAt": "2026-12-27T15:30:00+08:00"
+  }
+ ]
+}

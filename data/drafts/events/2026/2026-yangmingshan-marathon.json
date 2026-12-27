@@ -1,0 +1,22 @@
+{
+ "id": "2026-yangmingshan-marathon",
+ "name": "臺灣國家公園馬拉松－陽明山",
+ "sport": "running",
+ "startDate": "2026-11-01",
+ "venue": {
+  "name": "中山樓一帶",
+  "city": "臺北市"
+ },
+ "distances": [],
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "announced",
+ "organizer": "內政部國家公園署、中華民國路跑協會",
+ "sources": [
+  {
+   "name": "臺灣郵報（轉載臺北市警察局資訊）",
+   "url": "https://www.scooptw.com/taiwanpost/546022/",
+   "fetchedAt": "2026-12-27T15:30:00+08:00"
+  }
+ ]
+}

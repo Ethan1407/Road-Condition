@@ -1,0 +1,26 @@
+{
+ "id": "2026-daxi-marathon",
+ "name": "大溪落羽松馬拉松",
+ "sport": "running",
+ "startDate": "2026-11-22",
+ "venue": {
+  "name": "龍岡森林公園",
+  "city": "桃園市"
+ },
+ "distances": [
+  "42K",
+  "21K"
+ ],
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "estimated",
+ "startTime": "06:00",
+ "organizer": "桃園市雙連長跑協會",
+ "sources": [
+  {
+   "name": "自由時報（轉載大溪分局資訊）",
+   "url": "https://news.ltn.com.tw/news/life/breakingnews/5645857",
+   "fetchedAt": "2026-12-27T15:30:00+08:00"
+  }
+ ]
+}

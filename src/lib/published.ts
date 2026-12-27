@@ -1,0 +1,7 @@
+// 讀取 build-data 產生的檔案。只在伺服器元件使用。
+import fs from "node:fs";
+import type { DataIndex } from "./dataset.ts";
+import type { SportsEvent } from "./schema.ts";
+const read = <T,>(f: string): T => JSON.parse(fs.readFileSync(`${process.cwd()}/public/data/${f}`, "utf8")) as T;
+export const publishedIndex = () => read<DataIndex>("index.json");
+export const publishedEvents = () => publishedIndex().eventMonths.flatMap((m) => read<SportsEvent[]>(`events/${m}.json`));

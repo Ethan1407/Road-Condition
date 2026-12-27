@@ -1,0 +1,25 @@
+{
+ "id": "2026-new-taipei-christmas-relay",
+ "name": "新北市耶誕馬拉松接力賽",
+ "sport": "running",
+ "startDate": "2026-12-06",
+ "venue": {
+  "name": "新北市民廣場",
+  "city": "新北市"
+ },
+ "distances": [
+  "約 24.7 公里接力"
+ ],
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "announced",
+ "startTime": "05:30",
+ "organizer": "新北市政府觀光旅遊局",
+ "sources": [
+  {
+   "name": "自由時報（轉載新北市觀光旅遊局資訊）",
+   "url": "https://news.ltn.com.tw/news/NewTaipei/breakingnews/5654431",
+   "fetchedAt": "2026-12-27T15:30:00+08:00"
+  }
+ ]
+}

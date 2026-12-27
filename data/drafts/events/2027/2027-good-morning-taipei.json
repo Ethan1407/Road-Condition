@@ -1,0 +1,32 @@
+{
+ "id": "2027-good-morning-taipei",
+ "name": "早安臺北城市路跑",
+ "sport": "running",
+ "startDate": "2027-01-23",
+ "venue": {
+  "name": "大佳河濱公園 8 號水門",
+  "city": "臺北市"
+ },
+ "distances": [
+  "21K",
+  "10K",
+  "4K"
+ ],
+ "registration": {
+  "url": "https://fltmkt.kktix.cc/events/ad5w6f",
+  "opensAt": "2026-09-04T12:00:00+08:00",
+  "closesAt": "2026-10-31T23:59:00+08:00"
+ },
+ "status": "scheduled",
+ "closureStatus": "estimated",
+ "startTime": "06:30",
+ "organizer": "展逸國際企業、展通虹策略整合行銷",
+ "officialUrl": "https://fltmkt.kktix.cc/events/ad5w6f",
+ "sources": [
+  {
+   "name": "KKTIX 活動簡章",
+   "url": "https://fltmkt.kktix.cc/events/ad5w6f",
+   "fetchedAt": "2026-12-27T15:30:00+08:00"
+  }
+ ]
+}
