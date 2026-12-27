@@ -23,6 +23,10 @@ export async function loadClosures(month: string): Promise<Closure[]> {
   const [m, open] = await Promise.all([index.closureMonths.includes(month) ? get<Closure[]>(`closures/${month}.json`) : [], get<Closure[]>("closures/open.json")]);
   return [...m, ...open];
 }
+export async function loadClosuresBetween(from: string, to: string): Promise<Closure[]> {
+  const months = (await loadIndex()).closureMonths.filter((m) => m >= from && m <= to), all = (await Promise.all([from, ...months].map(loadClosures))).flat();
+  return [...new Map(all.map((c) => [c.id, c])).values()]; // 跨月的封路每個月都有一份
+}
 export async function loadEvents(pick: (month: string) => boolean): Promise<SportsEvent[]> {
   const index = await loadIndex();
   return (await Promise.all(index.eventMonths.filter(pick).map((m) => get<SportsEvent[]>(`events/${m}.json`)))).flat();

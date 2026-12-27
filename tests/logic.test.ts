@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { activeOn, monthsOf } from "../src/lib/closures.ts";
-import { addDays, isDate, nextWeekday, today, windowText } from "../src/lib/time.ts";
+import { activeBetween, activeOn, monthsOf } from "../src/lib/closures.ts";
+import { addDays, isDate, today, windowText } from "../src/lib/time.ts";
 import { filterEvents, regStatus, toIcs } from "../src/lib/events.ts";
 import { closureSchema, eventSchema } from "../src/lib/schema.ts";
 import { closure, event } from "./helpers.ts";
@@ -9,10 +9,6 @@ describe("台北日期", () => {
   it("UTC 前一天傍晚已經是台北隔天", () => {
     expect(today(Date.parse("2026-12-31T15:59:59Z"))).toBe("2026-12-31");
     expect(today(Date.parse("2026-12-31T16:00:00Z"))).toBe("2027-01-01");
-  });
-  it("星期快捷鈕含當天，不會回到過去", () => {
-    expect(nextWeekday("2026-12-27", 0)).toBe("2026-12-27");
-    expect(nextWeekday("2026-12-27", 6)).toBe("2027-01-02");
   });
   it("拒絕不存在的日期，跨年加減正確", () => {
     expect(isDate("2027-02-29")).toBe(false); expect(isDate("2028-02-29")).toBe(true); expect(isDate("abc")).toBe(false);
@@ -47,6 +43,13 @@ describe("當天有效的封路", () => {
     expect(activeOn(c, "2026-11-08")).toHaveLength(0); expect(activeOn(c, "2030-05-01")).toHaveLength(1);
     expect(activeOn(c, "2027-01-05", 485)).toHaveLength(0); expect(activeOn(c, "2027-01-05", 23 * 60 + 59)).toHaveLength(1);
     expect(monthsOf(c[0]!)).toEqual({ months: [], openFrom: "2026-11" });
+  });
+  it("一段期間：不含已結束和太晚的，每日管制只列一天，取消的不列", () => {
+    const now = Date.parse("2027-01-05T12:00:00+08:00"), one = (id: string, start: string, end: string) => closure({ id, windows: [{ start: start + ":00+08:00", end: end + ":00+08:00" }] });
+    const list = [one("test-over", "2027-01-05T06:00", "2027-01-05T10:00"), one("test-now", "2027-01-05T06:00", "2027-01-05T13:00"), one("test-last", "2027-01-11T23:00", "2027-01-12T05:00"), one("test-late", "2027-01-12T00:00", "2027-01-12T05:00"), closure({ id: "test-cancelled", status: "cancelled" }),
+      closure({ id: "test-daily", windows: [], daily: { from: "2026-11-09", until: null, closed: [{ start: "00:00", end: "08:00" }] } }), closure({ id: "test-daily-over", windows: [], daily: { from: "2026-11-09", until: "2027-01-05", closed: [{ start: "00:00", end: "08:00" }] } })];
+    const r = activeBetween(list, now, "2027-01-11"); expect(r.map((x) => x.closure.id)).toEqual(["test-now", "test-daily", "test-last"]);
+    expect(r[1]!.segments[0]!.windows).toEqual([{ start: "2027-01-06T00:00:00+08:00", end: "2027-01-06T08:00:00+08:00" }]);
   });
   it("取消的和被取代的不顯示", () => {
     const old = closure({ id: "test-old" }), next = closure({ id: "test-new", supersedes: ["test-old"] });

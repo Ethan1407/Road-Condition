@@ -8,8 +8,6 @@ export const isDate = (s: string | null | undefined): s is string =>
 export const today = (now = Date.now()) => new Date(now + OFFSET).toISOString().slice(0, 10);
 export const addDays = (d: string, n: number) => new Date(Date.parse(d + "T00:00:00Z") + n * DAY).toISOString().slice(0, 10);
 export const weekday = (d: string) => new Date(d + "T00:00:00Z").getUTCDay();
-/** 從 from 起算（含當天）最近的星期幾 */
-export const nextWeekday = (from: string, day: number) => addDays(from, (day - weekday(from) + 7) % 7);
 export const ms = (iso: string) => Date.parse(iso);
 export const dayRange = (d: string): [number, number] => { const s = Date.parse(d + "T00:00:00+08:00"); return [s, s + DAY]; };
 /** 當天第 minutes 分鐘的時刻 */
@@ -21,6 +19,9 @@ export const longDate = (d: string) => { const [y, m, n] = d.split("-").map(Numb
 export const shortDate = (d: string) => { const [, m, n] = d.split("-").map(Number); return `${m}/${n}`; };
 export const weekdayName = (d: string) => `週${WEEK[weekday(d)]}`;
 export const isoDate = (iso: string) => today(ms(iso));
+
+/** 一定帶日期的時段文字，用在跨多天的清單 */
+export const datedWindow = (w: Window) => { const d = isoDate(w.start); return `${shortDate(d)} ${windowText(w, d)}`; };
 
 /** 以所選日期為準的時段文字；不在當天的端點會加上日期 */
 export function windowText(w: Window, day: string): string {

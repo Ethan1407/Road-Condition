@@ -25,23 +25,41 @@ export function styleOf(c: Closure, severity: Closure["severity"]): Style {
   return severity === "full" ? "full" : "partial";
 }
 
-/** 某天（或當天某一分鐘）有效的封路。minute = null 代表整天。 */
-export function activeOn(closures: Closure[], day: string, minute: number | null = null, categories: Category[] = []): ActiveClosure[] {
+function collect(closures: Closure[], categories: Category[], windowsFor: (c: Closure, s: Segment) => Window[]): ActiveClosure[] {
   const replaced = new Set(closures.filter((c) => c.status !== "cancelled").flatMap((c) => c.supersedes ?? []));
-  const t = minute === null ? null : atMinutes(day, minute), out: ActiveClosure[] = [];
+  const out: ActiveClosure[] = [];
   for (const closure of closures) {
     if (closure.status === "cancelled" || replaced.has(closure.id)) continue;
     if (categories.length && !categories.includes(closure.category)) continue;
     const segments = closure.segments.flatMap((segment, index) => {
-      let windows = windowsOn(closure, segment, day);
-      if (t !== null) windows = windows.filter((w) => ms(w.start) <= t && ms(w.end) > t);
-      const severity = segment.severity ?? closure.severity;
+      const windows = windowsFor(closure, segment), severity = segment.severity ?? closure.severity;
       return windows.length ? [{ index, segment, windows, severity, bicycleAccess: segment.bicycleAccess ?? closure.bicycleAccess, style: styleOf(closure, severity) }] : [];
     });
     if (segments.length) out.push({ closure, segments });
   }
   const first = (a: ActiveClosure) => Math.min(...a.segments.flatMap((s) => s.windows.map((w) => ms(w.start))));
   return out.sort((a, b) => first(a) - first(b));
+}
+
+/** 某天（或當天某一分鐘）有效的封路。minute = null 代表整天。 */
+export function activeOn(closures: Closure[], day: string, minute: number | null = null, categories: Category[] = []): ActiveClosure[] {
+  const t = minute === null ? null : atMinutes(day, minute);
+  return collect(closures, categories, (c, s) => { const w = windowsOn(c, s, day); return t === null ? w : w.filter((x) => ms(x.start) <= t && ms(x.end) > t); });
+}
+export const RANGES = { week: ["接下來一週", 7], month: ["接下來一個月", 30], half: ["接下來半年", 183] } as const;
+export type Range = keyof typeof RANGES;
+export const isRange = (s: string | null): s is Range => !!s && Object.hasOwn(RANGES, s);
+/** 從現在到 to 當天結束，還沒結束的封路。每日管制只取最近一天的時段，畫面上寫「每天」。 */
+export function activeBetween(closures: Closure[], now: number, to: string, categories: Category[] = []): ActiveClosure[] {
+  const end = dayRange(to)[1], today = toIso(now).slice(0, 10);
+  return collect(closures, categories, (c, s) => {
+    const list = (s.windows ?? c.windows).filter((w) => ms(w.start) < end && ms(w.end) > now);
+    if (c.daily && !s.windows) for (let d = c.daily.from > today ? c.daily.from : today, n = 0; n < 2 && d <= to && (!c.daily.until || d <= c.daily.until); d = addDays(d, 1), n++) {
+      const day = c.daily.closed.map((w) => ({ start: toIso(at(d, w.start)), end: toIso(at(d, w.end)) }));
+      if (day.some((w) => ms(w.end) > now)) { list.push(...day); break; }
+    }
+    return list.sort((a, b) => ms(a.start) - ms(b.start));
+  });
 }
 
 /** 去除重複後的時段 */

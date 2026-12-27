@@ -8,13 +8,26 @@ const mapReady = async (page: Page) => {
 };
 const count = (page: Page) => page.locator(".count");
 
-test("預設是臺北的今天，快捷鈕換日期並寫進網址", async ({ page }) => {
+test("預設是臺北的今天，選日期會寫進網址", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".date-row strong")).toHaveText("2026/12/27（日）");
-  await page.getByRole("button", { name: /^明天/ }).click();
-  await expect(page).toHaveURL(/date=2026-12-28/);
-  await page.getByRole("button", { name: /^這週六/ }).click();
+  await page.getByLabel("選擇日期").fill("2027-01-02");
   await expect(page).toHaveURL(/date=2027-01-02/);
+});
+test("接下來一週、一個月、半年：列出路段，選日期會離開", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/");
+  const top = async (s: string) => (await page.locator(s).boundingBox())!.y;
+  expect(await top(".date-row")).toBeLessThan(await top(".ranges")); expect(await top(".ranges")).toBeLessThan(await top(".cats"));
+  const run = page.locator(".item", { hasText: "早安臺北" });
+  await page.getByRole("button", { name: "接下來一週" }).click();
+  await expect(page).toHaveURL(/range=week/); await expect(page.locator(".date-row strong")).toHaveText("12/27 到 1/2");
+  await expect(page.locator(".item", { hasText: "跨年" })).toContainText("路段："); await expect(run).toHaveCount(0); await expect(page.locator(".time")).toHaveCount(0);
+  await page.getByRole("button", { name: "接下來一個月" }).click(); await expect(run).toContainText(/1\/23 06:00–\d\d:\d\d，共 4 個時段/); await expect(page.locator(".item", { hasText: "台7線" })).toContainText("每天 00:00–08:00、08:30–12:00");
+  await expect(page.locator(".item", { hasText: "跨年" })).toHaveCount(1); // 跨月的只出現一次
+  await mapReady(page); await page.waitForTimeout(1500); await page.screenshot({ path: "test-results/shots/range-1440.png" });
+  await page.setViewportSize({ width: 390, height: 844 }); await page.screenshot({ path: "test-results/shots/range-390.png" }); await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole("button", { name: "接下來半年" }).click(); await expect(page).toHaveURL(/range=half/); await expect(count(page)).toContainText("接下來半年查到");
+  await page.getByLabel("選擇日期").fill("2027-01-23"); await expect(page).not.toHaveURL(/range=/); await expect(run).toHaveCount(1);
 });
 test("跨年管制跨夜：凌晨 2 點仍是第三階段，中午只剩市府路", async ({ page }) => {
   await page.goto("/?date=2027-01-01&time=02:00&id=2026-12-31-taipei-new-year");
