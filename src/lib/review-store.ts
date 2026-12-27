@@ -6,6 +6,7 @@ import { z } from "zod";
 import { loadDataset, split, type DataIndex } from "./dataset.ts";
 import { draftSchema, inspect, newDraft, toClosure, toDraft, type DraftFile } from "./draft.ts";
 import { eventDraftSchema, inspectEvent, type CollectStatus, type EventDraft } from "./event-draft.ts";
+import { mergeStatus, type LocalStatus } from "./closure-status.ts";
 import type { PbsStatus } from "./pbs-status.ts";
 import { closureSchema, eventSchema, id as idSchema, iso, type Closure, type SportsEvent } from "./schema.ts";
 import { toIso, today } from "./time.ts";
@@ -17,7 +18,7 @@ export type ReviewList = {
   today: string; practice: boolean;
   drafts: { rev: string; file: DraftFile }[]; approved: Closure[]; rejected: Rejected[]; events: { id: string; name: string; startDate: string }[];
   eventDrafts: { rev: string; file: EventDraft }[]; approvedEvents: SportsEvent[]; rejectedEvents: z.infer<typeof rejectedEventSchema>[];
-  status: CollectStatus | null; closureStatus: ClosureStatus | null; pbs: PbsStatus | null; now: number;
+  status: CollectStatus | null; closureStatus: ClosureStatus | null; pbs: PbsStatus | null; /** 使用者的電腦自己抓的來源 */ local: LocalStatus | null; now: number;
   /** 已經自動公開、標成「未確認」的封路編號 */
   unverified: string[];
   /** 格式有問題、無法打開的檔案 */
@@ -70,7 +71,7 @@ export class ReviewStore {
       drafts: this.all("drafts/closures", draftSchema, broken).map(({ value, rev }) => ({ rev, file: value })),
       approved: this.all("closures", closureSchema, broken).map((x) => x.value), rejected: this.all("rejected/closures", rejectedSchema, broken).map((x) => x.value),
       events: [...events, ...eventDrafts.map((d) => d.file.event)].sort((a, b) => a.startDate.localeCompare(b.startDate)).map((e) => ({ id: e.id, name: e.name, startDate: e.startDate })),
-      eventDrafts, approvedEvents: events, rejectedEvents: this.all("rejected/events", rejectedEventSchema, broken).map((x) => x.value), status: this.status("events"), closureStatus: this.status("closures"), pbs: this.status("pbs"), now: this.now(), unverified: this.all("unverified", closureSchema, broken).map((x) => x.value.id), broken,
+      eventDrafts, approvedEvents: events, rejectedEvents: this.all("rejected/events", rejectedEventSchema, broken).map((x) => x.value), status: this.status("events"), closureStatus: mergeStatus(this.status("closures"), this.status("closures-local")), local: this.status("closures-local"), pbs: this.status("pbs"), now: this.now(), unverified: this.all("unverified", closureSchema, broken).map((x) => x.value.id), broken,
     };
   }
   save(input: DraftFile, rev: string) { const d = this.parse(input); this.current(d.closure.id, rev); this.write(this.file("drafts/closures", d.closure.id), d); }

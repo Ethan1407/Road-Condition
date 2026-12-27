@@ -5,7 +5,7 @@ import { text } from "./events.ts";
 import { isFast, parseTimes, scrub } from "./pbs.ts";
 
 export type Notice = { title: string; url: string; date: string };
-export type NoticeSource = { id: string; name: string; enabled: boolean; url: string; draft: boolean; city: "taipei" | "new_taipei" | "taoyuan"; /** 只談公車改道的來源不產生更新草稿 */ bus?: boolean; parse: (h: string, page: string) => Notice[] };
+export type NoticeSource = { id: string; name: string; enabled: boolean; url: string; draft: boolean; city: "taipei" | "new_taipei" | "taoyuan"; /** 只談公車改道的來源不產生更新草稿 */ bus?: boolean; /** 從 GitHub 連不上，只在使用者的電腦抓 */ local?: boolean; parse: (h: string, page: string) => Notice[] };
 /** 臺北市各機關共用的列表格式 */
 export function parseNotices(h: string, page: string): Notice[] {
   return h.split(/<tr\b/).slice(1).flatMap((r) => {
@@ -43,7 +43,7 @@ export const NOTICE_SOURCES: NoticeSource[] = [
   nt("nttraffic", "新北市交通局", "https://www.traffic.ntpc.gov.tw/home.jsp?id=54fa46e9e522dde4"),
   ty("tyopc", "桃園市新工處", "https://opc.tycg.gov.tw/News.aspx?n=9330&sms=13483"),
   ty("tyoram", "桃園市養工處", "https://oram.tycg.gov.tw/News.aspx?n=9204&sms=13433"),
-  { ...ty("tytraffic", "桃園市交通局", "https://traffic.tycg.gov.tw/businessD/post/list.aspx"), draft: false, parse: parseTyTraffic },
+  { ...ty("tytraffic", "桃園市交通局", "https://traffic.tycg.gov.tw/businessD/post/list.aspx"), draft: false, local: true, parse: parseTyTraffic },
   { ...ty("tydaxi", "桃園市大溪警分局", "https://www.typd.gov.tw/daxi/index.php?catid=384&cid=5"), draft: false, parse: parseTyPolice },
 ];
 /** 疏散門陸續開啟是解除，不是封閉 */

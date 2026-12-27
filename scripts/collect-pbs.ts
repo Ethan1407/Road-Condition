@@ -1,4 +1,4 @@
-// npm run update：先取得 GitHub 上的最新草稿，再抓警廣，最後把文字對到地圖路線。警廣從 GitHub 連不上，所以只在使用者的電腦執行。
+// npm run update：先取得 GitHub 上的最新草稿，再抓警廣和桃園市交通局，最後把文字對到地圖路線。警廣從 GitHub 連不上，所以只在使用者的電腦執行。
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { nextPbs, type PbsStatus } from "../src/lib/pbs-status.ts";
@@ -21,4 +21,4 @@ try {
   writeJson(STATUS, nextPbs(before, { at, count: rows.length, skipped: r.skipped, updates: out.updates }));
   console.log(`警廣：讀到 ${rows.length} 筆，新增草稿 ${out.added}、已有或已處理 ${out.kept}、來源有變動 ${out.updates.length}。`);
 } catch (e) { writeJson(STATUS, nextPbs(before, { at, error: why(e) })); console.error(`警廣沒有抓到：${why(e)}。原有的草稿都還在。`); process.exitCode = 1; }
-if (process.argv.includes("--pull")) spawnSync(process.execPath, ["scripts/match-routes.ts", "--write"], { stdio: "inherit" });
+if (process.argv.includes("--pull")) for (const a of [["scripts/collect-closures.ts", "--local"], ["scripts/match-routes.ts", "--write"]]) spawnSync(process.execPath, a, { stdio: "inherit" });

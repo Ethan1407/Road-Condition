@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { ReviewAction } from "../../app/api/review/route.dev.ts";
 import { useUrl } from "../../lib/client.ts";
 import { confidence, dueSoon, firstDate } from "../../lib/draft.ts";
+import { localReminder } from "../../lib/closure-status.ts";
 import { pbsReminder } from "../../lib/pbs-status.ts";
 import type { ReviewList } from "../../lib/review-store.ts";
 import { isoDate, shortDate, toIso, ms } from "../../lib/time.ts";
@@ -42,7 +43,7 @@ export function ReviewPage() {
   const rows = (items: Item[]) => <ul className="rows">{items.map((x) => { const c = x.file.closure, k = confidence(x.file, list.today), day = firstDate(x.file); return <li key={c.id}><button type="button" aria-current={c.id === id || undefined} onClick={() => open(c.id)}><span className="day">{day ? shortDate(day) : "沒日期"}</span><span className="name">{c.title || "（沒有名稱）"}{list.unverified.includes(c.id) && <small>已自動公開，標示未確認</small>}</span><b className={`level ${k}`}>{LEVEL[k]}</b></button></li>; })}</ul>;
   const tabs = <nav className="tabs" aria-label="審核項目">{([["closures", "封路", list.drafts.length], ["events", "活動", list.eventDrafts.length]] as const).map(([k, label, n]) => <button key={k} type="button" className="chip" aria-pressed={tab === k} onClick={() => { if (k === tab || (dirty && !window.confirm("有還沒儲存的修改，要放棄嗎？"))) return; setDirty(false); setMessage(null); set({ tab: k === "events" ? k : null, id: null }); }}>{label} {n}</button>)}</nav>;
   if (tab === "events") return <div className="ev-page">{tabs}{message && <p className={message.bad ? "warn" : "okay"} role={message.bad ? "alert" : "status"}>{message.text}</p>}<EventsReview list={list} act={act} busy={busy} onDirty={setDirty} dirty={dirty} /></div>;
-  const leads = list.closureStatus?.leads ?? [], changedAt = [...(list.closureStatus?.updates ?? []), ...(list.pbs?.updates ?? [])], remind = list.practice ? null : pbsReminder(list.pbs, list.now);
+  const leads = list.closureStatus?.leads ?? [], changedAt = [...(list.closureStatus?.updates ?? []), ...(list.pbs?.updates ?? [])], late = list.practice ? [] : [pbsReminder(list.pbs, list.now), localReminder(list.local, list.now)].filter((x) => x !== null);
   return (
     <div className="review">
       <aside aria-label="草稿清單">
@@ -51,8 +52,8 @@ export function ReviewPage() {
         {list.broken.map((b) => <p key={b} className="warn">檔案格式有問題，無法打開：{b}</p>)}
         <h2>待審核 {current.length} 筆</h2>{current.length ? rows(current) : <p className="muted">目前沒有待審核的草稿。</p>}
         {past.length > 0 && <><h2>已過期 {past.length} 筆</h2>{rows(past)}</>}
-        {remind && <div className="warn"><b>{remind}</b><p>在專案資料夾執行 <code>npm run update</code>，再重新整理這一頁。</p></div>}
-        {!remind && list.pbs?.okAt && <p className="muted">警廣路況更新於 {shortDate(isoDate(list.pbs.okAt))} {list.pbs.okAt.slice(11, 16)}</p>}
+        {late.length > 0 && <div className="warn">{late.map((x) => <b key={x}>{x}<br /></b>)}<p>在專案資料夾執行 <code>npm run update</code>，再重新整理這一頁。</p></div>}
+        {!late.length && list.pbs?.okAt && <p className="muted">警廣路況更新於 {shortDate(isoDate(list.pbs.okAt))} {list.pbs.okAt.slice(11, 16)}</p>}
         {(list.closureStatus?.sources ?? []).some((s) => !s.ok) && <div className="warn"><b>有來源這次沒有抓到</b><ul>{list.closureStatus!.sources.filter((s) => !s.ok).map((s) => <li key={s.id}>{s.name}：{s.error}</li>)}</ul></div>}
         {changedAt.length > 0 && <div className="warn"><b>來源內容有變動</b><ul>{changedAt.map((u) => <li key={u.id}>{u.title}</li>)}</ul></div>}
         {!!list.closureStatus?.official?.checks.length && <details open><summary>賽前比對：找到 {list.closureStatus.official.checks.length} 則官方公告</summary><ul className="done">{list.closureStatus.official.checks.map((k) => <li key={k.url}><a href={k.url} target="_blank" rel="noopener noreferrer">{k.event}（{shortDate(k.date)}）<small>{k.from}：{k.title}</small><small>{k.diffs.length ? k.diffs.join("；") : "和已核准的資料一致"}</small></a></li>)}</ul></details>}
