@@ -25,6 +25,7 @@ export default function Page() {
       <ul>
         <li>道路線形、縣市界線與底圖資料：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap 貢獻者</a>，採 ODbL 授權。</li>
         <li>底圖服務：<a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>，樣式來自 OpenMapTiles。</li>
+        <li>臺北市河濱自行車道、疏散門、橋梁和運動場地位置：臺北市政府工務局水利工程處、臺北市政府體育局，採政府資料開放授權條款第 1 版。</li>
         <li>採用政府開放資料時，依<a href="https://data.gov.tw/license" target="_blank" rel="noopener noreferrer">政府資料開放授權條款第 1 版</a>標示來源。</li>
       </ul>
       <h2>隱私</h2><p>不需要登入，也沒有使用分析工具。路線檢查的 GPX 只在你的瀏覽器裡處理，不會上傳，離開頁面就清除。活動頁會把你上次選的縣市記在自己的瀏覽器裡。地圖底圖由 OpenFreeMap 提供，載入時對方會收到一般的連線資訊，也可能知道你在看哪一帶。</p>

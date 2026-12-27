@@ -2,6 +2,7 @@
 import type { DraftFile, DraftSegment } from "../../src/lib/draft.ts";
 import type { LngLat } from "../../src/lib/gpx.ts";
 import type { Way } from "../../src/lib/roads.ts";
+import { parseSections, type River } from "./river.ts";
 
 export type Route = { road: string; from: string; to: string };
 export type Match = { lines: LngLat[][]; metres: number };
@@ -63,8 +64,9 @@ function path(next: Map<string, Map<string, number>>, from: string[], to: Set<st
 }
 export const AUTO = "路線是程式依公告文字對到的，請對照公告確認";
 /** 只處理還沒動過的草稿：一個路段、沒有路線。回傳 null 代表沒有可以填的 */
-export function fillRoutes(d: DraftFile, finder: RouteFinder): { draft: DraftFile; matched: number; missed: string[] } | null {
+export function fillRoutes(d: DraftFile, finder: RouteFinder, river?: River): { draft: DraftFile; matched: number; missed: string[] } | null {
   const [only, more] = d.closure.segments; if (!only || more || only.geometry || only.candidates?.length || !d.excerpt) return null;
+  if (river && d.closure.category === "riverside") { const r = fillRiver(d, only, river); if (r) return r; }
   const routes = parseRoutes(d.excerpt); if (!routes.length) return null; const missed: string[] = []; let matched = 0;
   const segments = routes.slice(0, 20).map((r): DraftSegment => {
     const name = `${r.road}（${r.from}至${r.to}）`, base = { name, extent: "exact" as const, level: only.level, direction: only.direction }, got = finder.find(r), geo = (m: Match) => { const l = m.lines.map((x) => x.map(([a, b]): LngLat => [+a.toFixed(5), +b.toFixed(5)])); return l.length === 1 ? { type: "LineString" as const, coordinates: l[0]! } : { type: "MultiLineString" as const, coordinates: l }; };
@@ -74,4 +76,13 @@ export function fillRoutes(d: DraftFile, finder: RouteFinder): { draft: DraftFil
     return { ...base, geometry: geo(got[0]!), problem: AUTO };
   });
   return matched ? { draft: { ...d, issues: missed.length ? d.issues : d.issues.filter((x) => x !== "請對照原公告的起訖點畫線"), closure: { ...d.closure, segments } }, matched, missed } : null;
+}
+function fillRiver(d: DraftFile, only: DraftSegment, river: River): { draft: DraftFile; matched: number; missed: string[] } | null {
+  const seen = new Set<string>(), hits = parseSections(d.excerpt!).flatMap((s) => { const found = river.find(s), k = JSON.stringify(found.map((f) => [f.line[0], f.line.at(-1)])); if (!found.length || seen.has(k)) return []; seen.add(k); return [{ s, found }]; }); if (!hits.length) return null;
+  const segments = hits.map(({ s, found }): DraftSegment => {
+    const [f] = found, base = { ...only, name: hits.length === 1 ? only.name : `${s.from.slice(-20)}至${s.to}` }, geo = (l: LngLat[]) => ({ type: "LineString" as const, coordinates: l });
+    if (s.cycle && f!.sure) return { ...base, geometry: geo(f!.line), extent: f!.exact ? "exact" : "approximate", problem: f!.exact ? AUTO : "起訖點用公園場地或疏散門的概略位置，請對照公告確認" };
+    return { ...base, geometry: null, candidates: found.slice(0, 5).map((x, i) => ({ label: `候選 ${i + 1}：${x.along}（${Math.round(x.metres)} 公尺）`, geometry: geo(x.line) })), problem: s.cycle ? "公告沒寫清楚是哪一岸或哪一處，請對照公告再選" : "公告封的是汽機車走的路，候選是附近的自行車道，兩者可能不同條，請確認" };
+  });
+  return { draft: { ...d, closure: { ...d.closure, segments } }, matched: segments.length, missed: [] };
 }

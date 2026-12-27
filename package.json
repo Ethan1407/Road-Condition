@@ -15,6 +15,7 @@
     "collect:guard": "node scripts/collect-guard.ts",
     "update": "node scripts/collect-pbs.ts --pull",
     "collect:pbs": "node scripts/collect-pbs.ts",
+    "landmarks": "node scripts/import-landmarks.ts",
     "routes": "node scripts/match-routes.ts",
     "collect:history": "node scripts/collect-history.ts",
     "unverified": "node scripts/sync-unverified.ts",
