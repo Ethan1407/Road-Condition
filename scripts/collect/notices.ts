@@ -31,7 +31,7 @@ export function parseTyTraffic(h: string, page: string): Notice[] {
 }
 /** 桃園市警分局：完整標題在 title 屬性。摘要常有嫌犯資料，不讀 */
 export function parseTyPolice(h: string, page: string): Notice[] {
-  return [...h.matchAll(/<a\b[^>]*href="([^"]*action=view[^"]*)"[^>]*title="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].flatMap((m) => { const d = /更新日期[:：]\s*(\d{4}-\d{2}-\d{2})/.exec(text(m[3]!)); return d ? [{ title: text(m[2]!), url: new URL(m[1]!.replaceAll("&amp;", "&"), page).href, date: d[1]! }] : []; });
+  return [...h.matchAll(/<a\b[^>]*href="([^"]*action=view[^"]*|index-\d+-0-\d+)"[^>]*title="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].flatMap((m) => { const d = /更新日期[:：]\s*(\d{3,4})(-\d{2}-\d{2})/.exec(text(m[3]!)); return d ? [{ title: text(m[2]!), url: new URL(m[1]!.replaceAll("&amp;", "&"), page).href, date: `${+d[1]! < 1911 ? +d[1]! + 1911 : d[1]!}${d[2]!}` }] : []; });
 }
 const tp = (id: string, name: string, url: string, draft: boolean): NoticeSource => ({ id, name, enabled: true, url, draft, city: "taipei", parse: parseNotices }), ty = (id: string, name: string, url: string): NoticeSource => ({ ...tp(id, name, url, true), city: "taoyuan" }), nt = (id: string, name: string, url: string): NoticeSource => ({ id, name, enabled: true, url, draft: false, city: "new_taipei", parse: parseNtpc });
 export const NOTICE_SOURCES: NoticeSource[] = [
@@ -44,11 +44,14 @@ export const NOTICE_SOURCES: NoticeSource[] = [
   ty("tyopc", "桃園市新工處", "https://opc.tycg.gov.tw/News.aspx?n=9330&sms=13483"),
   ty("tyoram", "桃園市養工處", "https://oram.tycg.gov.tw/News.aspx?n=9204&sms=13433"),
   { ...ty("tytraffic", "桃園市交通局", "https://traffic.tycg.gov.tw/businessD/post/list.aspx"), draft: false, local: true, parse: parseTyTraffic },
-  { ...ty("tydaxi", "桃園市大溪警分局", "https://www.typd.gov.tw/daxi/index.php?catid=384&cid=5"), draft: false, parse: parseTyPolice },
+  // 各分局的「交通」分類和交警大隊。蘆竹分局的分類停在 2023 年，不收
+  ...([["tydaxi", "大溪警分局", "daxi", 384], ["tytaoyuan", "桃園警分局", "taoyuan", 360], ["tyzhongli", "中壢警分局", "zhongli", 348], ["typingzhen", "平鎮警分局", "pingzhen", 396], ["tybade", "八德警分局", "bade", 408], ["tyyangmei", "楊梅警分局", "yangmei", 333], ["tyguishan", "龜山警分局", "guishan", 420], ["tydayuan", "大園警分局", "dayuan", 372], ["tylongtan", "龍潭警分局", "longtan", 444]] as const).map(([id, name, dir, cat]) => ({ ...ty(id, `桃園市${name}`, `https://www.typd.gov.tw/${dir}/index.php?catid=${cat}&cid=5`), draft: false, parse: parseTyPolice })),
+  { ...ty("tytpd", "桃園市交警大隊（最新消息）", "https://traffic2.tyhp.gov.tw/index-15"), draft: false, parse: parseTyPolice },
+  { ...ty("tytpdinfo", "桃園市交警大隊（交通訊息）", "https://traffic2.tyhp.gov.tw/index-55"), draft: false, parse: parseTyPolice },
 ];
 /** 疏散門陸續開啟是解除，不是封閉 */
 export const isReopen = (n: Notice) => /開啟|恢復通行|開放通行/.test(n.title) && !/封閉|關閉|封路/.test(n.title.replace(/維持封閉/, ""));
-const HIT = /管制|交管|交通疏導|改道|封閉|封路|銑鋪|禁止通行|升旗|路跑|馬拉松|繞圈/, NOT = /完工|完成|金質獎|採訪通知|動土|說明會|招標|澄清|查獲|停車格|解除/;
+const HIT = /管制|交管|交通疏導|交通資訊|交通措施|改道|封閉|封路|銑鋪|禁止通行|升旗|路跑|馬拉松|繞圈/, NOT = /完工|完成|金質獎|採訪通知|動土|說明會|招標|澄清|查獲|停車格|解除/;
 export const isLead = (n: Notice) => HIT.test(n.title) && !NOT.test(n.title);
 
 /** 內文放在網頁給搜尋引擎看的結構化欄位裡 */
