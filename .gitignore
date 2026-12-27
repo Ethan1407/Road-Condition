@@ -1,0 +1,4 @@
+node_modules/
+stage0/cache/
+.env*
+!.env.example
