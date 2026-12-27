@@ -24,4 +24,9 @@
 
 ## 沿道路貼合的範圍
 
-道路索引由 `npm run roads` 從 `stage0/cache/` 產生，存在 `.cache/roads/`，不進 git。目前只有臺北市區、陽明山、林口、大溪、復興和桃園海岸的一部分。
+1. 用瀏覽器從 https://download.geofabrik.de/asia/taiwan.html 下載 `taiwan-latest.osm.pbf`，放到 `.cache/osm/`。
+2. 執行 `npm run roads`，再重新啟動審核工具。
+
+產物存在 `.cache/roads/`，不進 git，涵蓋整個雙北桃園。檔案不完整或不對時會說明原因，舊的道路資料不會動。
+
+匯入前用的是階段 0 的舊資料，只有臺北市區、陽明山、林口、大溪、復興和桃園海岸的一部分。
