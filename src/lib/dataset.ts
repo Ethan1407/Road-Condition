@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { closureSchema, eventSchema, type Closure, type SportsEvent } from "./schema.ts";
-import { monthsOf } from "./closures.ts";
+import { activeOn, monthsOf } from "./closures.ts";
 import { HISTORY_START } from "./config.ts";
 
 function readDir<T>(dir: string, schema: z.ZodType<T>, errors: string[]): T[] {
@@ -65,6 +65,8 @@ function check(closures: Closure[], events: SportsEvent[], errors: string[], all
     const real = closureStatusOf(e.id, closures);
     if (real ? e.closureStatus !== real : e.closureStatus === "announced" || e.closureStatus === "estimated")
       errors.push(`${e.id}：closureStatus 是 ${e.closureStatus}，但封路資料應為 ${real ?? "not_announced 或 none"}`);
+    // 「看封路」會打開活動開始那天的地圖，那天沒有封路就會是空的
+    if (real && !activeOn(closures.filter((c) => c.eventId === e.id), e.startDate).length) errors.push(`${e.id}：有對應的封路，但 ${e.startDate} 當天沒有任何管制時段`);
   }
 }
 

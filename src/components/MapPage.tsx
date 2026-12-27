@@ -25,6 +25,7 @@ function Loaded({ today }: { today: string }) {
   const cats = useMemo(() => (params.get("type") ?? "").split(",").filter(isCategory), [params]);
   const tRaw = params.get("time"), minute = tRaw && /^([01]\d|2[0-3]):[03]0$/.test(tRaw) ? Number(tRaw.slice(0, 2)) * 60 + Number(tRaw.slice(3)) : null;
   const month = date.slice(0, 7), data = useLoad(month, () => loadClosures(month)), index = useLoad("index", loadIndex);
+  const [wide] = useState(() => window.matchMedia("(min-width: 900px)").matches);
   const [filters, setFilters] = useState(false), [snap, setSnap] = useState<Snap>("half");
 
   const items = useMemo(() => (data.state === "ready" ? activeOn(data.data, date, minute, cats) : []), [data, date, minute, cats]);
@@ -61,7 +62,7 @@ function Loaded({ today }: { today: string }) {
       </section>
       <div className="map-area">
         <ClosureMap items={items} selected={selected} onSelect={select} focus={selected} label="封路地圖" />
-        <details className="legend"><summary>圖例</summary><ul>{LEGEND.map(([k, t]) => <li key={k}><i className={`ln ${k}`} aria-hidden="true" />{t}</li>)}</ul></details>
+        <details className="legend" open={wide}><summary>圖例</summary><ul>{LEGEND.map(([k, t]) => <li key={k}><i className={`ln ${k}`} aria-hidden="true" />{t}</li>)}</ul></details>
         {slider("on-map")}
       </div>
       <section className="panel" aria-label="封路清單">

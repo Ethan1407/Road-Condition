@@ -11,6 +11,6 @@ for (const id of ids) for (const kind of ["closures", "events"]) {
     const from = path.join(root, f), to = path.join(`data/${kind}`, f), v = JSON.parse(fs.readFileSync(from, "utf8"));
     if (fs.existsSync(to)) { console.error(`${to} 已存在，沒有覆蓋`); process.exitCode = 1; continue; }
     if (kind === "closures") { v.verification = "verified"; v.verifiedAt = toIso(Date.now()); }
-    fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, JSON.stringify(v, null, 1) + "\n"); fs.rmSync(from); console.log(`已核准 ${to}`);
+    fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, JSON.stringify(v, null, 1) + "\n"); fs.unlinkSync(from); console.log(`已核准 ${to}`);
   }
 }

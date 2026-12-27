@@ -1,0 +1,102 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { CITY_NAMES } from "../lib/config.ts";
+import { loadEvents, useLoad, useNow, useUrl } from "../lib/client.ts";
+import { filterEvents, REG, SPORT, type EventFilter } from "../lib/events.ts";
+import type { SportsEvent } from "../lib/schema.ts";
+import { addDays, isDate, longDate, shortDate, today as todayOf, weekday, weekdayName } from "../lib/time.ts";
+import { Actions, closureText, NONE, Notice, RegText } from "./EventBits.tsx";
+
+const CITY_KEY = "events-city";
+const store = { get: () => { try { return localStorage.getItem(CITY_KEY); } catch { return null; } }, set: (v: string) => { try { if (v) localStorage.setItem(CITY_KEY, v); else localStorage.removeItem(CITY_KEY); } catch { /* 無痕模式可能禁止儲存 */ } } };
+
+export function EventsPage() {
+  const now = useNow();
+  return now === null ? <EventsSkeleton /> : <Loaded now={now} />;
+}
+export const EventsSkeleton = () => <div className="page"><h1>活動行事曆</h1><p className="muted">載入中</p></div>;
+
+function Loaded({ now }: { now: number }) {
+  const { params, set } = useUrl(), today = todayOf(now), p = (k: string) => params.get(k) ?? "";
+  const tab = p("tab") === "past" ? "past" : "upcoming", view = p("view") === "month" ? "month" : "list";
+  const from = isDate(p("from")) ? p("from") : "", to = isDate(p("to")) ? p("to") : "";
+  const f: EventFilter = { tab, from, to, sport: Object.hasOwn(SPORT, p("sport")) ? p("sport") : "", city: (CITY_NAMES as readonly string[]).includes(p("city")) ? p("city") : "", reg: Object.hasOwn(REG, p("reg")) ? p("reg") : "", q: p("q") };
+  const month = today.slice(0, 7);
+  // 即將舉行只需要這個月以後的檔案；上個月開始、跨月的活動也要算進來
+  const data = useLoad(tab + month, () => loadEvents((m) => (tab === "past" ? m <= month : m >= addDays(month + "-01", -1).slice(0, 7))));
+  const events = data.state === "ready" ? filterEvents(data.data, f, today, now) : [];
+  const [open, setOpen] = useState(false);
+
+  // 只有網址沒帶任何條件時才套用上次選的縣市，分享來的連結維持原樣
+  useEffect(() => { const c = store.get(); if (c && !window.location.search && (CITY_NAMES as readonly string[]).includes(c)) set({ city: c }); }, [set]);
+  const extra = [from || to, f.sport, f.city, f.reg].filter(Boolean).length;
+  const pick = (key: string, label: string, options: readonly (readonly [string, string])[], value: string, onChange = (v: string) => set({ [key]: v })) => (
+    <label>{label}<select value={value} onChange={(e) => onChange(e.target.value)}><option value="">全部</option>{options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
+  );
+
+  return (
+    <div className="page events">
+      <h1>活動行事曆</h1>
+      <div className="bar">
+        <div className="chips" role="group" aria-label="活動時間">{([["upcoming", "即將舉行"], ["past", "過去活動"]] as const).map(([k, t]) => <button key={k} type="button" className="chip" aria-pressed={tab === k} onClick={() => set({ tab: k === "past" ? k : null, month: null, day: null })}>{t}</button>)}</div>
+        <div className="chips" role="group" aria-label="顯示方式">{([["list", "列表"], ["month", "月曆"]] as const).map(([k, t]) => <button key={k} type="button" className="chip" aria-pressed={view === k} onClick={() => set({ view: k === "month" ? k : null, day: null })}>{t}</button>)}</div>
+      </div>
+      <div className="filters" data-open={open || undefined}>
+        <label className="search">搜尋名稱<input type="search" value={p("q")} onChange={(e) => set({ q: e.target.value })} /></label>
+        <button type="button" className="chip filter-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>篩選{extra > 0 && ` ${extra}`}</button>
+        <div className="more">
+          {pick("sport", "運動", Object.entries(SPORT), f.sport!)}
+          {pick("city", "縣市", CITY_NAMES.map((c) => [c, c] as const), f.city!, (v) => { store.set(v); set({ city: v }); })}
+          {tab === "upcoming" && pick("reg", "報名", Object.entries(REG), f.reg!)}
+          <label>從<input type="date" value={from} onChange={(e) => set({ from: e.target.value })} /></label>
+          <label>到<input type="date" value={to} min={from || undefined} onChange={(e) => set({ to: e.target.value })} /></label>
+          {(extra > 0 || f.q) && <button type="button" className="chip" onClick={() => { store.set(""); set({ sport: null, city: null, reg: null, from: null, to: null, q: null }); }}>清除篩選</button>}
+        </div>
+      </div>
+      {tab === "past" && <p className="history"><b>歷史資料</b>　可能不完整</p>}
+      {data.state === "loading" && <p role="status">載入活動資料</p>}
+      {data.state === "error" && <div className="warn" role="alert"><p>活動資料載入失敗。</p><button type="button" className="chip" onClick={data.retry}>重新載入</button></div>}
+      {data.state === "ready" && (view === "month" ? <Month key={tab} events={events} now={now} today={today} /> : <>
+        <p className="count" role="status">{events.length ? `${events.length} 場活動` : "沒有符合條件的活動"}</p>
+        <List events={events} now={now} today={today} /></>)}
+    </div>
+  );
+}
+
+function List({ events, now, today }: { events: SportsEvent[]; now: number; today: string }) {
+  return <ul className="event-list">{events.map((e) => (
+    <li key={e.id} data-cancelled={e.status === "cancelled" || undefined}>
+      <p className="d"><time dateTime={e.startDate}>{shortDate(e.startDate)}</time><small>{weekdayName(e.startDate)}</small><small>{e.startDate.slice(0, 4)}</small></p>
+      <div><h2><Link href={`/events/${e.id}`}>{e.name}</Link></h2><Notice event={e} />
+        <p>{SPORT[e.sport]}　{e.venue.city ?? NONE}　{e.venue.name}</p>
+        <p className="muted">{e.distances.length ? e.distances.join("、") : `距離${NONE}`}　<RegText event={e} now={now} today={today} /></p>
+        <p className="muted">封路：{closureText(e)}</p></div>
+      <div className="actions"><Actions event={e} now={now} today={today} /></div>
+    </li>))}</ul>;
+}
+
+function Month({ events, now, today }: { events: SportsEvent[]; now: number; today: string }) {
+  const { params, set } = useUrl();
+  const raw = params.get("month") ?? "", month = isDate(raw + "-01") ? raw : (events[0]?.startDate ?? today).slice(0, 7);
+  const first = month + "-01", next = addDays(first, 32).slice(0, 7), prev = addDays(first, -1).slice(0, 7);
+  const byDay = useMemo(() => {
+    const m = new Map<string, SportsEvent[]>();
+    for (const e of events) for (let d = e.startDate; d <= (e.endDate ?? e.startDate); d = addDays(d, 1)) m.set(d, [...(m.get(d) ?? []), e]);
+    return m;
+  }, [events]);
+  const days: string[] = []; for (let d = first; d.startsWith(month); d = addDays(d, 1)) days.push(d);
+  const day = params.get("day"), picked = day?.startsWith(month) ? (byDay.get(day) ?? []) : events.filter((e) => e.startDate <= days.at(-1)! && (e.endDate ?? e.startDate) >= first);
+  const [y, m] = month.split("-").map(Number);
+  return <>
+    <div className="month-nav"><button type="button" className="chip" onClick={() => set({ month: prev, day: null })}>上個月</button><h2 aria-live="polite">{y} 年 {m} 月</h2><button type="button" className="chip" onClick={() => set({ month: next, day: null })}>下個月</button></div>
+    <div className="month">
+      {[..."日一二三四五六"].map((w) => <span key={w} className="wd" aria-hidden="true">{w}</span>)}
+      {days.map((d, i) => { const list = byDay.get(d) ?? [], style = i ? undefined : { gridColumnStart: weekday(d) + 1 }, n = <span className="n">{Number(d.slice(8))}</span>;
+        return list.length ? <button key={d} type="button" style={style} data-today={d === today || undefined} aria-pressed={d === day} aria-label={`${longDate(d)}，${list.length} 場活動`} onClick={() => set({ month, day: d === day ? null : d })}>{n}<span className="names">{list.map((e) => <span key={e.id}>{e.name}</span>)}</span><span className="dot">{list.length} 場</span></button>
+          : <span key={d} className="day" style={style} data-today={d === today || undefined}>{n}</span>; })}
+    </div>
+    <p className="count" role="status">{day?.startsWith(month) ? longDate(day) : `${m} 月`}：{picked.length ? `${picked.length} 場活動` : "沒有符合條件的活動"}</p>
+    <List events={picked} now={now} today={today} />
+  </>;
+}

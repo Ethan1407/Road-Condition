@@ -1,0 +1,127 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// 固定在臺北 2026-12-27（日）10:00；瀏覽器時區設成紐約，確認網站不看裝置時區
+test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date("2026-12-27T02:00:00Z")); });
+const mapReady = async (page: Page) => {
+  await expect(page.locator(".map[data-ready]")).toBeVisible({ timeout: 20_000 });
+  expect((await page.locator(".map-box").boundingBox())!.height).toBeGreaterThan(200); // 曾因樣式衝突變成 0，地圖全白
+};
+const count = (page: Page) => page.locator(".count");
+
+test("預設是臺北的今天，快捷鈕換日期並寫進網址", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".date-row strong")).toHaveText("2026/12/27（日）");
+  await page.getByRole("button", { name: /^明天/ }).click();
+  await expect(page).toHaveURL(/date=2026-12-28/);
+  await page.getByRole("button", { name: /^這週六/ }).click();
+  await expect(page).toHaveURL(/date=2027-01-02/);
+});
+test("跨年管制跨夜：凌晨 2 點仍是第三階段，中午只剩市府路", async ({ page }) => {
+  await page.goto("/?date=2027-01-01&time=02:00&id=2026-12-31-taipei-new-year");
+  await expect(page.locator(".segments li")).toHaveCount(2);
+  await expect(page.locator(".segments")).toContainText("第三階段管制區");
+  await page.goto("/?date=2027-01-01&time=12:00&id=2026-12-31-taipei-new-year");
+  await expect(page.locator(".segments li")).toHaveCount(1); // 公告寫明市府路封到 1/2 中午
+  await expect(page.locator(".segments")).toContainText("市府路");
+});
+test("時間軸用鍵盤可調整，寫進網址", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?date=2026-12-31");
+  const s = page.locator(".time.on-map input");
+  await expect(s).toHaveAttribute("aria-valuetext", "整天");
+  await s.focus(); await page.keyboard.press("End");
+  await expect(page).toHaveURL(/time=23%3A30|time=23:30/);
+  await expect(s).toHaveAttribute("aria-valuetext", "23:30");
+});
+test("種類篩選", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?date=2026-12-06");
+  await expect(page.locator(".item").first()).toBeVisible();
+  const all = await page.locator(".item").count();
+  await page.getByRole("button", { name: "賽事", exact: true }).click();
+  await expect(page).toHaveURL(/type=race/);
+  await expect(page.locator(".item")).not.toHaveCount(all);
+});
+test("過去日期沒有資料時不能說沒有封路", async ({ page }) => {
+  await page.goto("/?date=2026-07-01");
+  await expect(count(page)).toHaveText("沒有這天的紀錄");
+  await expect(page.locator(".history")).toContainText("歷史資料");
+  await page.goto("/?date=2026-01-01");
+  await expect(page.locator(".warn").first()).toContainText("最早只能查到");
+});
+test("封路內容：來源、時段、自行車與未確認標示", async ({ page }) => {
+  await page.goto("/?date=2027-01-23&id=2027-01-23-good-morning-taipei");
+  const item = page.locator(".item[data-open]");
+  await expect(item).toContainText("未確認"); await expect(item).toContainText("自行車"); await expect(item).toContainText("尚未審核");
+  await expect(item.getByRole("link", { name: /原始公告/ }).first()).toHaveAttribute("href", /^https?:/);
+});
+test("點地圖上的線會打開那筆封路", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?date=2026-11-08&event=2026-invoice-run"); await mapReady(page);
+  await page.waitForTimeout(2500); // 等縮放動畫和圖磚
+  await page.locator(".item[data-open] h2 button").click();
+  await expect(page.locator(".item[data-open]")).toHaveCount(0);
+  const box = (await page.locator(".map").boundingBox())!;
+  // 賽道繞著畫面中央，從中央往外掃，直到點到線
+  for (let r = 0; r <= 300 && !(await page.locator(".item[data-open]").count()); r += 20) for (const [dx, dy] of [[r, 0], [-r, 0], [0, r], [0, -r]]) { if (await page.locator(".item[data-open]").count()) break; await page.mouse.click(box.x + box.width / 2 + dx!, box.y + box.height / 2 + dy!); await page.waitForTimeout(40); }
+  await expect(page.locator(".item[data-open]")).toHaveCount(1);
+});
+test("地圖和活動互相連結", async ({ page }) => {
+  await page.goto("/events");
+  const row = page.locator(".event-list li").filter({ hasText: "臺北" }).first();
+  await row.getByRole("link", { name: "看封路" }).click();
+  await expect(page.locator(".item[data-open]")).toHaveCount(1);
+  await page.locator(".item[data-open]").getByRole("link", { name: "看活動" }).click();
+  await expect(page).toHaveURL(/\/events\/2027-good-morning-taipei/);
+  await expect(page.locator(".mini-map .map[data-ready]")).toBeVisible({ timeout: 20_000 });
+});
+test("活動：過去沒有報名鈕，縣市會記住，月曆可點", async ({ page }) => {
+  await page.goto("/events?tab=past");
+  await expect(page.locator(".event-list li")).toHaveCount(4);
+  await expect(page.locator(".event-list").getByRole("link", { name: /^報名/ })).toHaveCount(0);
+  const more = page.locator(".filter-toggle"); if (await more.isVisible()) await more.click();
+  await page.getByLabel("縣市").selectOption("桃園市");
+  await expect(page.locator(".event-list li")).toHaveCount(1);
+  await page.goto("/events"); await expect(page).toHaveURL(/city=/);
+  await page.goto("/events?tab=past&view=month&month=2026-11");
+  await page.getByRole("button", { name: /2026\/11\/22/ }).click();
+  await expect(page.locator(".event-list li")).toHaveCount(1);
+});
+test(".ics 可下載，不存在的活動回 404", async ({ request }) => {
+  const r = await request.get("/data/ics/2027-good-morning-taipei.ics");
+  expect(r.ok()).toBe(true); expect(await r.text()).toContain("BEGIN:VEVENT");
+  expect((await request.get("/events/no-such-event")).status()).toBe(404);
+});
+test("資料載入失敗時不會說沒有封路，並可重試", async ({ page }) => {
+  await page.route("**/data/closures/open.json", (r) => r.abort());
+  await page.goto("/"); await expect(page.getByRole("alert").filter({ hasText: "載入失敗" })).toBeVisible(); await expect(count(page)).toHaveCount(0);
+  await page.unroute("**/data/closures/open.json"); await page.getByRole("button", { name: "重新載入" }).click();
+  await expect(count(page)).toBeVisible();
+});
+test("底圖壞掉時清單仍可用", async ({ page }) => {
+  await page.route("https://tiles.openfreemap.org/**", (r) => r.abort());
+  await page.goto("/?date=2026-12-31"); await expect(page.locator(".item").first()).toBeVisible(); await expect(page.locator(".map-problem")).toContainText("清單仍可使用");
+});
+test("手機抽屜：拖把手展開，拖地圖不影響抽屜", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?date=2026-12-31"); await mapReady(page);
+  const m = (await page.locator(".map-area").boundingBox())!;
+  await page.mouse.move(m.x + 150, m.y + 100); await page.mouse.down(); await page.mouse.move(m.x + 150, m.y + 30, { steps: 4 }); await page.mouse.up();
+  await expect(page.locator(".map-page")).toHaveAttribute("data-snap", "half");
+  const h = (await page.locator(".handle").boundingBox())!, x = h.x + h.width / 2, y = h.y + h.height / 2;
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y - 120, { steps: 5 }); await page.mouse.up();
+  await expect(page.locator(".map-page")).toHaveAttribute("data-snap", "full");
+});
+for (const width of [360, 390, 768, 1440]) test(`寬度 ${width}：沒有橫向溢出、console 沒有錯誤`, async ({ page }) => {
+  const errors: string[] = [];
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); }); page.on("pageerror", (e) => errors.push(e.message));
+  await page.setViewportSize({ width, height: width < 768 ? 780 : 900 });
+  const shots: [string, string][] = [["/?date=2026-12-31", "map"], ["/?date=2027-01-23&event=2027-good-morning-taipei", "map-open"], ["/events?tab=past", "events"], ["/events?tab=past&view=month&month=2026-11", "month"], ["/events/2027-good-morning-taipei", "event"], ["/about", "about"], ["/check", "check"]];
+  for (const [url, name] of shots) {
+    await page.goto(url);
+    if (await page.locator(".map").count()) { await mapReady(page); await page.waitForTimeout(1500); }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), url).toBeLessThanOrEqual(0);
+    await page.screenshot({ path: `test-results/shots/${name}-${width}.png`, fullPage: !name.startsWith("map") });
+  }
+  expect(errors).toEqual([]);
+});

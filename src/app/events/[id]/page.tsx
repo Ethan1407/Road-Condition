@@ -1,0 +1,44 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { closureText, eventDates, NONE, Notice } from "../../../components/EventBits.tsx";
+import { EventActions, EventMap } from "../../../components/EventLive.tsx";
+import { SPORT } from "../../../lib/events.ts";
+import { publishedClosures, publishedEvents } from "../../../lib/published.ts";
+import { clock, isoDate, longDate, toIso, ms } from "../../../lib/time.ts";
+
+// 正式資料可能一場活動都還沒有。Next 會把沒列出的 id 交給頁面，由 notFound() 回 404。
+type Props = { params: Promise<{ id: string }> };
+export const generateStaticParams = () => publishedEvents().map((e) => ({ id: e.id }));
+export const dynamicParams = false;
+const find = async (params: Props["params"]) => { const { id } = await params; return publishedEvents().find((e) => e.id === id); };
+export async function generateMetadata({ params }: Props): Promise<Metadata> { return { title: (await find(params))?.name ?? "找不到活動" }; }
+
+const moment = (iso?: string) => { if (!iso) return NONE; const t = toIso(ms(iso)); return `${longDate(t.slice(0, 10))} ${clock(Number(t.slice(11, 13)) * 60 + Number(t.slice(14, 16)))}`; };
+export default async function Page({ params }: Props) {
+  const e = await find(params);
+  if (!e) notFound();
+  const closures = publishedClosures(e.id);
+  return (
+    <article className="page detail-page">
+      <p><Link href="/events">回活動列表</Link></p>
+      <h1>{e.name}</h1><Notice event={e} />
+      <EventActions event={e} />
+      <dl>
+        <dt>日期</dt><dd>{eventDates(e)}</dd>
+        <dt>起跑</dt><dd>{e.startTime ?? NONE}</dd>
+        <dt>運動</dt><dd>{SPORT[e.sport]}</dd>
+        <dt>地點</dt><dd>{e.venue.city ?? NONE}　{e.venue.name}</dd>
+        <dt>距離</dt><dd>{e.distances.length ? e.distances.join("、") : NONE}</dd>
+        <dt>主辦</dt><dd>{e.organizer ?? NONE}</dd>
+        <dt>報名開始</dt><dd>{moment(e.registration.opensAt)}</dd>
+        <dt>報名截止</dt><dd>{moment(e.registration.closesAt)}</dd>
+        <dt>官方網站</dt><dd>{e.officialUrl ? <a href={e.officialUrl} target="_blank" rel="noopener noreferrer">開啟官方網站</a> : NONE}</dd>
+      </dl>
+      <h2>封路</h2><p>{closureText(e)}</p>
+      {closures.length > 0 && <EventMap closures={closures} day={e.startDate} />}
+      <h2>資料來源</h2>
+      <ul>{e.sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a><span className="muted">　擷取：{longDate(isoDate(s.fetchedAt))}</span></li>)}</ul>
+    </article>
+  );
+}

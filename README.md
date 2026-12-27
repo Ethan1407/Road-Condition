@@ -1,0 +1,36 @@
+# 車友封路地圖
+
+查雙北、桃園某一天的封路，以及全台的自行車、路跑、鐵人賽事。免費、非營利、不用登入。
+
+目前完成到階段 1（本機網站），還沒有上線。
+
+## 在自己的電腦上看
+
+需要 Node.js 24。在這個資料夾開終端機：
+
+    npm install
+    npm run dev
+
+然後用瀏覽器打開 http://localhost:3000 。按 Ctrl+C 停止。
+`npm run dev` 會包含尚未審核的草稿，頁面上方有黃色提示。
+
+## 審核資料
+
+草稿在 `data/drafts/`。確認路線和時間都對之後：
+
+    npm run approve -- 2026-12-31-taipei-new-year
+
+草稿會移到 `data/closures/` 或 `data/events/`，並記下審核時間。可以一次給多個 id。封路和活動分開審核。
+
+## 檢查
+
+    npm run typecheck
+    npm run lint
+    npm test
+    npm run build            # 正式建置，不含草稿
+    npm run build:preview    # 含草稿，給下一行的瀏覽器測試用
+    npm run e2e              # 使用電腦上的 Microsoft Edge
+
+## 授權標示
+
+道路線形與底圖資料 © OpenStreetMap 貢獻者（ODbL）。底圖由 OpenFreeMap 提供。

@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { execFileSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -22,8 +23,12 @@ describe("資料集", () => {
   it("被取代的公告必須存在", () => { put("closures", closure({ supersedes: ["test-x"] })); expect(() => load()).toThrow("找不到被取代的公告"); });
   it("草稿模式會檢查活動與封路狀態一致", () => { put("drafts/events", event({ closureStatus: "announced" })); expect(() => load(true)).toThrow("closureStatus"); });
   it("活動先核准、封路未核准時，顯示尚未公布", () => {
-    put("events", event({ closureStatus: "announced" })); put("drafts/closures", draft({ eventId: "test-e" }));
+    put("events", event({ closureStatus: "announced", startDate: "2026-12-31" })); put("drafts/closures", draft({ eventId: "test-e" }));
     expect(load().events[0]!.closureStatus).toBe("not_announced"); expect(load(true).events[0]!.closureStatus).toBe("announced");
+  });
+  it("活動當天沒有管制時段會失敗，避免「看封路」打開空白地圖", () => {
+    put("events", event({ closureStatus: "announced", startDate: "2026-12-20" })); put("closures", closure({ eventId: "test-e" }));
+    expect(() => load()).toThrow("當天沒有任何管制時段");
   });
   it("封路先核准、活動未核准時，不會連到不存在的活動", () => {
     put("closures", closure({ eventId: "test-e" })); put("drafts/events", event({ closureStatus: "announced" }));
@@ -35,4 +40,18 @@ describe("資料集", () => {
     expect(s.closures["2026-12"]!.map((c) => c.id)).toEqual(["test-new"]); expect(s.closures["2027-01"]).toHaveLength(1); expect(s.index.eventMonths).toEqual(["2027-01"]);
   });
   it("專案裡的真實資料和草稿都通過驗證", () => { expect(() => loadDataset("data", { drafts: true })).not.toThrow(); expect(() => loadDataset("data", { drafts: false })).not.toThrow(); });
+  it("正式建置會清掉先前預覽留下的草稿", () => {
+    // 放在專案裡，路徑才會含中文，重現 rmSync 無聲失敗的情況
+    const cwd = fs.mkdtempSync(path.resolve("test-results-中文-"));
+    const list = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? list(path.join(dir, d.name)) : [path.join(dir, d.name)]));
+    try {
+      for (const [k, v] of [["closures", draft()], ["events", event({ startDate: "2026-12-31" })]] as const) { fs.mkdirSync(path.join(cwd, "data/drafts", k), { recursive: true }); fs.writeFileSync(path.join(cwd, "data/drafts", k, "x.json"), JSON.stringify({ ...v, id: "sample" })); }
+      fs.mkdirSync(path.join(cwd, "node_modules/maplibre-gl/dist"), { recursive: true });
+      for (const f of ["maplibre-gl-worker.mjs", "maplibre-gl-shared.mjs"]) fs.writeFileSync(path.join(cwd, "node_modules/maplibre-gl/dist", f), "");
+      const env = { ...process.env, VERCEL: "" }, run = (...a: string[]) => execFileSync(process.execPath, [path.resolve("scripts/build-data.ts"), ...a], { cwd, env });
+      const names = () => list(path.join(cwd, "public/data")).map((f) => path.basename(f)).sort();
+      run("--drafts"); expect(names()).toContain("sample.ics");
+      run(); expect(names()).toEqual(["index.json", "open.json"]);
+    } finally { for (const f of list(cwd)) fs.unlinkSync(f); execFileSync(process.execPath, ["-e", "const fs=require('fs');const r=d=>{for(const x of fs.readdirSync(d))r(d+'/'+x);fs.rmdirSync(d)};r(process.argv[1])", cwd]); }
+  });
 });

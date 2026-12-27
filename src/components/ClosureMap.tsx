@@ -24,12 +24,23 @@ function boundsOf(items: ActiveClosure[]): [number, number, number, number] | nu
   for (const i of items) for (const s of i.segments) walk(s.segment.geometry.coordinates);
   return b[0] > b[2] ? null : b;
 }
+/** 很短的封路在全區視野下會看不到，另外放一個圓點 */
+function toDots(items: ActiveClosure[], selected: string | null): FeatureCollection {
+  return { type: "FeatureCollection", features: items.flatMap((i) => {
+    const b = boundsOf([i]);
+    if (!b || Math.max(b[2] - b[0], b[3] - b[1]) > 0.02) return []; // 約 2 公里
+    const style = i.segments.some((s) => s.style === "full") ? "full" : i.segments[0]!.style;
+    return [{ type: "Feature" as const, geometry: { type: "Point" as const, coordinates: [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2] }, properties: { id: i.closure.id, color: COLOR[style], unverified: i.closure.verification === "unverified", selected: i.closure.id === selected } }];
+  }) };
+}
 /** 未確認資料用的灰底斜紋 */
 function hatch(): ImageData {
   const n = 16, img = new ImageData(n, n);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) img.data.set((x + y) % 8 < 3 ? [84, 98, 107, 235] : [214, 220, 224, 215], (y * n + x) * 4);
   return img;
 }
+/** 電腦版要避開左上的圖例和下方的時間軸，路線才不會被遮住 */
+const paddingFor = (el: HTMLElement, embedded: boolean) => (!embedded && el.clientWidth > 700 ? { top: 40, right: 64, bottom: 140, left: 224 } : 40);
 const is = (style: string) => ["==", ["get", "style"], style] as const;
 const round = { "line-join": "round", "line-cap": "round" } as const;
 const W = (n: number) => ["interpolate", ["linear"], ["zoom"], 9, ["case", ["get", "selected"], n, n * 0.7], 14, ["case", ["get", "selected"], n * 1.9, n * 1.3]];
@@ -58,7 +69,7 @@ export function ClosureMap({ items, selected = null, onSelect, focus = null, fit
     void import("maplibre-gl").then((ml) => {
       if (dead || !box.current) return;
       ml.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
-      m = new ml.Map({ container: box.current, style: BASEMAP_STYLE, bounds: MAP_BOUNDS, cooperativeGestures: embedded, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false,
+      m = new ml.Map({ container: box.current, style: BASEMAP_STYLE, bounds: MAP_BOUNDS, fitBoundsOptions: { padding: embedded ? 0 : { top: 0, left: 0, right: 0, bottom: box.current.clientWidth > 700 ? 130 : 0 } }, cooperativeGestures: embedded, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false,
         locale: { "CooperativeGesturesHandler.WindowsHelpText": "按住 Ctrl 並捲動滑鼠可縮放地圖", "CooperativeGesturesHandler.MacHelpText": "按住 ⌘ 並捲動可縮放地圖", "CooperativeGesturesHandler.MobileHelpText": "用兩指移動地圖", "NavigationControl.ZoomIn": "放大", "NavigationControl.ZoomOut": "縮小", "Map.Title": label } });
       map.current = m; m.touchZoomRotate.disableRotation();
       m.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
@@ -68,8 +79,10 @@ export function ClosureMap({ items, selected = null, onSelect, focus = null, fit
         m.addImage("hatch", hatch(), { pixelRatio: 2 });
         m.addSource("closures", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         for (const l of LAYERS) m.addLayer({ ...l, source: "closures" } as unknown as LayerSpecification);
+        m.addSource("dots", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+        m.addLayer({ id: "dots", type: "circle", source: "dots", maxzoom: 13, paint: { "circle-radius": ["case", ["get", "selected"], 10, 7], "circle-color": ["get", "color"], "circle-stroke-width": 3, "circle-stroke-color": ["case", ["get", "unverified"], "#8d9aa2", "#fff"] } });
         const hits = (p: { x: number; y: number }) => {
-          const near = (r: number) => m!.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], { layers: ["solid", "estimated-bg", "area"] });
+          const near = (r: number) => m!.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], { layers: ["dots", "solid", "estimated-bg", "area"] });
           // 先找手指附近的線，沒有線才算點到區域
           const lines = near(14).filter((f) => !f.properties.area);
           return [...new Set((lines.length ? lines : near(1)).map((f) => String(f.properties.id)))];
@@ -84,14 +97,19 @@ export function ClosureMap({ items, selected = null, onSelect, focus = null, fit
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => { if (ready) (map.current?.getSource("closures") as GeoJSONSource | undefined)?.setData(toGeoJson(items, selected)); }, [ready, items, selected]);
+  useEffect(() => {
+    if (!ready) return;
+    (map.current?.getSource("closures") as GeoJSONSource | undefined)?.setData(toGeoJson(items, selected));
+    (map.current?.getSource("dots") as GeoJSONSource | undefined)?.setData(toDots(items, selected));
+  }, [ready, items, selected]);
 
   const target = focus ?? (fitAll ? items.map((i) => i.closure.id).join() : null), has = !!boundsOf(focus ? items.filter((i) => i.closure.id === focus) : items);
   useEffect(() => {
     if (!ready || !target || !has) return;
     const now = latest.current.items, b = boundsOf(focus ? now.filter((i) => i.closure.id === focus) : now);
-    if (b) map.current?.fitBounds(b, { padding: 48, maxZoom: 15.5, animate: !window.matchMedia("(prefers-reduced-motion: reduce)").matches });
-  }, [ready, target, has, focus]);
+    const m = map.current;
+    if (b && m) m.fitBounds(b, { padding: paddingFor(m.getContainer(), embedded), maxZoom: 15.5, animate: !window.matchMedia("(prefers-reduced-motion: reduce)").matches });
+  }, [ready, target, has, focus, embedded]);
 
   return (
     <div className="map" data-ready={ready || undefined}>

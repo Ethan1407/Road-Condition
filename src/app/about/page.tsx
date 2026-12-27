@@ -1,0 +1,33 @@
+import type { Metadata } from "next";
+import { HISTORY_START } from "../../lib/config.ts";
+import { publishedIndex } from "../../lib/published.ts";
+import { isoDate, longDate } from "../../lib/time.ts";
+export const metadata: Metadata = { title: "關於" };
+export default function Page() {
+  const { sources } = publishedIndex();
+  return (
+    <div className="page prose">
+      <h1>關於</h1>
+      <p>這是免費、非營利的網站，讓車友出門前查某一天的封路，也整理全台的自行車、路跑和鐵人賽事。</p>
+      <h2>使用限制</h2>
+      <ul>
+        <li>封路資料只涵蓋臺北市、新北市、桃園市。活動涵蓋全台。</li>
+        <li>不收錄只影響汽車專用道路的封閉。</li>
+        <li>沒有查到封路，不代表一定沒有。臨時管制、公告延遲或漏收都可能發生。</li>
+        <li>標示「概略」的路段，是因為公告沒有寫清楚起訖點，實際範圍可能較短。</li>
+        <li>最早可查到 {longDate(HISTORY_START)}，過去的資料可能不完整。</li>
+        <li>請以主管機關公告和現場人員指揮為準。</li>
+      </ul>
+      <h2>資料來源與更新時間</h2>
+      {sources.length ? <table><thead><tr><th scope="col">來源</th><th scope="col">最後擷取</th></tr></thead><tbody>{[...sources].sort((a, b) => a.name.localeCompare(b.name, "zh-Hant")).map((s) => <tr key={s.name}><td>{s.name}</td><td>{longDate(isoDate(s.fetchedAt))}</td></tr>)}</tbody></table> : <p>目前還沒有已審核的資料。</p>}
+      <h2>地圖與授權</h2>
+      <ul>
+        <li>道路線形與底圖資料：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap 貢獻者</a>，採 ODbL 授權。</li>
+        <li>底圖服務：<a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>，樣式來自 OpenMapTiles。</li>
+        <li>採用政府開放資料時，依<a href="https://data.gov.tw/license" target="_blank" rel="noopener noreferrer">政府資料開放授權條款第 1 版</a>標示來源。</li>
+      </ul>
+      <h2>隱私</h2><p>不需要登入，也沒有使用分析工具。活動頁會把你上次選的縣市記在自己的瀏覽器裡。地圖底圖由 OpenFreeMap 提供，載入時對方會收到一般的連線資訊。</p>
+      <h2>回報錯誤</h2><p>回報管道會在網站正式上線時開放。</p>
+    </div>
+  );
+}
