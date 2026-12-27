@@ -6,7 +6,7 @@ export type Category = keyof typeof CATEGORY;
 export const isCategory = (s: string): s is Category => Object.hasOwn(CATEGORY, s);
 
 /** 封路在某天的時段。沒有結束日的每日管制在這裡才展開。 */
-function windowsOn(c: Closure, seg: Segment, day: string): Window[] {
+export function windowsOn(c: Closure, seg: Segment, day: string): Window[] {
   const [s, e] = dayRange(day);
   const list: Window[] = [...(seg.windows ?? c.windows)];
   if (c.daily && !seg.windows && day >= c.daily.from && (!c.daily.until || day <= c.daily.until))

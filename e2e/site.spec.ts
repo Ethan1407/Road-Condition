@@ -49,11 +49,17 @@ test("過去日期沒有資料時不能說沒有封路", async ({ page }) => {
   await page.goto("/?date=2026-01-01");
   await expect(page.locator(".warn").first()).toContainText("最早只能查到");
 });
-test("封路內容：來源、時段、自行車與未確認標示", async ({ page }) => {
+test("封路內容：來源、時段、自行車與審核時間", async ({ page }) => {
   await page.goto("/?date=2027-01-23&id=2027-01-23-good-morning-taipei");
   const item = page.locator(".item[data-open]");
-  await expect(item).toContainText("未確認"); await expect(item).toContainText("自行車"); await expect(item).toContainText("尚未審核");
+  await expect(item).toContainText("自行車"); await expect(item).toContainText(/最後確認：20\d\d\//); await expect(item).not.toContainText("未確認");
   await expect(item.getByRole("link", { name: /原始公告/ }).first()).toHaveAttribute("href", /^https?:/);
+  await expect(page.locator(".preview")).toHaveCount(0); // 正式建置不含草稿
+});
+test("未審核的封路有「未確認」標示", async ({ page }) => {
+  await page.route("**/data/closures/2027-01.json", async (r) => { const j = await (await r.fetch()).json(); for (const c of j) { c.verification = "unverified"; delete c.verifiedAt; } await r.fulfill({ json: j }); });
+  await page.goto("/?date=2027-01-23&id=2027-01-23-good-morning-taipei");
+  const item = page.locator(".item[data-open]"); await expect(item).toContainText("未確認"); await expect(item).toContainText("尚未審核");
 });
 test("點地圖上的線會打開那筆封路", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

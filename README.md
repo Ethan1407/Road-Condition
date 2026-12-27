@@ -2,7 +2,7 @@
 
 查雙北、桃園某一天的封路，以及全台的自行車、路跑、鐵人賽事。免費、非營利、不用登入。
 
-目前完成到階段 1（本機網站），還沒有上線。
+階段 1（本機網站）已完成，階段 2（路線檢查）進行中，還沒有上線。
 
 ## 在自己的電腦上看
 
@@ -27,8 +27,7 @@
     npm run typecheck
     npm run lint
     npm test
-    npm run build            # 正式建置，不含草稿
-    npm run build:preview    # 含草稿，給下一行的瀏覽器測試用
+    npm run build            # 正式建置，不含草稿；瀏覽器測試用的就是它
     npm run e2e              # 使用電腦上的 Microsoft Edge
 
 ## 授權標示
