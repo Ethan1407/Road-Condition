@@ -19,7 +19,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint .",
     "test": "node scripts/vitest.mjs run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "e2e:review": "playwright test -c playwright.review.config.ts"
   },
   "dependencies": {
     "@turf/bearing": "^7.5.1",

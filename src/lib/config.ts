@@ -1,4 +1,4 @@
-export const SITE_NAME = "車友封路地圖";
+export const SITE_NAME = "避封港";
 /** 最早可查的日期（開始製作前半年） */
 export const HISTORY_START = "2026-06-26";
 /** 底圖網址集中在這裡，方便換成其他免費底圖 */

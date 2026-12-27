@@ -7,8 +7,10 @@ next-env.d.ts
 *.tsbuildinfo
 .cache/
 .review-practice/
+.review-test/
 public/data/
 public/maplibre/
 test-results/
+test-results-review/
 playwright-report/
-.next-practice/
+.next-*/

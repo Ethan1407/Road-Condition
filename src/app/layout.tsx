@@ -5,7 +5,7 @@ import { Nav } from "../components/Nav.tsx";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: `${SITE_NAME}｜雙北桃園`, template: `%s｜${SITE_NAME}` },
+  title: { default: `${SITE_NAME}｜雙北桃園封路地圖`, template: `%s｜${SITE_NAME}` },
   description: "查詢臺北、新北、桃園某一天的封路，以及全台自行車、路跑、鐵人賽事。",
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
