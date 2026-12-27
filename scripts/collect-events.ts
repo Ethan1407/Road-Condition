@@ -7,7 +7,7 @@ import type { SportsEvent } from "../src/lib/schema.ts";
 import { toIso, today as todayOf } from "../src/lib/time.ts";
 import { EVENT_SOURCES, type Raw } from "./collect/events.ts";
 import { cleanEvent } from "./collect/guard.ts";
-import { Fetcher } from "./collect/http.ts";
+import { Fetcher, why } from "./collect/http.ts";
 import { merge, same } from "./collect/merge.ts";
 
 const root = process.env.REVIEW_ROOT ?? "data", now = Date.now(), today = todayOf(now), at = toIso(now), STATUS = path.join(root, "status/events.json");
@@ -23,7 +23,7 @@ await Promise.all(EVENT_SOURCES.map(async (s) => {
     const got = await s.load(f, today);
     if (!got.length) throw new Error(old ? `抓到 0 筆，但上次有 ${old} 筆，可能是網站改版` : "抓到 0 筆");
     raws.push(...got); sources.push({ ...base, ok: true, count: got.length });
-  } catch (e) { sources.push({ ...base, ok: false, count: old, error: (e as Error).message, fails: (before?.sources.find((x) => x.id === s.id)?.fails ?? 0) + 1 }); }
+  } catch (e) { sources.push({ ...base, ok: false, count: old, error: why(e), fails: (before?.sources.find((x) => x.id === s.id)?.fails ?? 0) + 1 }); }
 }));
 sources.sort((a, b) => EVENT_SOURCES.findIndex((s) => s.id === a.id) - EVENT_SOURCES.findIndex((s) => s.id === b.id));
 

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { parseCyclist, parseJoinnow, parseSportsnet, parseTaipeiMarathon, regPeriod, sportOf, type Raw } from "../scripts/collect/events.ts";
+import { parseCyclist, parseEventpal, parseEventpalList, parseJoinnow, parseSportsnet, parseTaipeiMarathon, regPeriod, sportOf, type Raw } from "../scripts/collect/events.ts";
 import { Fetcher, Refused, robotsAllow } from "../scripts/collect/http.ts";
 import { merge } from "../scripts/collect/merge.ts";
-import { parseNotices } from "../scripts/collect/notices.ts";
+import { articleBody, gist, isLead, NOTICE_SOURCES, noticeDraft, parseNotices, parseNtpc } from "../scripts/collect/notices.ts";
 import { parseTimes, pbsDrafts, scrub, type PbsRow } from "../scripts/collect/pbs.ts";
 import { inspectEvent } from "../src/lib/event-draft.ts";
 
@@ -18,6 +18,10 @@ describe("抓取規矩", () => {
   it("被拒絕或出現機器人驗證就停，不重試", async () => {
     const s = site({ "/no": [403, ""], "/bot": [200, "<title>Just a moment...</title>"] });
     await expect(s.f.text("https://a.test/no")).rejects.toThrow("網站拒絕"); await expect(s.f.text("https://a.test/bot")).rejects.toThrow("機器人驗證"); expect(s.asked.filter((x) => x === "/no")).toHaveLength(1);
+  });
+  it("robots.txt 連線失敗會再試一次，並說出真正原因", async () => {
+    let n = 0; const err = Object.assign(new Error("fetch failed"), { cause: { code: "ECONNRESET" } }), make = (bad: number) => { n = 0; return new Fetcher({ gap: 0, cache: null, get: () => (++n <= bad ? Promise.reject(err) : Promise.resolve({ status: 200, type: "text/plain", body: Buffer.from("") })) }); };
+    await expect(make(1).text("https://a.test/x")).resolves.toBe(""); await expect(make(9).text("https://a.test/x")).rejects.toThrow("ECONNRESET");
   });
   it("讀不到 robots.txt 時先不抓", async () => { await expect(site({ "/robots.txt": [503, ""], "/x": [200, "a"] }).f.text("https://a.test/x")).rejects.toThrow("robots.txt"); });
 });
@@ -38,6 +42,12 @@ describe("賽事解析", () => {
     expect(parseCyclist(h)).toMatchObject([{ startDate: "2027-04-09", endDate: "2027-04-11" }, { startDate: "", missing: "日期" }]);
   });
   it("報名截止早於開始（網站打錯）不採用", () => { expect(regPeriod("8月20日 ~ 8月12日", "2026-11-01")).toEqual({}); });
+  it("活動咖：名稱看首頁，日期和地點看簡章；找不到日期就不收", () => {
+    const id = "42096baa-afc9-4bd7-8403-27454750e632", li = (t: string) => `<a href="x/ActivityIndex.action?showTabContent&seqno=${id}" title="${t}">`;
+    expect(parseEventpalList(li("2027梅山36彎自行車挑戰賽") + li("2026 臺灣國際觀鳥馬拉松").replaceAll("42096baa", "52096baa"))).toMatchObject([{ name: "2027梅山36彎自行車挑戰賽" }]);
+    expect(parseEventpal("<p>活動日期 ： 116年02月21日(星期日)</p><p>除活動地點當地遇豪大雨</p><p>集合地點：臺北市立福安國中 (操場)</p>", "某路跑", "https://a.test/")).toMatchObject([{ startDate: "2027-02-21", place: "臺北市立福安國中", city: "臺北市" }]);
+    expect(parseEventpal("<p>報名日期 116年1月1日</p>", "某路跑", "https://a.test/")).toEqual([]);
+  });
   it("運動類型", () => { expect(["臺北女子二鐵賽", "陽金P字山道 NeverStop", "金門馬拉松", "自行車道路跑"].map(sportOf)).toEqual(["triathlon", "cycling", "running", "running"]); });
 });
 
@@ -51,6 +61,7 @@ describe("跨站合併", () => {
   it("同日但縣市不同、或名稱不同，都不合併", () => { expect(run(raw("a", "ZEPRO 半程馬拉松", "2027-03-07", { city: "新北市" }), raw("b", "ZEPRO 半程馬拉松", "2027-03-07", { city: "高雄市" }))).toHaveLength(2); expect(run(raw("a", "新光女子路跑", "2027-04-11"), raw("b", "TS WOMEN RUN", "2027-04-11"))).toHaveLength(2); });
   it("同一場但日期對不上：不合併，兩邊都標出疑問", () => { const d = run(raw("a", "2027日月潭環湖路跑", "2027-03-07"), raw("b", "2027日月潭環湖路跑", "2027-03-14")); expect(d).toHaveLength(2); expect(d.every((x) => x.issues.length === 1)).toBe(true); });
   it("重跑時編號不變", () => { const r = raw("a", "2027某某路跑", "2027-03-07"); expect(run(r)[0]!.event.id).toBe(run(r)[0]!.event.id); });
+  it("「臺北市立」的學校名稱不會被切斷", () => { expect(run(raw("a", "某某路跑", "2027-03-07", { place: "臺北市立福安國中", city: "臺北市" }))[0]!.event.venue.name).toBe("臺北市立福安國中"); });
   it("缺縣市擋下，平日只提醒", () => { const d = run(raw("a", "2027某某路跑", "2027-03-03"))[0]!; expect(inspectEvent(d, "2026-12-27")).toEqual({ blocking: ["沒有縣市"], warnings: ["日期是平日，請確認"] }); });
 });
 
@@ -62,6 +73,7 @@ describe("警廣施工", () => {
     expect(T("12月28日至29日每日上午10時30分至下午17時")).toEqual(["12-28T10:30/12-28T17:00", "12-29T10:30/12-29T17:00"]);
   });
   it("「某日某時到某日某時」是一段連續管制，可跨年", () => { expect(T("時間:12/25.13時~116/1/2.12時 管制路段")).toEqual(["12-25T13:00/01-02T12:00"]); });
+  it("連續管制寫「晚間、下午」也讀得懂", () => { expect(T("將於11/30晚間21時至12/2下午18時止", "2026-11-21")).toEqual(["11-30T21:00/12-02T18:00"]); expect(T("12/5上午9時至12/6下午3時", "2026-12-01")).toEqual(["12-05T09:00/12-06T15:00"]); });
   it("好幾段或沒寫時間就留白，不猜", () => { expect(T("115/12/7~116/1/15.每日22~隔日06時 第一階段115/12/7~116/1/4")).toBe("公告有好幾段日期"); expect(T("上午8時至8時30分 中午12時至12時30分")).toBe("公告有好幾段時間"); expect(T("外側車道封閉")).toBe("公告沒有寫明時間"); });
   const row = (o: Partial<PbsRow>): PbsRow => ({ UID: "1-0", srcdetail: "新工處", roadtype: "道路施工", areaNm: "", road: "", comment: "忠孝東路.封閉施工.時間:22:00~隔日06:00", happendate: "2026-12-27", happentime: "", modDttm: "2026-12-27 10:00", x1: "121.5654", y1: "25.033", direction: "", ...o }), run = (...r: PbsRow[]) => pbsDrafts(r, "2026-12-27", AT);
   it("路線留白並說明原因，不自己畫", () => { const d = run(row({})).drafts[0]!; expect(d.closure.segments[0]).toMatchObject({ geometry: null, name: "忠孝東路" }); expect(d.closure.city).toEqual(["taipei"]); });
@@ -71,5 +83,19 @@ describe("警廣施工", () => {
   });
   it("同一件事只留最新版", () => { expect(run(row({ UID: "7-0" }), row({ UID: "7-1", comment: "忠孝西路.封閉施工.時間:22:00~隔日05:00" })).drafts.map((d) => d.closure.segments[0]!.name)).toEqual(["忠孝西路"]); });
   it("去掉電話和記者姓名", () => { expect(scrub("洽02-2345-6789或0912-345-678")).toBe("洽（電話省略）或（電話省略）"); expect(JSON.stringify(run(row({ srcdetail: "新工處記者王小明" })).drafts)).not.toContain("王小明"); });
-  it("交通局標題清單", () => { expect(parseNotices('<tr><td><a href="News_Content.aspx?n=1&amp;s=2" title="x">樂群三路管制</a></td><td>115-12-04</td></tr>')).toEqual([{ title: "樂群三路管制", url: "https://dot.gov.taipei/News_Content.aspx?n=1&s=2", date: "2026-12-04" }]); });
+  it("交通局標題清單", () => { expect(parseNotices('<tr><td><a href="News_Content.aspx?n=1&amp;s=2" title="x">樂群三路管制</a></td><td>115-12-04</td></tr>', "https://dot.gov.taipei/News.aspx")).toEqual([{ title: "樂群三路管制", url: "https://dot.gov.taipei/News_Content.aspx?n=1&s=2", date: "2026-12-04" }]); });
+});
+
+describe("機關公告", () => {
+  const heo = NOTICE_SOURCES.find((s) => s.id === "heo")!, n = (title: string, date = "2026-12-20") => ({ title, date, url: "https://heo.gov.taipei/News_Content.aspx?n=1&s=ABC123" }), make = (title: string, body = "", date?: string) => noticeDraft(n(title, date), body, heo, "2026-12-27", AT);
+  it("自行車道封閉做成河濱草稿，附原公告連結，路線留白", () => {
+    const d = make("「圓山觀景台至下游溜冰場旁自行車道」 1/5-1/7 因施工封閉", "北市水利處將於1/5晚間21時至1/7下午18時止進行工程，屆時將封閉部分車道。負責施工的人員表示感謝。"); if ("skip" in d) throw new Error(d.skip);
+    expect(d.closure).toMatchObject({ id: "2026-12-20-heo-abc123", category: "riverside", severity: "partial", title: "圓山觀景台至下游溜冰場旁自行車道", windows: [{ start: "2027-01-05T21:00:00+08:00", end: "2027-01-07T18:00:00+08:00" }] });
+    expect(d.closure.segments[0]!.geometry).toBeNull(); expect(d.excerpt).not.toContain("感謝");
+  });
+  it("已結束的不收；看標題就知道，不用抓內文", () => { expect(make("「寶橋下往下游處堤外自行車道」 11/3-4 因施工封閉", "", "2026-11-01")).toEqual({ skip: "已結束" }); });
+  it("片段有長度上限，並去掉電話", () => { const s = gist("標題", "12/5封閉，洽02-2345-6789。".repeat(80)); expect(s.length).toBeLessThanOrEqual(500); expect(s).not.toContain("2345"); });
+  it("內文取自結構化欄位", () => { expect(articleBody('{"articleBody" : "\\r\\n<p>甲&nbsp;乙</p>"}')).toBe("甲 乙"); expect(articleBody("<p>x</p>")).toBe(""); });
+  it("線索排除完工、招標等新聞", () => { expect(["樂群三路交通管制", "金龍路路面更新完成 管制解除", "颱風撤離工程招標 封閉"].map((t) => isLead(n(t)))).toEqual([true, false, false]); });
+  it("新北列表：解開編碼網址，去掉機關名", () => { expect(parseNtpc('<a href="home.jsp&#x3f;id&#x3d;1&amp;dataserno&#x3d;ab">115-12-05 成蘆橋分隔島拆除工程 新北市政府工務局</a>', "https://www.publicwork.ntpc.gov.tw/")).toEqual([{ title: "成蘆橋分隔島拆除工程", url: "https://www.publicwork.ntpc.gov.tw/home.jsp?id=1&dataserno=ab", date: "2026-12-05" }]); });
 });

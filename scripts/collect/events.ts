@@ -19,7 +19,7 @@ export function cityOf(s: string): string | undefined {
   return best?.[1] ?? (/屏東市/.test(t) ? "屏東縣" : /花蓮市/.test(t) ? "花蓮縣" : /臺東市/.test(t) ? "臺東縣" : /宜蘭市/.test(t) ? "宜蘭縣" : undefined);
 }
 /** 名稱裡有明確地名時補縣市；跨縣市或不確定的不猜 */
-const PLACES: [RegExp, string][] = [[/陽明山|總統府|大佳河濱|臺北馬拉松|大臺北/, "臺北市"], [/太平山|環花東(?!.)/, "宜蘭縣"], [/花蓮|環花東/, "花蓮縣"], [/桃園|石門水庫/, "桃園市"], [/金門/, "金門縣"], [/紫南宮|日月潭/, "南投縣"], [/大鵬灣/, "屏東縣"], [/臺南/, "臺南市"], [/高雄/, "高雄市"], [/臺中/, "臺中市"], [/新北/, "新北市"], [/馬祖|北竿|南竿/, "連江縣"], [/澎湖/, "澎湖縣"], [/宜蘭/, "宜蘭縣"], [/嘉義縣/, "嘉義縣"], [/臺東/, "臺東縣"]];
+const PLACES: [RegExp, string][] = [[/陽明山|總統府|大佳河濱|臺北馬拉松|大臺北/, "臺北市"], [/太平山|環花東(?!.)/, "宜蘭縣"], [/花蓮|環花東/, "花蓮縣"], [/桃園|石門水庫/, "桃園市"], [/金門/, "金門縣"], [/紫南宮|日月潭/, "南投縣"], [/大鵬灣/, "屏東縣"], [/阿里山|梅山/, "嘉義縣"], [/社子島/, "臺北市"], [/臺南/, "臺南市"], [/高雄/, "高雄市"], [/臺中/, "臺中市"], [/新北/, "新北市"], [/馬祖|北竿|南竿/, "連江縣"], [/澎湖/, "澎湖縣"], [/宜蘭/, "宜蘭縣"], [/嘉義縣/, "嘉義縣"], [/臺東/, "臺東縣"]];
 export const cityFromName = (s: string) => { const t = s.replaceAll("台", "臺"), hit = [...new Set(PLACES.filter(([r]) => r.test(t)).map((x) => x[1]))]; return hit.length === 1 ? hit[0] : undefined; };
 export function sportOf(n: string): SportsEvent["sport"] {
   if (/鐵人|三鐵|二鐵|三項|IRON ?(MAN|KIDS)|triathlon|Challenge Taiwan|LAVA 玩賽/i.test(n)) return "triathlon";
@@ -106,6 +106,17 @@ export function parseTourism(json: string): Raw[] {
   });
 }
 
+/** 首頁只有名稱，日期和地點要看各活動的簡章頁 */
+export function parseEventpalList(h: string): { name: string; url: string }[] {
+  const out = new Map<string, string>(); for (const m of h.matchAll(/ActivityIndex\.action\?showTabContent[^"]*?seqno=([0-9a-f-]{36})"[^>]*?title="([^"]+)"/g)) { const n = text(m[2]!); if (/路跑|馬拉松|自行車|單車|鐵人|三鐵|越野|挑戰賽/.test(n) && !/線上|觀鳥|攝影/.test(n)) out.set(m[1]!, n); }
+  return [...out].map(([id, name]) => ({ name, url: `https://www.eventpal.com.tw/FOAS/actions/ActivityIndex.action?showTabContent=&seqno=${id}` }));
+}
+export function parseEventpal(h: string, name: string, url: string): Raw[] {
+  const t = text(h.replace(/<(script|style)[\s\S]*?<\/\1>/g, "")), d = /活動日期\s*[::]?\s*(?:民國)?\s*(20\d\d|1\d\d)\s*[年/.]\s*(\d{1,2})\s*[月/.]\s*(\d{1,2})/.exec(t); if (!d) return [];
+  const startDate = ymd(+d[1]! < 1000 ? +d[1]! + 1911 : d[1]!, d[2]!, d[3]!), place = (/(?:活動|集合|起跑)地點\s*:\s*(.{2,80})/.exec(t)?.[1] ?? "").split(/\s*[(（]|\s+[一二三四五六七八九十]+\s*、/)[0]!.trim().slice(0, 40); if (!isDate(startDate)) return [];
+  return [{ source: "活動咖 EventPal", page: url, name, startDate, place, city: cityOf(place) ?? cityFromName(name + place), distances: [...new Set([...name.matchAll(/\d+(?:\.\d+)?\s*KM?\b/gi)].map((m) => m[0]))], url }];
+}
+
 export const EVENT_SOURCES: Source[] = [
   { id: "taipeimarathon", name: "跑者廣場全國賽會", enabled: true, trust: 1, load: async (f, t) => parseTaipeiMarathon(await f.text("http://www.taipeimarathon.org.tw/contest.aspx"), t) },
   { id: "sportsnet", name: "中華民國路跑協會", enabled: true, trust: 3, load: async (f, t) => { const y = +t.slice(0, 4); return (await Promise.all([y, y + 1].map(async (n) => parseSportsnet(await f.text(`https://www.sportsnet.org.tw/schedule.php?schedule_year=${n}`), n)))).flat(); } },
@@ -114,5 +125,6 @@ export const EVENT_SOURCES: Source[] = [
   { id: "cyclist", name: "中華民國自行車騎士協會", enabled: true, trust: 3, load: async (f) => parseCyclist(await f.text("https://www.cyclist.org.tw/eventnew.asp")) },
   { id: "neverstop", name: "NeverStop／臺北市自由車協會", enabled: true, trust: 3, load: async (f) => parseNeverstop(await f.text("http://www.neverstop.org.tw/")) },
   { id: "ctta", name: "中華民國鐵人三項運動協會", enabled: true, trust: 3, load: async (f) => parseCtta(await f.text("http://www.ctta.org.tw/tw/event/index.aspx?kind=259")) },
+  { id: "eventpal", name: "活動咖 EventPal", enabled: true, trust: 2, load: async (f) => (await Promise.all(parseEventpalList(await f.text("https://www.eventpal.com.tw/FOAS/actions/Index.action")).slice(0, 12).map(async (x) => parseEventpal(await f.text(x.url), x.name, x.url)))).flat() },
   { id: "tourism", name: "交通部觀光署活動資料", enabled: true, trust: 2, load: async (f) => parseTourism((await unzip(await f.bytes("https://media.taiwan.net.tw/XMLReleaseAll_public/v2.0/Zh_tw/Event-json.zip"), "EventList.json")).toString("utf8")).filter((e) => e.startDate >= HISTORY_START) },
 ];

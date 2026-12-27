@@ -1,5 +1,5 @@
 {
- "at": "2026-12-27T19:48:09+08:00",
+ "at": "2026-12-27T21:18:16+08:00",
  "sources": [
   {
    "id": "taipeimarathon",
@@ -51,6 +51,13 @@
    "count": 4
   },
   {
+   "id": "eventpal",
+   "name": "活動咖 EventPal",
+   "enabled": true,
+   "ok": true,
+   "count": 3
+  },
+  {
    "id": "tourism",
    "name": "交通部觀光署活動資料",
    "enabled": true,
@@ -58,8 +65,8 @@
    "count": 37
   }
  ],
- "found": 200,
- "onlyOne": 172,
+ "found": 203,
+ "onlyOne": 175,
  "undated": [
   {
    "name": "2027春季KOM系列-建大武嶺盃",

@@ -1,0 +1,26 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-01-23-2f8551",
+  "name": "2027社子島星光尾牙宴公益路跑",
+  "sport": "running",
+  "startDate": "2027-01-23",
+  "venue": {
+   "name": "地點待公布",
+   "city": "臺北市"
+  },
+  "distances": [],
+  "registration": {
+   "url": "https://www.eventpal.com.tw/FOAS/actions/ActivityIndex.action?showTabContent=&seqno=4c4e62ce-52db-41c0-8305-ef0ef39b8a7a"
+  },
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "活動咖 EventPal",
+    "url": "https://www.eventpal.com.tw/FOAS/actions/ActivityIndex.action?showTabContent=&seqno=4c4e62ce-52db-41c0-8305-ef0ef39b8a7a",
+    "fetchedAt": "2026-12-27T21:18:16+08:00"
+   }
+  ]
+ }
+}

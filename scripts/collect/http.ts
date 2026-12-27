@@ -9,6 +9,8 @@ export class Refused extends Error {}
 type Get = (url: string) => Promise<{ status: number; type: string; body: Buffer }>;
 const realGet: Get = async (url) => { const r = await fetch(url, { headers: { "user-agent": USER_AGENT }, redirect: "follow", signal: AbortSignal.timeout(40_000) }); return { status: r.status, type: r.headers.get("content-type") ?? "", body: Buffer.from(await r.arrayBuffer()) }; };
 
+/** fetch 只會說「fetch failed」，真正的原因在 cause 裡 */
+export const why = (e: unknown): string => { const x = e as Error & { cause?: { code?: string; message?: string } }; return [x.message, x.cause?.code ?? x.cause?.message].filter(Boolean).join("，").slice(0, 200); };
 /** 找出適用本程式的規則；最長的規則優先，一樣長時允許優先 */
 export function robotsAllow(text: string, target: string): boolean {
   const groups: { agents: string[]; rules: [boolean, string][] }[] = []; let open = false;
@@ -37,7 +39,8 @@ export class Fetcher {
     if (file && fs.existsSync(file) && Date.now() - fs.statSync(file).mtimeMs < FRESH) return fs.readFileSync(file);
     let rules = this.robots.get(u.origin);
     if (!rules) {
-      rules = this.polite(u.host, () => this.get(`${u.origin}/robots.txt`)).then((r) => {
+      const ask = () => this.polite(u.host, () => this.get(`${u.origin}/robots.txt`));
+      rules = ask().catch(() => new Promise((s) => setTimeout(s, this.gap * 4)).then(ask)).catch((e: unknown) => { throw new Error(`連線失敗：${why(e)}`); }).then((r) => {
         if (r.status >= 500 || r.status === 429) throw new Refused(`讀不到 robots.txt（${r.status}），先不抓`);
         const t = r.body.toString("utf8"); return r.status === 200 && !/^\s*</.test(t) ? t : ""; // 404 或回網頁＝沒有設定規則
       });
@@ -46,7 +49,7 @@ export class Fetcher {
     if (!robotsAllow(await rules, u.pathname + u.search)) throw new Refused("robots.txt 不允許");
     for (let tries = 0; ; tries++) {
       let r: Awaited<ReturnType<Get>> | null = null;
-      try { r = await this.polite(u.host, () => this.get(url)); } catch (e) { if (tries >= 1) throw new Error(`連線失敗：${(e as Error).message}`); }
+      try { r = await this.polite(u.host, () => this.get(url)); } catch (e) { if (tries >= 1) throw new Error(`連線失敗：${why(e)}`); }
       if (r && [401, 403, 407, 429].includes(r.status)) throw new Refused(`網站拒絕（${r.status}）`);
       if (r?.status === 200) {
         if (/text\/html/.test(r.type) && /cf-challenge|g-recaptcha-response|Just a moment\.\.\./i.test(r.body.toString("latin1").slice(0, 20_000))) throw new Refused("出現機器人驗證");

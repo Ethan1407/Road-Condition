@@ -20,7 +20,7 @@ export type ReviewList = {
   /** 格式有問題、無法打開的檔案 */
   broken: string[];
 };
-export type ClosureStatus = { at: string; sources: CollectStatus["sources"]; skipped: Record<string, number>; updates: { id: string; title: string }[]; leads: { title: string; url: string; date: string }[] };
+export type ClosureStatus = { at: string; sources: CollectStatus["sources"]; skipped: Record<string, number>; updates: { id: string; title: string }[]; leads: { title: string; url: string; date: string; from?: string }[] };
 export type Picked = { id: string; rev: string }[];
 /** 訊息可以直接顯示給使用者 */
 export class ReviewError extends Error {}

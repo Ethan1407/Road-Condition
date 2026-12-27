@@ -8,7 +8,7 @@ import { addDays, isDate, ms } from "../../src/lib/time.ts";
 
 export type PbsRow = { UID: string; srcdetail: string; roadtype: string; areaNm: string; road: string; comment: string; happendate: string; happentime: string; modDttm: string; x1: string; y1: string; direction: string };
 export type Win = { start: string; end: string };
-const FAST = /國道|高速公路|快速|台\s*(61|62|64|65|66|68)\s*(甲|乙)?\s*線|市民高架|洲美快|洲美高架|環快|建國高架|新生高架/;
+export const FAST = /國道|高速公路|快速|台\s*(61|62|64|65|66|68)\s*(甲|乙)?\s*線|市民高架|洲美快|洲美高架|環快|建國高架|新生高架/;
 const NOISE = /儀控|停車場|高乘載|事故|壅塞|回堵|解除|結束管制|排除|車多|下雪|降雪|號誌故障/;
 const CLOSED = /封閉|管制|禁止|改道|改行|封路|不得通行|禁行/;
 /** 座標有時會填錯，文字提到其他縣市就不收 */
@@ -24,11 +24,11 @@ export function parseTimes(raw: string, base: string): { windows: Win[] } | { re
     const c = [-1, 0, 1].map((k) => `${+near.slice(0, 4) + k}-${pad(m)}-${pad(d)}`).filter(isDate); return c.sort((a, b) => Math.abs(ms(a) - ms(near)) - Math.abs(ms(b) - ms(near)))[0] ?? "";
   };
   // 「12/26.9時~12/31.21時」是連續管制，不是每天固定時段
-  const H = "[.,，]?(\\d{1,2})(?::(\\d{2}))?[時點]?", long = [...s.matchAll(new RegExp(`${D}${H}${TO}${D}${H.slice(0, -1)}`, "g"))];
+  const H = "[.,，]?(?:上午|早上|中午|下午|傍晚|晚上|晚間|夜間|凌晨)?(\\d{1,2})(?::(\\d{2}))?[時點]?", long = [...s.matchAll(new RegExp(`${D}${H}${TO}${D}${H.slice(0, -1)}`, "g"))];
   if (long.length === 1) {
     const m = long[0]!, a = date(m[1], m[2]!, m[3]!, base), b = date(m[6], m[7]!, m[8]!, a || base);
     if (new RegExp(D).test(s.replace(m[0], "，"))) return { reason: "公告有好幾段日期" };
-    if (isDate(a) && isDate(b) && +m[4]! < 24 && +m[9]! < 24) { const w = { start: `${a}T${pad(m[4]!)}:${m[5] ?? "00"}:00+08:00`, end: `${b}T${pad(m[9]!)}:${m[10] ?? "00"}:00+08:00` }; if (ms(w.end) > ms(w.start)) return { windows: [w] }; }
+    if (isDate(a) && isDate(b) && +m[4]! < 24 && +m[9]! < 24) { const at = m[0].search(/起?(?:~|至|到|-|–)(?=(?:\d{2,3}[年/.])?\d{1,2}[月/])/), h = (n: string, s: string) => pad(+n + (+n < 12 && /下午|傍晚|晚|夜/.test(s) ? 12 : 0)), w = { start: `${a}T${h(m[4]!, m[0].slice(0, at))}:${m[5] ?? "00"}:00+08:00`, end: `${b}T${h(m[9]!, m[0].slice(at))}:${m[10] ?? "00"}:00+08:00` }; if (ms(w.end) > ms(w.start)) return { windows: [w] }; }
     return { reason: "日期看不懂" };
   }
   const range = new RegExp(`${D}${TO}(?:(?:(\\d{2,3})[年/.])?(\\d{1,2})[月/])?(\\d{1,2})日?(?![\\d:時點])`, "g"), ranges = [...s.matchAll(range)].map((m) => { const a = date(m[1], m[2]!, m[3]!, base); return { a, b: date(m[4], m[5] ?? m[2]!, m[6]!, a || base), at: m.index, len: m[0].length }; });
