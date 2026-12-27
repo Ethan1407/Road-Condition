@@ -4,11 +4,13 @@ import { usePathname, useSearchParams } from "next/navigation";
 import type { DataIndex } from "./dataset.ts";
 import type { Closure, SportsEvent } from "./schema.ts";
 
+/** 練習模式改讀另一份資料，見 scripts/practice.ts */
+export const DATA_BASE = process.env.NEXT_PUBLIC_DATA_BASE ?? "/data";
 const cache = new Map<string, Promise<unknown>>();
 function get<T>(file: string): Promise<T> {
   let p = cache.get(file) as Promise<T> | undefined;
   if (!p) {
-    p = fetch(`/data/${file}`).then((r) => { if (!r.ok) throw new Error(`${file} ${r.status}`); return r.json() as Promise<T>; });
+    p = fetch(`${DATA_BASE}/${file}`).then((r) => { if (!r.ok) throw new Error(`${file} ${r.status}`); return r.json() as Promise<T>; });
     p.catch(() => cache.delete(file)); // 失敗的不快取，重試才有用
     cache.set(file, p);
   }

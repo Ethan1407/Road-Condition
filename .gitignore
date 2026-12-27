@@ -5,7 +5,10 @@ stage0/cache/
 .next/
 next-env.d.ts
 *.tsbuildinfo
+.cache/
+.review-practice/
 public/data/
 public/maplibre/
 test-results/
 playwright-report/
+.next-practice/

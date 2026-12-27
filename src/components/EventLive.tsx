@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useMemo } from "react";
-import { useNow } from "../lib/client.ts";
+import { DATA_BASE, useNow } from "../lib/client.ts";
 import { activeOn } from "../lib/closures.ts";
 import type { Closure, SportsEvent } from "../lib/schema.ts";
 import { today as todayOf } from "../lib/time.ts";
@@ -14,7 +14,7 @@ export function EventActions({ event }: { event: SportsEvent }) {
   const now = useNow();
   if (now === null) return <p className="muted">載入報名狀態</p>;
   const today = todayOf(now);
-  return <><p><strong><RegText event={event} now={now} today={today} /></strong></p><div className="chips"><Actions event={event} now={now} today={today} /><a className="button second" href={`/data/ics/${event.id}.ics`} download>加入行事曆（.ics）</a></div></>;
+  return <><p><strong><RegText event={event} now={now} today={today} /></strong></p><div className="chips"><Actions event={event} now={now} today={today} /><a className="button second" href={`${DATA_BASE}/ics/${event.id}.ics`} download>加入行事曆（.ics）</a></div></>;
 }
 export function EventMap({ closures, day }: { closures: Closure[]; day: string }) {
   const items = useMemo(() => activeOn(closures, day), [closures, day]);

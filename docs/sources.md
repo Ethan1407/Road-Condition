@@ -16,3 +16,7 @@
 | OpenFreeMap | 底圖可載入，不需金鑰 |
 
 階段 0 的公告多半取自新聞轉載。正式抓取時應以政府原始公告為準。
+
+## 更正：Overpass（2026-12-27）
+
+`overpass-api.de` 的 robots.txt 禁止程式存取 `/api/`。階段 0 的道路資料和階段 2 的三市界線都是從那裡取得，當時沒有先查 robots.txt。現有資料仍依 ODbL 標示 OpenStreetMap，但不再向它發出請求。

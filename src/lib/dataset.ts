@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
+import { draftSchema, toClosure } from "./draft.ts";
 import { closureSchema, eventSchema, type Closure, type SportsEvent } from "./schema.ts";
 import { activeOn, monthsOf } from "./closures.ts";
 import { HISTORY_START } from "./config.ts";
@@ -24,27 +25,24 @@ export function loadDataset(root: string, opts: { drafts: boolean; allowTest?: b
   const errors: string[] = [], draftRoot = path.join(root, "drafts");
   const closures = readDir(path.join(root, "closures"), closureSchema, errors), events = readDir(path.join(root, "events"), eventSchema, errors);
   for (const c of closures) if (c.verification !== "verified") errors.push(`${c.id}：data/closures 只能放已審核的資料`);
-  const dc = opts.drafts ? readDir(path.join(draftRoot, "closures"), closureSchema, errors) : [];
+  // 預覽時只顯示已經完整的封路草稿；還缺時間或路線的留在 /review 處理
+  const drafts = readDir(path.join(draftRoot, "closures"), draftSchema, opts.drafts ? errors : []), taken = new Set(closures.map((c) => c.id));
+  const dc = opts.drafts ? drafts.flatMap((d) => { const r = toClosure(d); return r.success && !taken.has(d.closure.id) ? [r.data] : []; }) : [];
   const de = opts.drafts ? readDir(path.join(draftRoot, "events"), eventSchema, errors) : [];
-  for (const c of dc) if (c.verification === "verified") errors.push(`${c.id}：草稿不能標成已審核`);
-  let allC = [...closures, ...dc], allE = [...events, ...de];
-  if (!opts.drafts) [allC, allE] = withoutPending(allC, allE, new Set(readDir(path.join(draftRoot, "closures"), closureSchema, []).map((c) => c.id)));
+  const [allC, allE] = link([...closures, ...dc], [...events, ...de], new Set(drafts.map((d) => d.closure.id)));
   check(allC, allE, errors, opts.allowTest ?? false);
   if (errors.length) throw new Error("資料有問題：\n\n" + errors.join("\n\n"));
   return { closures: allC, events: allE, draftIds: [...dc, ...de].map((x) => x.id) };
 }
 
-/** 活動和封路分開審核：另一邊還沒核准時，先當成沒有那筆資料，而不是讓建置失敗。 */
-function withoutPending(closures: Closure[], events: SportsEvent[], draftIds: Set<string>): [Closure[], SportsEvent[]] {
-  const eid = new Set(events.map((e) => e.id));
+/** 活動和封路分開審核：另一邊還沒核准時，先當成沒有那筆資料，而不是讓建置失敗。活動的封路狀態一律由實際的封路資料決定。 */
+function link(closures: Closure[], events: SportsEvent[], draftIds: Set<string>): [Closure[], SportsEvent[]] {
+  const eid = new Set(events.map((e) => e.id)), cid = new Set(closures.map((c) => c.id));
   const c = closures.map((x) => ({
     ...x, eventId: x.eventId && eid.has(x.eventId) ? x.eventId : undefined,
-    supersedes: x.supersedes?.filter((id) => !draftIds.has(id)), // 舊公告還是草稿，本來就不會公開
+    supersedes: x.supersedes?.filter((id) => cid.has(id) || !(draftIds.has(id) || x.verification !== "verified")), // 舊公告還是草稿，本來就不會公開
   }));
-  const e = events.map((x) => {
-    if (x.closureStatus !== "announced" && x.closureStatus !== "estimated") return x;
-    return { ...x, closureStatus: closureStatusOf(x.id, c) ?? ("not_announced" as const) };
-  });
+  const e = events.map((x) => ({ ...x, closureStatus: closureStatusOf(x.id, c) ?? (x.closureStatus === "none" ? "none" as const : "not_announced" as const) }));
   return [c, e];
 }
 function closureStatusOf(eventId: string, closures: Closure[]): "announced" | "estimated" | null {
@@ -59,17 +57,14 @@ function check(closures: Closure[], events: SportsEvent[], errors: string[], all
     if (!allowTest && x.id.startsWith("test-")) errors.push(`${x.id}：測試資料不能放進 data/`);
   }
   for (const c of closures) {
-    if (c.eventId && !eid.has(c.eventId)) errors.push(`${c.id}：找不到活動 ${c.eventId}`);
     for (const s of c.supersedes ?? []) if (!cid.has(s) || s === c.id) errors.push(`${c.id}：找不到被取代的公告 ${s}`);
   }
   for (const e of events) {
     if (!e.venue.city) errors.push(`${e.id}：活動沒有縣市，不能發布`);
     if (e.startDate < HISTORY_START) errors.push(`${e.id}：早於 ${HISTORY_START}`);
-    const real = closureStatusOf(e.id, closures);
-    if (real ? e.closureStatus !== real : e.closureStatus === "announced" || e.closureStatus === "estimated")
-      errors.push(`${e.id}：closureStatus 是 ${e.closureStatus}，但封路資料應為 ${real ?? "not_announced 或 none"}`);
     // 「看封路」會打開活動開始那天的地圖，那天沒有封路就會是空的
-    if (real && !activeOn(closures.filter((c) => c.eventId === e.id), e.startDate).length) errors.push(`${e.id}：有對應的封路，但 ${e.startDate} 當天沒有任何管制時段`);
+    const mine = closures.filter((c) => c.eventId === e.id && c.status !== "cancelled" && c.verification === "verified");
+    if (mine.length && !activeOn(mine, e.startDate).length) errors.push(`${e.id}：有對應的封路，但 ${e.startDate} 當天沒有任何管制時段`);
   }
 }
 

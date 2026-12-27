@@ -1,0 +1,58 @@
+"use client";
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import type { ReviewAction } from "../../app/api/review/route.dev.ts";
+import { useUrl } from "../../lib/client.ts";
+import { confidence, dueSoon, firstDate } from "../../lib/draft.ts";
+import type { ReviewList } from "../../lib/review-store.ts";
+import { isoDate, shortDate, toIso, ms } from "../../lib/time.ts";
+import { Editor } from "./Editor.tsx";
+
+const LEVEL = { high: "可直接看", medium: "請留意", low: "缺資料" };
+type Item = ReviewList["drafts"][number];
+const lastDate = ({ file: { closure: c } }: Item) => (c.daily ? (c.daily.until ?? "9999") : [...c.windows, ...c.segments.flatMap((s) => s.windows ?? [])].filter((w) => w.end).map((w) => isoDate(toIso(ms(w.end) - 1))).sort().at(-1) ?? "9999");
+
+export function ReviewPage() {
+  const { params, set } = useUrl(), id = params.get("id");
+  const [list, setList] = useState<ReviewList | null>(null), [message, setMessage] = useState<{ text: string; bad?: boolean; link?: string } | null>(null), [busy, setBusy] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const load = useCallback(async () => { const r = await fetch("/api/review", { cache: "no-store" }), j = (await r.json()) as ReviewList & { error?: string }; if (!r.ok) throw new Error(j.error); setList(j); return j; }, []);
+  useEffect(() => { let live = true; fetch("/api/review", { cache: "no-store" }).then((r) => r.json()).then((j: ReviewList) => { if (live) setList(j); }, () => { if (live) setMessage({ text: "讀不到審核資料，請確認 npm run dev 還在執行。", bad: true }); }); return () => { live = false; }; }, []);
+  useEffect(() => { const h = (e: BeforeUnloadEvent) => { if (dirty) e.preventDefault(); }; window.addEventListener("beforeunload", h); return () => window.removeEventListener("beforeunload", h); }, [dirty]);
+
+  const open = (next: string | null) => { if (next === id) return; if (dirty && !window.confirm("有還沒儲存的修改，要放棄嗎？")) return; setDirty(false); setMessage(null); set({ id: next }); };
+  const act = async (a: ReviewAction, done: string): Promise<boolean> => {
+    setBusy(true);
+    try {
+      const r = await fetch("/api/review", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(a) }), j = (await r.json()) as { error?: string; id?: string };
+      if (!r.ok) { setMessage({ text: j.error ?? "沒有成功", bad: true }); return false; }
+      setDirty(false); await load();
+      const day = a.action === "approve" ? firstDate(a.draft) : null;
+      setMessage({ text: done, link: a.action === "approve" && day ? `/?date=${day}&id=${a.draft.closure.id}` : undefined });
+      if (a.action === "approve" || a.action === "reject") set({ id: null }); else if (a.action === "reopen" || a.action === "restore") set({ id: a.id }); else if (j.id) set({ id: j.id });
+      return true;
+    } catch { setMessage({ text: "無法連到本機伺服器，剛才的動作沒有完成。", bad: true }); return false; } finally { setBusy(false); }
+  };
+  if (!list) return <div className="page"><h1>審核</h1><p role="status">{message?.text ?? "載入中"}</p></div>;
+
+  const sorted = [...list.drafts].sort((a, b) => (firstDate(a.file) ?? "0000").localeCompare(firstDate(b.file) ?? "0000")), due = sorted.filter((x) => dueSoon(x.file, list.today));
+  const current = sorted.filter((x) => lastDate(x) >= list.today), past = sorted.filter((x) => lastDate(x) < list.today).reverse(), picked = list.drafts.find((x) => x.file.closure.id === id);
+  const rows = (items: Item[]) => <ul className="rows">{items.map((x) => { const c = x.file.closure, k = confidence(x.file, list.today), day = firstDate(x.file); return <li key={c.id}><button type="button" aria-current={c.id === id || undefined} onClick={() => open(c.id)}><span className="day">{day ? shortDate(day) : "沒日期"}</span><span className="name">{c.title || "（沒有名稱）"}</span><b className={`level ${k}`}>{LEVEL[k]}</b></button></li>; })}</ul>;
+  return (
+    <div className="review">
+      <aside aria-label="草稿清單">
+        {due.length > 0 && <div className="warn due" role="alert"><b>今天或明天有 {due.length} 筆封路還沒審核</b></div>}
+        {list.broken.map((b) => <p key={b} className="warn">檔案格式有問題，無法打開：{b}</p>)}
+        <h2>待審核 {current.length} 筆</h2>{current.length ? rows(current) : <p className="muted">目前沒有待審核的草稿。</p>}
+        {past.length > 0 && <><h2>已過期 {past.length} 筆</h2>{rows(past)}</>}
+        <button type="button" className="chip" disabled={busy} onClick={() => { if (!dirty || window.confirm("有還沒儲存的修改，要放棄嗎？")) void act({ action: "create" }, "已建立空白草稿"); }}>從零新增</button>
+        <details><summary>已核准 {list.approved.length} 筆</summary><ul className="done">{[...list.approved].sort((a, b) => b.id.localeCompare(a.id)).map((c) => <li key={c.id}><span>{c.title}<small>{c.id.slice(0, 10)}</small></span><button type="button" className="chip" disabled={busy} onClick={() => { if (window.confirm(`要把「${c.title}」移回草稿修改嗎？重新核准前，它不會出現在正式網站。`)) void act({ action: "reopen", id: c.id }, "已移回草稿"); }}>修改</button></li>)}</ul></details>
+        <details><summary>已退回 {list.rejected.length} 筆</summary><ul className="done">{list.rejected.map((r) => <li key={r.closure.id}><span>{r.closure.title}<small>{r.rejected.duplicateOf ? `和 ${r.rejected.duplicateOf} 重複` : r.rejected.reason || "沒有寫原因"}</small></span><button type="button" className="chip" disabled={busy} onClick={() => void act({ action: "restore", id: r.closure.id }, "已復原成草稿")}>復原</button></li>)}</ul></details>
+      </aside>
+      <div className="stage">
+        {message && <p className={message.bad ? "warn" : "okay"} role={message.bad ? "alert" : "status"}>{message.text}{message.link && <>　<Link href={message.link} prefetch={false} target="_blank">在地圖上看</Link></>}</p>}
+        {picked ? <Editor key={picked.file.closure.id + picked.rev} list={list} file={picked.file} rev={picked.rev} act={act} busy={busy} onDirty={setDirty} /> : <div className="empty"><h1>審核封路草稿</h1><p>從左邊選一筆草稿。對照來源片段和地圖，沒問題就按「核准」。</p></div>}
+      </div>
+    </div>
+  );
+}

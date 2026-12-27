@@ -2,25 +2,25 @@ import { z } from "zod";
 import { CITY_NAMES } from "./config.ts";
 import { isDate } from "./time.ts";
 
-const iso = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+08:00$/, "時間必須是帶 +08:00 的 ISO 8601").refine((s) => !Number.isNaN(Date.parse(s)) && isDate(s.slice(0, 10)), "不是有效的時間");
-const date = z.string().refine(isDate, "日期必須是 YYYY-MM-DD");
-const hm = z.string().regex(/^(([01]\d|2[0-3]):[0-5]\d|24:00)$/, "時間必須是 HH:mm");
+export const iso = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+08:00$/, "時間必須是帶 +08:00 的 ISO 8601").refine((s) => !Number.isNaN(Date.parse(s)) && isDate(s.slice(0, 10)), "不是有效的時間");
+export const date = z.string().refine(isDate, "日期必須是 YYYY-MM-DD");
+export const hm = z.string().regex(/^(([01]\d|2[0-3]):[0-5]\d|24:00)$/, "時間必須是 HH:mm");
 const url = z.url({ protocol: /^https?$/ });
-const id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "id 只能用小寫英數和連字號");
+export const id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "id 只能用小寫英數和連字號");
 const win = z.strictObject({ start: iso, end: iso }).refine((w) => Date.parse(w.end) > Date.parse(w.start), "結束必須晚於開始");
 
 const pos = z.tuple([z.number().min(118).max(123), z.number().min(21).max(27)]); // 臺灣範圍，順便抓出經緯度寫反
 const line = z.array(pos).min(2);
 const ring = z.array(pos).min(4).refine((r) => r[0]![0] === r.at(-1)![0] && r[0]![1] === r.at(-1)![1], "多邊形必須閉合");
-const geometry = z.discriminatedUnion("type", [
+export const geometry = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("LineString"), coordinates: line }),
   z.strictObject({ type: z.literal("MultiLineString"), coordinates: z.array(line).min(1) }),
   z.strictObject({ type: z.literal("Polygon"), coordinates: z.array(ring).min(1) }),
   z.strictObject({ type: z.literal("MultiPolygon"), coordinates: z.array(z.array(ring).min(1)).min(1) }),
 ]);
-const severity = z.enum(["full", "partial", "unknown"]);
-const access = z.enum(["closed", "open", "unknown"]);
-const source = z.strictObject({ name: z.string().min(1), url, publishedAt: z.union([iso, date]).optional(), fetchedAt: iso });
+export const severity = z.enum(["full", "partial", "unknown"]);
+export const access = z.enum(["closed", "open", "unknown"]);
+export const source = z.strictObject({ name: z.string().min(1), url, publishedAt: z.union([iso, date]).optional(), fetchedAt: iso });
 
 export const closureSchema = z.strictObject({
   id,

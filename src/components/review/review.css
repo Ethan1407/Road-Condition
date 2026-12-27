@@ -1,0 +1,29 @@
+body:has(.review){height:100dvh;overflow:hidden}
+.review{height:100%;display:grid;grid-template-columns:300px minmax(0,1fr)}
+.review aside{overflow:auto;border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:10px}.review h2{font-size:16px}
+.review aside>*{flex:none}
+.rows,.done,.segs{list-style:none;margin:0;padding:0}
+.rows button{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:48px;padding:6px 8px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer}.rows button:hover{background:#f2f6f7}.rows button[aria-current]{background:#dcecef}
+.rows .day{font-weight:700}.level{font-size:13px;font-weight:600;white-space:nowrap}.level.high{color:#1d6b3a}.level.medium{color:#8f4600}.level.low{color:var(--full)}
+.done li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}.done small{display:block;color:var(--muted)}
+.review summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--brand);font-weight:600}
+.stage{overflow:auto;padding:16px 20px 40px;min-width:0}.empty{padding:40px 0;display:grid;gap:8px}
+.okay{background:#e8f3ec;border-left:4px solid #1d6b3a;padding:8px 12px;margin:0 0 10px}.warn ul{margin:2px 0 0}
+.button:disabled,.chip:disabled{opacity:.45;cursor:not-allowed}
+.ed-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:start;position:sticky;top:-16px;background:#fff;padding:10px 0;z-index:4;border-bottom:1px solid var(--line);margin-bottom:10px}.ed-head h1{font-size:21px}
+.act{display:flex;gap:10px;align-items:end;background:#f2f6f7;padding:12px;margin-bottom:10px}.act label{flex:1}
+.ed-body{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:24px;align-items:start}
+.origin,.work{display:grid;gap:12px;min-width:0}.origin{position:sticky;top:70px}
+.origin a{overflow-wrap:anywhere}blockquote{margin:0;padding:10px 12px;background:#f2f6f7;white-space:pre-wrap;font-size:15px;max-height:46vh;overflow:auto}.notes{font-size:15px}.source{display:grid;gap:6px;margin-bottom:10px}
+.ed-map{position:sticky;top:64px;z-index:3;background:#fff;height:min(44vh,460px);border:1px solid var(--edge)}
+.drawbar{position:absolute;left:10px;right:64px;top:10px;background:#fff;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;z-index:3;display:grid;gap:6px;width:fit-content;max-width:calc(100% - 74px)}.drawbar p span{display:block;font-size:14px;color:var(--full)}
+.segs li{border-top:1px solid var(--line)}.segs li[data-active]{border-left:4px solid var(--brand);padding-left:10px}
+.seg-row{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;min-height:44px;border:0;background:none;text-align:left;cursor:pointer;padding:4px 0}.seg-row .none{color:var(--full)}.seg-row .has{color:#42545f;font-weight:400}.seg-row b{white-space:nowrap;font-size:14px}
+.seg{display:grid;gap:10px;padding:4px 0 14px;justify-items:start}.seg .fields,.seg fieldset{width:100%}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.fields .wide{grid-column:1/-1}
+.review label{font-size:14px;color:var(--muted);display:grid;gap:2px}.review label input:not([type=checkbox]),.review select,.review textarea{width:100%;min-height:44px;border:1px solid var(--edge);border-radius:6px;padding:6px 10px;font-size:16px;color:var(--ink);background:#fff}
+.review fieldset{border:1px solid var(--line);border-radius:6px;padding:8px 12px 12px;display:grid;gap:8px;justify-items:start;min-width:0}.review legend{font-size:14px;color:var(--muted);padding:0 4px}
+.win{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.win input{min-height:44px;border:1px solid var(--edge);border-radius:6px;padding:0 8px;font-size:16px}
+.review .check{display:flex;align-items:center;gap:6px;min-height:44px;font-size:16px;color:var(--ink)}.check input{width:20px;height:20px}
+@media (max-width:1099px){.ed-body{grid-template-columns:minmax(0,1fr)}.origin{position:static}}
+@media (max-width:899px){body:has(.review){height:auto;overflow:visible}.review{display:block}.review aside{border:0}}
