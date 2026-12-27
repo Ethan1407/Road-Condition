@@ -15,9 +15,79 @@
   "windows": [],
   "segments": [
    {
-    "name": "吳興街260巷及284巷18弄排水改善工程",
+    "name": "吳興街260巷",
     "geometry": null,
-    "problem": "請依公告的起訖點畫線",
+    "candidates": [
+     {
+      "label": "整條吳興街260巷（225 公尺）",
+      "geometry": {
+       "type": "MultiLineString",
+       "coordinates": [
+        [
+         [
+          121.56394,
+          25.02676
+         ],
+         [
+          121.56372,
+          25.02659
+         ],
+         [
+          121.56287,
+          25.02585
+         ],
+         [
+          121.56268,
+          25.02571
+         ],
+         [
+          121.56252,
+          25.02558
+         ],
+         [
+          121.56271,
+          25.02537
+         ]
+        ]
+       ]
+      },
+      "extent": "approximate"
+     }
+    ],
+    "problem": "公告沒有寫清楚起訖點，候選是整條路，實際範圍可能較短，請對照公告確認",
+    "extent": "approximate",
+    "level": "ground",
+    "direction": "unknown"
+   },
+   {
+    "name": "吳興街284巷18弄",
+    "geometry": null,
+    "candidates": [
+     {
+      "label": "整條吳興街284巷18弄（140 公尺）",
+      "geometry": {
+       "type": "MultiLineString",
+       "coordinates": [
+        [
+         [
+          121.56271,
+          25.02537
+         ],
+         [
+          121.56355,
+          25.02448
+         ],
+         [
+          121.56365,
+          25.02446
+         ]
+        ]
+       ]
+      },
+      "extent": "approximate"
+     }
+    ],
+    "problem": "公告沒有寫清楚起訖點，候選是整條路，實際範圍可能較短，請對照公告確認",
     "extent": "approximate",
     "level": "ground",
     "direction": "unknown"

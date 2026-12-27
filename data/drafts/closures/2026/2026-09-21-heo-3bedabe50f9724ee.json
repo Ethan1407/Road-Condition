@@ -22,7 +22,34 @@
    {
     "name": "文山區恆光街這段水防道路9/23施工封路 請汽機車提前改道",
     "geometry": null,
-    "problem": "請依公告的起訖點畫線",
+    "candidates": [
+     {
+      "label": "候選 1：景美溪河濱自行車道(右岸)（281 公尺）",
+      "geometry": {
+       "type": "LineString",
+       "coordinates": [
+        [
+         121.56624,
+         24.98117
+        ],
+        [
+         121.56716,
+         24.98089
+        ],
+        [
+         121.56753,
+         24.98087
+        ],
+        [
+         121.56885,
+         24.98141
+        ]
+       ]
+      },
+      "extent": "approximate"
+     }
+    ],
+    "problem": "公告封的是汽機車走的路，候選是附近的自行車道，兩者可能不同條，請確認",
     "extent": "approximate",
     "level": "riverside",
     "direction": "unknown"

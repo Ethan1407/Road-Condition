@@ -1,8 +1,9 @@
 // 河濱公告「A 至 B 自行車道」→ 用地標對照表找出 A、B，再沿著河濱自行車道取線段。找不到或分不清楚就不猜。
 import type { LngLat } from "../../src/lib/gpx.ts";
+import type { Doors } from "./doors.ts";
 
 export type RiverLine = { name: string; river: string; bank?: "左岸" | "右岸"; parts: LngLat[][] };
-export type Landmark = { kind: "gate" | "bridge" | "field"; name: string; alias?: string; park?: string; /** 橋在哪一條自行車道上 */ line?: string; p: LngLat };
+export type Landmark = { kind: "gate" | "bridge" | "field" | "door"; name: string; alias?: string; park?: string; /** 橋在哪一條自行車道上 */ line?: string; p: LngLat; /** 整條巷弄的門牌，取離車道最近的 */ any?: LngLat[] };
 export type Landmarks = { at: string; sources: { name: string; url: string }[]; lines: RiverLine[]; points: Landmark[] };
 export type Section = { from: string; to: string; /** 汽機車走的水防道路和自行車道不一定是同一條 */ cycle: boolean; hint: string };
 export type Found = { line: LngLat[]; along: string; metres: number; /** 兩端都是橋，位置準；場地和疏散門只有概略位置 */ exact: boolean; /** 沒有其他可能的位置 */ sure: boolean };
@@ -31,8 +32,8 @@ export function pointsIn(s: string, context: string, all: Landmark[], end: "firs
   found.sort((x, y) => (end === "last" ? y.to - x.to : x.at - y.at) || y.to - y.at - (x.to - x.at)); return found[0]?.points ?? [];
 }
 export class River {
-  private data: Landmarks; private graphs = new Map<string, LngLat[]>();
-  constructor(data: Landmarks) { this.data = data; }
+  private data: Landmarks; private doors: Doors | null; private graphs = new Map<string, LngLat[]>();
+  constructor(data: Landmarks, doors: Doors | null = null) { this.data = data; this.doors = doors; }
   /** 把各段依序接起來，並補點到每 15 公尺一個 */
   private track(l: RiverLine): LngLat[] {
     let g = this.graphs.get(l.name); if (g) return g; const best = l.parts.reduce((a, b) => (length(b) > length(a) ? b : a)), rest = l.parts.filter((p) => p !== best); let out = [...best];
@@ -41,10 +42,10 @@ export class River {
   }
   /** 只有一個結果才算確定 */
   find(s: Section): Found[] {
-    const context = s.hint, A = pointsIn(s.from, context, this.data.points), B = pointsIn(s.to, context, this.data.points, "first"); if (!A.length || !B.length) return [];
+    const context = s.hint, da = this.doors?.find(s.from), db = this.doors?.find(s.to, s.from), A = da ? [da] : pointsIn(s.from, context, this.data.points), B = db ? [db] : pointsIn(s.to, context, this.data.points, "first"); if (!A.length || !B.length) return [];
     const bank = /左岸/.test(context) ? "左岸" : /右岸/.test(context) ? "右岸" : undefined, out: (Omit<Found, "sure"> & { off: number })[] = [], short = new Set<string>();
     for (const l of this.data.lines) {
-      if (bank && l.bank && l.bank !== bank) continue; const t = this.track(l), snap = (p: Landmark) => { if (p.line && p.line !== l.name) return null; let i = 0, d = Infinity; t.forEach((q, k) => { const x = dist(p.p, q); if (x < d) { d = x; i = k; } }); return d <= 200 ? { i, d } : null; };
+      if (bank && l.bank && l.bank !== bank) continue; const t = this.track(l), snap = (p: Landmark) => { if (p.line && p.line !== l.name) return null; let i = 0, d = Infinity; t.forEach((q, k) => { for (const o of p.any ?? [p.p]) { const x = dist(o, q); if (x < d) { d = x; i = k; } } }); return d <= 200 ? { i, d } : null; };
       for (const a of A) for (const b of B) { const x = snap(a), y = snap(b); if (!x || !y) continue; const line = t.slice(Math.min(x.i, y.i), Math.max(x.i, y.i) + 1); if (x.i > y.i) line.reverse(); const metres = length(line); if (metres < 50) short.add(l.name); else if (metres <= 8000) out.push({ line: thin(line), along: l.name, metres, exact: a.kind === "bridge" && b.kind === "bridge" && x.d < 30 && y.d < 30, off: x.d + y.d }); }
     }
     // 兩岸都符合時，公園的場地或疏散門明顯離其中一岸近，才採用那一岸
@@ -56,4 +57,4 @@ export class River {
 }
 function length(l: LngLat[]) { return l.slice(1).reduce((s, p, i) => s + dist(l[i]!, p), 0); }
 /** 補的點在直線上，存檔前去掉 */
-function thin(l: LngLat[]): LngLat[] { const out = [l[0]!]; for (let i = 1; i < l.length - 1; i++) { const a = out.at(-1)!, b = l[i]!, c = l[i + 1]!, area = Math.abs((b[0] - a[0]) * KX * (c[1] - a[1]) * KY - (c[0] - a[0]) * KX * (b[1] - a[1]) * KY); if (area / Math.max(dist(a, c), 1) > 0.7) out.push(b); } return [...out, l.at(-1)!].map(([x, y]): LngLat => [+x.toFixed(5), +y.toFixed(5)]); }
+export function thin(l: LngLat[]): LngLat[] { const out = [l[0]!]; for (let i = 1; i < l.length - 1; i++) { const a = out.at(-1)!, b = l[i]!, c = l[i + 1]!, area = Math.abs((b[0] - a[0]) * KX * (c[1] - a[1]) * KY - (c[0] - a[0]) * KX * (b[1] - a[1]) * KY); if (area / Math.max(dist(a, c), 1) > 0.7) out.push(b); } return [...out, l.at(-1)!].map(([x, y]): LngLat => [+x.toFixed(5), +y.toFixed(5)]); }

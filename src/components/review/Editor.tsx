@@ -78,7 +78,7 @@ export function Editor({ list, file, rev, act, busy, onDirty }: Props) {
     setDraw(null); setNote(null);
   };
   const drawing: Drawing = useMemo(() => (draw ? { parts: [...draw.done, join(draw.legs), ...(draw.mode === "area" && draw.points.length > 2 ? [[draw.points.at(-1)!, draw.points[0]!]] : [])], points: draw.points } : null), [draw]);
-  const choose = (k: number) => { const g = seg?.candidates?.[k]?.geometry; if (g && active !== null) setSeg(active, { geometry: g, problem: undefined, extent: "exact" }); };
+  const choose = (k: number) => { const x = seg?.candidates?.[k]; if (x && active !== null) setSeg(active, { geometry: x.geometry, problem: undefined, extent: x.extent ?? "exact" }); };
   useEffect(() => { if (!draw) return; const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setDraw(null); setNote(null); } }; window.addEventListener("keydown", esc); return () => window.removeEventListener("keydown", esc); }, [draw]);
 
   const approved = [...alike, ...list.approved.filter((x) => !alike.includes(x)).sort((a, b) => b.id.localeCompare(a.id))];

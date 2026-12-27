@@ -20,6 +20,7 @@
     "collect:history": "node scripts/collect-history.ts",
     "unverified": "node scripts/sync-unverified.ts",
     "collect:closures": "node scripts/collect-closures.ts",
+    "doors": "node scripts/import-doors.ts",
     "roads": "node scripts/build-roads.ts",
     "review:practice": "node scripts/practice.ts",
     "build": "npm run data && next build",

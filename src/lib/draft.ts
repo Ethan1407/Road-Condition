@@ -11,7 +11,7 @@ const blank = z.union([iso, z.literal("")]), win = z.strictObject({ start: blank
 const draftSegment = z.strictObject({
   name: z.string(), geometry: geometry.nullable(),
   /** 程式對到的幾條可能路線，由使用者選 */
-  candidates: z.array(z.strictObject({ label: z.string().max(100), geometry })).max(10).optional(),
+  candidates: z.array(z.strictObject({ label: z.string().max(100), geometry, /** 沒寫就是精確 */ extent: z.enum(["exact", "approximate"]).optional() })).max(10).optional(),
   /** 為什麼對不到，或哪裡不確定 */
   problem: z.string().max(300).optional(),
   extent: z.enum(["exact", "approximate"]), level: z.enum(["ground", "bridge", "elevated", "riverside", "tunnel", "unknown"]), direction: z.enum(["both", "forward", "backward", "unknown"]),

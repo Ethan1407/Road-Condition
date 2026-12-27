@@ -17,7 +17,7 @@
    {
     "name": "北市今(22)日18時起行全市疏散門及越堤坡道只出不進管制(內1、內2、基11及基11-1維持通行)",
     "geometry": null,
-    "problem": "請依公告的起訖點畫線",
+    "problem": "公告管制的是疏散門，不是一段路。沒有路線可以畫，若不需要請退回",
     "extent": "approximate",
     "level": "ground",
     "direction": "unknown"
