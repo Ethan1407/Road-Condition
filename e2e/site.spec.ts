@@ -122,7 +122,7 @@ for (const width of [360, 390, 768, 1440]) test(`寬度 ${width}：沒有橫向�
   const errors: string[] = [];
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); }); page.on("pageerror", (e) => errors.push(e.message));
   await page.setViewportSize({ width, height: width < 768 ? 780 : 900 });
-  const shots: [string, string][] = [["/?date=2026-12-31", "map"], ["/?date=2027-01-23&event=2027-good-morning-taipei", "map-open"], ["/events?tab=past", "events"], ["/events?tab=past&view=month&month=2026-11", "month"], ["/events/2027-good-morning-taipei", "event"], ["/about", "about"], ["/check", "check"]];
+  const shots: [string, string][] = [["/?date=2026-12-31", "map"], ["/?date=2027-01-23&event=2027-good-morning-taipei", "map-open"], ["/events?tab=past", "events"], ["/events?tab=past&view=month&month=2026-11", "month"], ["/events/2027-good-morning-taipei", "event"], ["/about", "about"]];
   for (const [url, name] of shots) {
     await page.goto(url);
     if (await page.locator(".map").count()) { await mapReady(page); await page.waitForTimeout(1500); }

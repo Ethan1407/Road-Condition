@@ -4,7 +4,7 @@ import type { FeatureCollection, Position } from "geojson";
 import type { GeoJSONSource, Map as MlMap, LayerSpecification } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { ActiveClosure } from "../lib/closures.ts";
-import { BASEMAP_STYLE, MAP_BOUNDS } from "../lib/config.ts";
+import { animate, createMap } from "../lib/map.ts";
 
 const COLOR = { full: "#c62828", partial: "#d9730d", estimated: "#b85a00", live: "#6b3fa0" };
 const LABEL = { full: "全線封閉", partial: "部分管制", estimated: "推測", live: "即時" };
@@ -66,13 +66,9 @@ export function ClosureMap({ items, selected = null, onSelect, focus = null, fit
 
   useEffect(() => {
     let dead = false, m: MlMap | undefined;
-    void import("maplibre-gl").then((ml) => {
-      if (dead || !box.current) return;
-      ml.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
-      m = new ml.Map({ container: box.current, style: BASEMAP_STYLE, bounds: MAP_BOUNDS, fitBoundsOptions: { padding: embedded ? 0 : { top: 0, left: 0, right: 0, bottom: box.current.clientWidth > 700 ? 130 : 0 } }, cooperativeGestures: embedded, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false,
-        locale: { "CooperativeGesturesHandler.WindowsHelpText": "按住 Ctrl 並捲動滑鼠可縮放地圖", "CooperativeGesturesHandler.MacHelpText": "按住 ⌘ 並捲動可縮放地圖", "CooperativeGesturesHandler.MobileHelpText": "用兩指移動地圖", "NavigationControl.ZoomIn": "放大", "NavigationControl.ZoomOut": "縮小", "Map.Title": label } });
-      map.current = m; m.touchZoomRotate.disableRotation();
-      m.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
+    void createMap(box.current!, label, { cooperativeGestures: embedded, fitBoundsOptions: { padding: embedded ? 0 : { top: 0, left: 0, right: 0, bottom: box.current!.clientWidth > 700 ? 130 : 0 } } }).then(({ map: created }) => {
+      if (dead) { created.remove(); return; }
+      m = created; map.current = m;
       m.on("error", () => { if (m && !m.isStyleLoaded() && !m.getSource("closures")) setProblem("底圖目前無法載入，封路清單仍可使用。"); });
       m.on("load", () => {
         if (!m || dead) return;
@@ -108,7 +104,7 @@ export function ClosureMap({ items, selected = null, onSelect, focus = null, fit
     if (!ready || !target || !has) return;
     const now = latest.current.items, b = boundsOf(focus ? now.filter((i) => i.closure.id === focus) : now);
     const m = map.current;
-    if (b && m) m.fitBounds(b, { padding: paddingFor(m.getContainer(), embedded), maxZoom: 15.5, animate: !window.matchMedia("(prefers-reduced-motion: reduce)").matches });
+    if (b && m) m.fitBounds(b, { padding: paddingFor(m.getContainer(), embedded), maxZoom: 15.5, animate: animate() });
   }, [ready, target, has, focus, embedded]);
 
   return (

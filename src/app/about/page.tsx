@@ -16,17 +16,18 @@ export default function Page() {
         <li>沒有查到封路，不代表一定沒有。臨時管制、公告延遲或漏收都可能發生。</li>
         <li>標示「概略」的路段，是因為公告沒有寫清楚起訖點，實際範圍可能較短。</li>
         <li>最早可查到 {longDate(HISTORY_START)}，過去的資料可能不完整。</li>
+        <li>路線檢查的經過時間以均速推算，沒有算休息、紅燈和爬坡。</li>
         <li>請以主管機關公告和現場人員指揮為準。</li>
       </ul>
       <h2>資料來源與更新時間</h2>
       {sources.length ? <table><thead><tr><th scope="col">來源</th><th scope="col">最後擷取</th></tr></thead><tbody>{[...sources].sort((a, b) => a.name.localeCompare(b.name, "zh-Hant")).map((s) => <tr key={s.name}><td>{s.name}</td><td>{longDate(isoDate(s.fetchedAt))}</td></tr>)}</tbody></table> : <p>目前還沒有已審核的資料。</p>}
       <h2>地圖與授權</h2>
       <ul>
-        <li>道路線形與底圖資料：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap 貢獻者</a>，採 ODbL 授權。</li>
+        <li>道路線形、縣市界線與底圖資料：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap 貢獻者</a>，採 ODbL 授權。</li>
         <li>底圖服務：<a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>，樣式來自 OpenMapTiles。</li>
         <li>採用政府開放資料時，依<a href="https://data.gov.tw/license" target="_blank" rel="noopener noreferrer">政府資料開放授權條款第 1 版</a>標示來源。</li>
       </ul>
-      <h2>隱私</h2><p>不需要登入，也沒有使用分析工具。活動頁會把你上次選的縣市記在自己的瀏覽器裡。地圖底圖由 OpenFreeMap 提供，載入時對方會收到一般的連線資訊。</p>
+      <h2>隱私</h2><p>不需要登入，也沒有使用分析工具。路線檢查的 GPX 只在你的瀏覽器裡處理，不會上傳，離開頁面就清除。活動頁會把你上次選的縣市記在自己的瀏覽器裡。地圖底圖由 OpenFreeMap 提供，載入時對方會收到一般的連線資訊，也可能知道你在看哪一帶。</p>
       <h2>回報錯誤</h2><p>回報管道會在網站正式上線時開放。</p>
     </div>
   );
