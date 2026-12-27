@@ -18,8 +18,8 @@ for (const a of anns.filter(x => set === 'all' || x.set === set)) {
   const used = new Set(), rows = truth[a.id].map(t => {
     const tl = t.lines, tg = tl.length ? grid(tl) : null; let best = null;
     got.forEach((g, i) => {
-      if (used.has(i)) return; const key = t.name.replace(/[（(].*$/, '').slice(0, 4).replace('1', '一');
-      let score = (g.name.startsWith(key.slice(0, 3)) ? 1 : 0), rec = 0, pre = 0;
+      if (used.has(i)) return; const key = t.name.replace(/[（(].*$/, '').slice(0, 4);
+      let score = (g.name.startsWith(key.slice(0, 3)) || (t.aka && g.name === t.aka) ? 1 : 0), rec = 0, pre = 0;
       if (JSON.stringify(g.windows) === JSON.stringify(t.w)) score += 0.6;
       if (g.lines.length && tg) { rec = covered(tl, grid(g.lines)); pre = covered(g.lines, tg); score += (rec + pre) / 4; }
       if (g.options && tg) for (const op of g.options) { const r = covered(tl, grid(op)), p = covered(op, tg); if (r + p > rec + pre) { rec = r; pre = p; } }
