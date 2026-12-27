@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import type { DataIndex } from "./dataset.ts";
 import type { Closure, SportsEvent } from "./schema.ts";
-const read = <T,>(f: string): T => JSON.parse(fs.readFileSync(`${process.cwd()}/${process.env.DATA_OUT ?? "public/data"}/${f}`, "utf8")) as T;
+const read = <T,>(f: string): T => JSON.parse(fs.readFileSync(process.env.NODE_ENV === "development" && process.env.DATA_OUT ? `${/* turbopackIgnore: true */ process.cwd()}/${process.env.DATA_OUT}/${f}` : `${process.cwd()}/public/data/${f}`, "utf8")) as T;
 export const publishedIndex = () => read<DataIndex>("index.json");
 export const publishedEvents = () => publishedIndex().eventMonths.flatMap((m) => read<SportsEvent[]>(`events/${m}.json`));
 export function publishedClosures(eventId: string): Closure[] {
