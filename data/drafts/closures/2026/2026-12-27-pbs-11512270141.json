@@ -20,10 +20,30 @@
   ],
   "segments": [
    {
-    "name": "武昌街1段",
-    "geometry": null,
-    "problem": "請依片段的起訖點畫線",
-    "extent": "approximate",
+    "name": "武昌街一段（中華路一段至博愛路）",
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       121.50927,
+       25.04416
+      ],
+      [
+       121.51018,
+       25.04414
+      ],
+      [
+       121.51071,
+       25.04414
+      ],
+      [
+       121.51149,
+       25.04412
+      ]
+     ]
+    },
+    "problem": "路線是程式依公告文字對到的，請對照公告確認",
+    "extent": "exact",
     "level": "ground",
     "direction": "unknown"
    }

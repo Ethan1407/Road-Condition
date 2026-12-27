@@ -1,0 +1,77 @@
+// 公告文字「某路（A 至 B）」→ 沿著同名道路取出 A、B 之間的線段。對不到就回傳空的，絕不用直線代替。
+import type { DraftFile, DraftSegment } from "../../src/lib/draft.ts";
+import type { LngLat } from "../../src/lib/gpx.ts";
+import type { Way } from "../../src/lib/roads.ts";
+
+export type Route = { road: string; from: string; to: string };
+export type Match = { lines: LngLat[][]; metres: number };
+const NUM = "一二三四五六七八九十";
+/** 統一寫法：中山路2段、中山路二段 → 中山路二段 */
+export const roadKey = (s: string) => s.normalize("NFKC").replaceAll("台", "臺").replace(/\s/g, "").replace(/(\d+)段/g, (_, d: string) => `${+d <= 10 ? NUM[+d - 1] : d}段`);
+const NAME = "[\\p{Script=Han}]{1,6}?(?:大道|路|街|橋)(?:[一二三四五六七八九十\\d]{1,2}段)?(?:\\d+巷)?(?:\\d+弄)?", END = `(${NAME})(?:路?口)?`, TO = "(?:至|到|~|-|–)";
+const FORMS = [new RegExp(`(${NAME})\\((?:自|由)?${END}${TO}${END}[^()]{0,3}\\)`, "gu"), new RegExp(`(${NAME})(?:往[東南西北])?[.,，:]${END}${TO}${END}(?=[.,，。;；)路口段間]|$)`, "gu")];
+/** 去掉黏在路名前面的動詞、縣市、區名 */
+const trim = (s: string) => roadKey(s).replace(/^.*(?:封閉|管制|路段|範圍|改道|於|[.,:])/u, "").replace(/^(?:期間|及|與|並|將|另)+/u, "").replace(/^.*(?:路|街|大道|橋|段|巷)(?:及|與|和|、)(?=.{3})/u, "").replace(/^(?:.*?[\p{Script=Han}]{2}市|市(?=.{2}區))?(?:.*[\p{Script=Han}]{2}區)?/u, "");
+export function parseRoutes(raw: string): Route[] {
+  const t = raw.normalize("NFKC").replaceAll("台", "臺").replace(/[ \t]/g, ""), out = new Map<string, Route>();
+  for (const re of FORMS) for (const m of t.matchAll(re)) {
+    if (/(改道|改行|改走|替代道路)[^。;；]{0,4}$/.test(t.slice(Math.max(0, m.index - 8), m.index)) || /改道|改行|改走/.test(m[1]!)) continue;
+    const road = trim(m[1]!), from = trim(m[2]!), to = trim(m[3]!); if (road.length < 3 || from.length < 3 || to.length < 3 || from === to || road === from || road === to) continue;
+    out.set(road + from + to, { road, from, to });
+  }
+  return [...out.values()];
+}
+
+const KX = 111_320 * Math.cos((25 * Math.PI) / 180), KY = 110_770, dist = (a: LngLat, b: LngLat) => Math.hypot((a[0] - b[0]) * KX, (a[1] - b[1]) * KY), k = (p: LngLat) => `${p[0]},${p[1]}`;
+/** 沒寫幾段時，各段都算 */
+export class RouteFinder {
+  private byName = new Map<string, Way[]>();
+  constructor(ways: Way[]) { for (const w of ways) { if (!w.name || w.cycle) continue; const n = roadKey(w.name), l = this.byName.get(n); if (l) l.push(w); else this.byName.set(n, [w]); } }
+  has(name: string) { return this.named(name).length > 0; }
+  private named(name: string): Way[] {
+    const own = this.byName.get(name) ?? []; if (/[段巷弄]$/.test(name)) return own;
+    return [...own, ...[...NUM].flatMap((n) => this.byName.get(`${name}${n}段`) ?? [])];
+  }
+  /** 每個地方各一個結果；同名道路在不同縣市都符合時會有好幾個 */
+  find(r: Route): Match[] {
+    const road = this.named(r.road), A = this.named(r.from), B = this.named(r.to); if (!road.length || !A.length || !B.length) return [];
+    const pos = new Map<string, LngLat>(), next = new Map<string, Map<string, number>>(), link = (a: LngLat, b: LngLat) => { for (const [x, y] of [[a, b], [b, a]] as const) { pos.set(k(x), x); const m = next.get(k(x)) ?? new Map<string, number>(); m.set(k(y), dist(a, b)); next.set(k(x), m); } };
+    for (const w of road) for (let i = 1; i < w.line.length; i++) link(w.line[i - 1]!, w.line[i]!);
+    const touch = (ws: Way[], reach: number) => { const cells = new Map<string, LngLat[]>(), c = (p: LngLat, dx = 0, dy = 0) => `${Math.floor(p[0] / 0.0007) + dx},${Math.floor(p[1] / 0.0007) + dy}`; for (const w of ws) for (const p of w.line) { const l = cells.get(c(p)); if (l) l.push(p); else cells.set(c(p), [p]); }
+      const hit = new Set<string>(); for (const [id, p] of pos) if ([-1, 0, 1].some((x) => [-1, 0, 1].some((y) => cells.get(c(p, x, y))?.some((q) => dist(p, q) <= reach)))) hit.add(id); return hit; };
+    const group = new Map<string, number>(); let g = 0;
+    for (const id of pos.keys()) { if (group.has(id)) continue; const todo = [id]; group.set(id, g); while (todo.length) for (const n of next.get(todo.pop()!)!.keys()) if (!group.has(n)) { group.set(n, g); todo.push(n); } g++; }
+    const pick = (i: number, a: Set<string>, b: Set<string>): Match | null => { const s = [...a].filter((x) => group.get(x) === i), t = new Set([...b].filter((x) => group.get(x) === i)), p = s.length && t.size ? path(next, s, t) : null; return p && p.metres >= 20 && p.metres <= 15_000 ? { lines: [p.keys.map((x) => pos.get(x)!)], metres: p.metres } : null; };
+    const lines: Match[] = [], rest: number[] = [], a = touch(A, 25), b = touch(B, 25); for (let i = 0; i < g; i++) { const m = pick(i, a, b); if (m) lines.push(m); else rest.push(i); }
+    // 分隔的雙向道路，交叉的路常只接到其中一側：另一側放寬到 60 公尺，但長度和位置要相近
+    if (lines.length && rest.length) { const wa = touch(A, 60), wb = touch(B, 60); for (const i of rest) { const m = pick(i, wa, wb); if (m && lines.some((l) => Math.abs(l.metres - m.metres) <= Math.max(80, l.metres * 0.25) && near(l, m))) lines.push(m); } }
+    // 雙向分開的車道是兩條線，要合成同一個結果
+    const out: Match[] = []; for (const l of lines) { const same = out.find((o) => near(o, l)); if (same) same.lines.push(l.lines[0]!); else out.push(l); }
+    return out;
+  }
+}
+const near = (o: Match, l: Match) => dist(o.lines[0]![0]!, l.lines[0]![0]!) < 150 || dist(o.lines[0]![0]!, l.lines[0]!.at(-1)!) < 150;
+/** 從任一起點到任一終點的最短路 */
+function path(next: Map<string, Map<string, number>>, from: string[], to: Set<string>): { keys: string[]; metres: number } | null {
+  const cost = new Map(from.map((x) => [x, 0])), prev = new Map<string, string>(), open = new Set(from), done = new Set<string>();
+  while (open.size) {
+    let at = "", best = Infinity; for (const x of open) if (cost.get(x)! < best) { best = cost.get(x)!; at = x; } open.delete(at); done.add(at);
+    if (to.has(at)) { const keys = [at]; while (prev.has(keys[0]!)) keys.unshift(prev.get(keys[0]!)!); return { keys, metres: best }; }
+    for (const [n, d] of next.get(at)!) if (!done.has(n) && best + d < (cost.get(n) ?? Infinity)) { cost.set(n, best + d); prev.set(n, at); open.add(n); }
+  }
+  return null;
+}
+export const AUTO = "路線是程式依公告文字對到的，請對照公告確認";
+/** 只處理還沒動過的草稿：一個路段、沒有路線。回傳 null 代表沒有可以填的 */
+export function fillRoutes(d: DraftFile, finder: RouteFinder): { draft: DraftFile; matched: number; missed: string[] } | null {
+  const [only, more] = d.closure.segments; if (!only || more || only.geometry || only.candidates?.length || !d.excerpt) return null;
+  const routes = parseRoutes(d.excerpt); if (!routes.length) return null; const missed: string[] = []; let matched = 0;
+  const segments = routes.slice(0, 20).map((r): DraftSegment => {
+    const name = `${r.road}（${r.from}至${r.to}）`, base = { name, extent: "exact" as const, level: only.level, direction: only.direction }, got = finder.find(r), geo = (m: Match) => { const l = m.lines.map((x) => x.map(([a, b]): LngLat => [+a.toFixed(5), +b.toFixed(5)])); return l.length === 1 ? { type: "LineString" as const, coordinates: l[0]! } : { type: "MultiLineString" as const, coordinates: l }; };
+    if (!got.length) { missed.push(name); return { ...base, geometry: null, problem: `道路資料對不到${[r.road, r.from, r.to].filter((x) => !finder.has(x)).map((x) => `「${x}」`).join("") || "這一段"}，請手動畫線` }; }
+    matched++;
+    if (got.length > 1) return { ...base, geometry: null, candidates: got.slice(0, 5).map((m, i) => ({ label: `候選 ${i + 1}（${Math.round(m.metres)} 公尺）`, geometry: geo(m) })), problem: "同名道路有好幾處，請選一條" };
+    return { ...base, geometry: geo(got[0]!), problem: AUTO };
+  });
+  return matched ? { draft: { ...d, issues: missed.length ? d.issues : d.issues.filter((x) => x !== "請對照原公告的起訖點畫線"), closure: { ...d.closure, segments } }, matched, missed } : null;
+}

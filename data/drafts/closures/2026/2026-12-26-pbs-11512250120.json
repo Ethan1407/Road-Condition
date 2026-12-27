@@ -20,10 +20,22 @@
   ],
   "segments": [
    {
-    "name": "凱達格蘭大道",
-    "geometry": null,
-    "problem": "請依片段的起訖點畫線",
-    "extent": "approximate",
+    "name": "凱達格蘭大道（重慶南路至懷寧街）",
+    "geometry": {
+     "type": "LineString",
+     "coordinates": [
+      [
+       121.51301,
+       25.03992
+      ],
+      [
+       121.51384,
+       25.03984
+      ]
+     ]
+    },
+    "problem": "路線是程式依公告文字對到的，請對照公告確認",
+    "extent": "exact",
     "level": "ground",
     "direction": "unknown"
    }
