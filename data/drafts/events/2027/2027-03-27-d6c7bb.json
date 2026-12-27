@@ -1,0 +1,34 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-03-27-d6c7bb",
+  "name": "2027 冬山香香馬拉松",
+  "sport": "running",
+  "startDate": "2027-03-27",
+  "startTime": "06:35",
+  "venue": {
+   "name": "冬山鄉得安宮",
+   "city": "宜蘭縣"
+  },
+  "distances": [
+   "42.195K",
+   "21K",
+   "10K",
+   "5K"
+  ],
+  "organizer": "赤兔鐵馬股份有限公司",
+  "registration": {
+   "url": "https://sportaiwan.com/activity/activity_desc.php?activity=200",
+   "closesAt": "2027-02-19T23:59:59+08:00"
+  },
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

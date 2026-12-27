@@ -1,0 +1,30 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-01-24-c3d106",
+  "name": "2027 臺灣環島跑者圓夢計畫III(火車站環島)",
+  "sport": "running",
+  "startDate": "2027-01-24",
+  "startTime": "06:00",
+  "venue": {
+   "name": "中正區天成大飯店",
+   "city": "臺北市"
+  },
+  "distances": [
+   "1100K"
+  ],
+  "organizer": "臺灣環島跑者聯盟協會",
+  "registration": {
+   "url": "https://bao-ming.com/eb/content/7011#32837"
+  },
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

@@ -19,7 +19,16 @@
 打開 http://localhost:3000/check ，選 GPX 檔、日期、出發時間和均速。GPX 只在瀏覽器裡處理。
 沒有現成的檔案時，可以用 `tests/fixtures/` 裡的測試路線。判斷門檻集中在 `src/lib/check-config.ts`。
 
+## 收集資料
+
+    npm run collect:events     # 全台賽事
+    npm run collect:closures   # 雙北桃園施工與管制
+
+只會新增或更新 `data/drafts/` 和 `data/status/`，不會改已核准的資料。
+
 ## 審核資料
+
+用 `npm run dev` 後打開 http://localhost:3000/review ，分「封路」和「活動」兩區；活動可以整批核准。也可以用指令：
 
 草稿在 `data/drafts/`。確認路線和時間都對之後：
 

@@ -1,0 +1,38 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-03-07-517e38",
+  "name": "2027南山人壽臺北國道馬拉松 NAN SHAN TAIPEI FREEWAY MARATHON",
+  "sport": "running",
+  "startDate": "2027-03-07",
+  "startTime": "05:30",
+  "venue": {
+   "name": "大同區淡水河六號敦煌水門",
+   "city": "臺北市"
+  },
+  "distances": [
+   "42.195KM",
+   "21.0975KM",
+   "四人驅動接力賽"
+  ],
+  "organizer": "中華民國路跑協會",
+  "registration": {
+   "closesAt": "2027-01-07T23:59:59+08:00"
+  },
+  "officialUrl": "http://www.taipeifreewaymarathon.com/",
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "中華民國路跑協會",
+    "url": "https://www.sportsnet.org.tw/schedule.php?schedule_year=2027",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   },
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

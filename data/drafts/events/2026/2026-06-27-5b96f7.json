@@ -1,0 +1,24 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2026-06-27-5b96f7",
+  "name": "單車小D揪愛騎:慢遊光復",
+  "sport": "cycling",
+  "startDate": "2026-06-27",
+  "venue": {
+   "name": "光復火車站",
+   "city": "花蓮縣"
+  },
+  "distances": [],
+  "registration": {},
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "交通部觀光署活動資料",
+    "url": "https://data.gov.tw/dataset/7778",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

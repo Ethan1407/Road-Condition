@@ -1,0 +1,24 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2026-11-07-10baaf",
+  "name": "2026乘風而騎|鳳山鳥松文化生態單車遊",
+  "sport": "cycling",
+  "startDate": "2026-11-07",
+  "venue": {
+   "name": "鳥松濕地公園、鳳山區黃埔新村",
+   "city": "高雄市"
+  },
+  "distances": [],
+  "registration": {},
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "交通部觀光署活動資料",
+    "url": "https://data.gov.tw/dataset/7778",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

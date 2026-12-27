@@ -1,0 +1,27 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-04-09-468a55",
+  "name": "2027 環花東國際自行車系列",
+  "sport": "cycling",
+  "startDate": "2027-04-09",
+  "endDate": "2027-04-11",
+  "venue": {
+   "name": "地點待公布",
+   "city": "花蓮縣"
+  },
+  "distances": [],
+  "organizer": "中華民國自行車騎士協會",
+  "registration": {},
+  "officialUrl": "https://www.cyclist.org.tw/event_txt.asp?pno=1378",
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "中華民國自行車騎士協會",
+    "url": "https://www.cyclist.org.tw/eventnew.asp",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

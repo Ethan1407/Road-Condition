@@ -1,0 +1,28 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-04-25-9fcd55",
+  "name": "2027 大耳狗漫步彩虹雲端路跑 新北場",
+  "sport": "running",
+  "startDate": "2027-04-25",
+  "venue": {
+   "name": "蘆洲區微風運河廣場",
+   "city": "新北市"
+  },
+  "distances": [
+   "3.5K"
+  ],
+  "registration": {
+   "url": "https://www.ctrun.com.tw/Activity?EventMain_ID=378"
+  },
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "全統運動報名網",
+    "url": "https://www.ctrun.com.tw/",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

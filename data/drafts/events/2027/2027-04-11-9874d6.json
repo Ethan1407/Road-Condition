@@ -1,0 +1,39 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-04-11-9874d6",
+  "name": "2027 ZEPRO RUN全國半程馬拉松 高雄場",
+  "sport": "running",
+  "startDate": "2027-04-11",
+  "startTime": "06:00",
+  "venue": {
+   "name": "前鎮區時代大道",
+   "city": "高雄市"
+  },
+  "distances": [
+   "4K",
+   "10K",
+   "21K"
+  ],
+  "organizer": "全統運動用品股份有限公司",
+  "registration": {
+   "url": "https://www.ctrun.com.tw/Activity?EventMain_ID=382",
+   "opensAt": "2026-12-11T00:00:00+08:00",
+   "closesAt": "2027-01-14T23:59:59+08:00"
+  },
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "全統運動報名網",
+    "url": "https://www.ctrun.com.tw/",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   },
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

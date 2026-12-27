@@ -1,0 +1,25 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-02-14-dddddd",
+  "name": "練習繞圈賽丁",
+  "sport": "cycling",
+  "startDate": "2027-02-14",
+  "venue": {
+   "name": "測試廣場"
+  },
+  "distances": [
+   "21K"
+  ],
+  "registration": {},
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "測試來源",
+    "url": "https://example.com/2027-02-14-dddddd",
+    "fetchedAt": "2026-12-27T10:00:00+08:00"
+   }
+  ]
+ }
+}

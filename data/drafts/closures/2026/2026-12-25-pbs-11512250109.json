@@ -1,0 +1,46 @@
+{
+ "excerpt": "【跨年舞臺搭設及拆除交管】時間:12/25.13時~116/1/2.12時\n管制路段:市府路(松壽路~松高路)及新仁愛路.全線封閉",
+ "issues": [
+  "時間是程式從文字讀出，請對照片段",
+  "來源是警廣轉報，建議再查主管機關公告"
+ ],
+ "closure": {
+  "id": "2026-12-25-pbs-11512250109",
+  "title": "跨年舞臺搭設及拆除交管",
+  "category": "event",
+  "status": "confirmed",
+  "basis": "government",
+  "severity": "full",
+  "bicycleAccess": "unknown",
+  "windows": [
+   {
+    "start": "2026-12-25T13:00:00+08:00",
+    "end": "2027-01-02T12:00:00+08:00"
+   }
+  ],
+  "segments": [
+   {
+    "name": "市府路",
+    "geometry": null,
+    "problem": "請依片段的起訖點畫線",
+    "extent": "approximate",
+    "level": "ground",
+    "direction": "unknown"
+   }
+  ],
+  "city": [
+   "taipei"
+  ],
+  "sources": [
+   {
+    "name": "警廣即時路況（信義交通分隊）",
+    "url": "https://data.gov.tw/dataset/15221",
+    "publishedAt": "2026-12-27",
+    "fetchedAt": "2026-12-27T19:36:08+08:00",
+    "readFrom": [
+     "text"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-04-11-693ab9",
+  "name": "2027 TS WOMEN RUN",
+  "sport": "running",
+  "startDate": "2027-04-11",
+  "startTime": "05:30",
+  "venue": {
+   "name": "中正區總統府前凱達格蘭大道",
+   "city": "臺北市"
+  },
+  "distances": [
+   "21KM",
+   "10KM",
+   "3KM",
+   "3KM寵物組"
+  ],
+  "organizer": "中華民國路跑協會",
+  "registration": {
+   "opensAt": "2026-11-10T00:00:00+08:00",
+   "closesAt": "2027-02-25T23:59:59+08:00"
+  },
+  "officialUrl": "http://www.womenruntpe.com/",
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "中華民國路跑協會",
+    "url": "https://www.sportsnet.org.tw/schedule.php?schedule_year=2027",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   },
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

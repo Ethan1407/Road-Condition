@@ -1,0 +1,33 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-09-12-8936b4",
+  "name": "2027 Taipei City Run台北城市路跑賽",
+  "sport": "running",
+  "startDate": "2027-09-12",
+  "venue": {
+   "name": "中正區總統府前凱達格蘭大道",
+   "city": "臺北市"
+  },
+  "distances": [
+   "約12.5KM",
+   "約3KM"
+  ],
+  "organizer": "中華民國路跑協會",
+  "registration": {},
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "中華民國路跑協會",
+    "url": "https://www.sportsnet.org.tw/schedule.php?schedule_year=2027",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   },
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

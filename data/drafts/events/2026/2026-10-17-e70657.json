@@ -1,0 +1,24 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2026-10-17-e70657",
+  "name": "2026臺中自行車嘉年華 Let’s All Ride!",
+  "sport": "cycling",
+  "startDate": "2026-10-17",
+  "venue": {
+   "name": "上新里中新街西新巷70號",
+   "city": "臺中市"
+  },
+  "distances": [],
+  "registration": {},
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "交通部觀光署活動資料",
+    "url": "https://data.gov.tw/dataset/7778",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

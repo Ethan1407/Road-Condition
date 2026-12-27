@@ -1,0 +1,32 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-01-13-4b6472",
+  "name": "最強市民飆5K-新北市5000公尺挑戰賽 一月場",
+  "sport": "other",
+  "startDate": "2027-01-13",
+  "startTime": "18:30",
+  "venue": {
+   "name": "板橋區第一運動場",
+   "city": "新北市"
+  },
+  "distances": [
+   "5K"
+  ],
+  "organizer": "捷迅股份有限公司",
+  "registration": {
+   "url": "https://twrunner.soonnet.org/road_run/index.html",
+   "opensAt": "2027-01-04T00:00:00+08:00",
+   "closesAt": "2027-01-10T23:59:59+08:00"
+  },
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

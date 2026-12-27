@@ -1,0 +1,33 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-03-06-7c6e91",
+  "name": "LA NEW 第58屆活動那米哥莊園第2場試金石半程馬拉松",
+  "sport": "running",
+  "startDate": "2027-03-06",
+  "startTime": "07:00",
+  "venue": {
+   "name": "萬里區那米哥莊園",
+   "city": "新北市"
+  },
+  "distances": [
+   "21K",
+   "10K",
+   "5K"
+  ],
+  "organizer": "那米哥旅行社",
+  "registration": {
+   "url": "https://bao-ming.com/eb/content/7202#33828",
+   "closesAt": "2027-01-29T23:59:59+08:00"
+  },
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

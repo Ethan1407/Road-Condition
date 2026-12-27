@@ -1,0 +1,29 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2026-12-30-d9d429",
+  "name": "第十三屆赤足(BAREFOOT)馬拉松完成賽",
+  "sport": "running",
+  "startDate": "2026-12-30",
+  "startTime": "15:00",
+  "venue": {
+   "name": "虎尾鎮國立虎尾科技大學",
+   "city": "雲林縣"
+  },
+  "distances": [
+   "42.195K"
+  ],
+  "organizer": "國立虎尾科技大學體育室",
+  "registration": {},
+  "officialUrl": "https://docs.google.com/document/d/1KwhM7VSOKo1keqSXSKp0sGQrtPyv7Hh_/edit",
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

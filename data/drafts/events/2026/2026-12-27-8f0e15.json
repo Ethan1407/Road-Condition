@@ -1,0 +1,33 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2026-12-27-8f0e15",
+  "name": "2026 大地之母系列-蕨對路跑 JUST RUN",
+  "sport": "running",
+  "startDate": "2026-12-27",
+  "startTime": "06:00",
+  "venue": {
+   "name": "安平區觀夕平臺",
+   "city": "臺南市"
+  },
+  "distances": [
+   "21K",
+   "10K",
+   "5K",
+   "2K"
+  ],
+  "organizer": "有藝思國際娛樂",
+  "registration": {
+   "url": "https://irunner.biji.co/2026JustRun"
+  },
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2026-11-08-5a9510",
+  "name": "2026台灣極限超級鐵人推廣路跑",
+  "sport": "triathlon",
+  "startDate": "2026-11-08",
+  "venue": {
+   "name": "土城正統鹿耳門聖母廟",
+   "city": "臺南市"
+  },
+  "distances": [
+   "休閒組(5K)",
+   "路跑組(12K)"
+  ],
+  "registration": {
+   "url": "https://www.joinnow.com.tw/run-step1.php?cnt_id=142"
+  },
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "Joinnow 一起報名",
+    "url": "https://www.joinnow.com.tw/",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

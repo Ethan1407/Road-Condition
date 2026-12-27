@@ -1,0 +1,37 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-03-07-928c96",
+  "name": "2027 ZEPRO RUN全國半程馬拉松 新北場",
+  "sport": "running",
+  "startDate": "2027-03-07",
+  "startTime": "06:00",
+  "venue": {
+   "name": "板橋區浮洲橋下廣場",
+   "city": "新北市"
+  },
+  "distances": [
+   "4.5K",
+   "10K",
+   "21K"
+  ],
+  "organizer": "全統運動用品股份有限公司",
+  "registration": {
+   "url": "https://www.ctrun.com.tw/Activity?EventMain_ID=374"
+  },
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "全統運動報名網",
+    "url": "https://www.ctrun.com.tw/",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   },
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

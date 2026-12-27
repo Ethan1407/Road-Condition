@@ -1,0 +1,46 @@
+{
+ "excerpt": "麥帥一橋.往內湖.下層左側車道.封閉施工.時間:23:00~隔日06:00",
+ "issues": [
+  "時間是程式從文字讀出，請對照片段",
+  "來源是警廣轉報，建議再查主管機關公告"
+ ],
+ "closure": {
+  "id": "2026-12-27-pbs-11512270131",
+  "title": "麥帥一橋施工",
+  "category": "roadwork",
+  "status": "confirmed",
+  "basis": "government",
+  "severity": "partial",
+  "bicycleAccess": "unknown",
+  "windows": [
+   {
+    "start": "2026-12-27T23:00:00+08:00",
+    "end": "2026-12-28T06:00:00+08:00"
+   }
+  ],
+  "segments": [
+   {
+    "name": "麥帥一橋",
+    "geometry": null,
+    "problem": "請依片段的起訖點畫線",
+    "extent": "approximate",
+    "level": "ground",
+    "direction": "unknown"
+   }
+  ],
+  "city": [
+   "taipei"
+  ],
+  "sources": [
+   {
+    "name": "警廣即時路況（新工處東區工務所）",
+    "url": "https://data.gov.tw/dataset/15221",
+    "publishedAt": "2026-12-27",
+    "fetchedAt": "2026-12-27T19:36:08+08:00",
+    "readFrom": [
+     "text"
+    ]
+   }
+  ]
+ }
+}

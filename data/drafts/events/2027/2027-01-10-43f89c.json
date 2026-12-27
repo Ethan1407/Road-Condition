@@ -1,0 +1,37 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-01-10-43f89c",
+  "name": "2027渣打臺北公益馬拉松",
+  "sport": "running",
+  "startDate": "2027-01-10",
+  "startTime": "05:00",
+  "venue": {
+   "name": "中正區總統府前廣場",
+   "city": "臺北市"
+  },
+  "distances": [
+   "42km",
+   "21km",
+   "12km",
+   "3km"
+  ],
+  "organizer": "中華民國路跑協會",
+  "registration": {},
+  "officialUrl": "http://scbmarathon.com/",
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "中華民國路跑協會",
+    "url": "https://www.sportsnet.org.tw/schedule.php?schedule_year=2027",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   },
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

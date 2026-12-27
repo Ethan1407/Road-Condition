@@ -1,0 +1,32 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-06-06-abef1b",
+  "name": "2027 雲林半程馬拉松",
+  "sport": "running",
+  "startDate": "2027-06-06",
+  "venue": {
+   "name": "斗六市梅林公園",
+   "city": "雲林縣"
+  },
+  "distances": [
+   "21K",
+   "10K",
+   "5K",
+   "2.5K"
+  ],
+  "organizer": "雲林縣三鐵運動協會",
+  "registration": {
+   "url": "https://lohasnet.tw/#/event"
+  },
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

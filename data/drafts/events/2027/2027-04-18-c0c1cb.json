@@ -1,0 +1,28 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-04-18-c0c1cb",
+  "name": "2027 大耳狗漫步彩虹雲端路跑 高雄場",
+  "sport": "running",
+  "startDate": "2027-04-18",
+  "venue": {
+   "name": "前鎮區時代大道",
+   "city": "高雄市"
+  },
+  "distances": [
+   "4K"
+  ],
+  "registration": {
+   "url": "https://www.ctrun.com.tw/Activity?EventMain_ID=375"
+  },
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "全統運動報名網",
+    "url": "https://www.ctrun.com.tw/",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

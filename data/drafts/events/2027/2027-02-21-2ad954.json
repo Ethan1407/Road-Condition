@@ -1,0 +1,31 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-02-21-2ad954",
+  "name": "2027 年嘉義半程馬拉松",
+  "sport": "running",
+  "startDate": "2027-02-21",
+  "startTime": "06:00",
+  "venue": {
+   "name": "中埔鄉多功能運動公園",
+   "city": "嘉義縣"
+  },
+  "distances": [
+   "21K",
+   "10K",
+   "5K"
+  ],
+  "organizer": "Rise創意活動企劃",
+  "registration": {},
+  "officialUrl": "https://fsurl.cc/270221JE/taipeimarathon",
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

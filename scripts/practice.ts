@@ -9,6 +9,7 @@ const wipe = (d: string) => { if (fs.existsSync(d)) for (const e of fs.readdirSy
 const copy = (from: string, to: string) => { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(from, to); };
 wipe(base);
 for (const f of fs.readdirSync("tests/fixtures/review-drafts")) copy(`tests/fixtures/review-drafts/${f}`, `${base}/data/drafts/closures/${f.slice(0, 4)}/${f}`);
+for (const f of fs.readdirSync("tests/fixtures/event-drafts")) copy(`tests/fixtures/event-drafts/${f}`, `${base}/data/drafts/events/${f.slice(0, 4)}/${f}`);
 for (const f of fs.readdirSync("data/events", { recursive: true, encoding: "utf8" })) if (f.endsWith(".json")) copy(path.join("data/events", f), path.join(base, "data/events", f));
 const env = { ...process.env, REVIEW_ROOT: `${base}/data`, DATA_OUT: `${base}/public`, NEXT_PUBLIC_DATA_BASE: "/api/review/public", NEXT_PUBLIC_PRACTICE: "1", PRACTICE_DIST: `.next-${name}` };
 const run = (args: string[]) => new Promise<number>((r) => spawn(process.execPath, args, { env, stdio: "inherit" }).on("exit", (c) => r(c ?? 1)));

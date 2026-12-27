@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { draftSchema, toClosure } from "./draft.ts";
+import { eventDraftSchema } from "./event-draft.ts";
 import { closureSchema, eventSchema, type Closure, type SportsEvent } from "./schema.ts";
 import { activeOn, monthsOf } from "./closures.ts";
 import { HISTORY_START } from "./config.ts";
@@ -28,7 +29,7 @@ export function loadDataset(root: string, opts: { drafts: boolean; allowTest?: b
   // 預覽時只顯示已經完整的封路草稿；還缺時間或路線的留在 /review 處理
   const drafts = readDir(path.join(draftRoot, "closures"), draftSchema, opts.drafts ? errors : []), taken = new Set(closures.map((c) => c.id));
   const dc = opts.drafts ? drafts.flatMap((d) => { const r = toClosure(d); return r.success && !taken.has(d.closure.id) ? [r.data] : []; }) : [];
-  const de = opts.drafts ? readDir(path.join(draftRoot, "events"), eventSchema, errors) : [];
+  const de = opts.drafts ? readDir(path.join(draftRoot, "events"), eventDraftSchema, errors).map((d) => d.event).filter((e) => e.venue.city && !events.some((x) => x.id === e.id)) : [];
   const [allC, allE] = link([...closures, ...dc], [...events, ...de], new Set(drafts.map((d) => d.closure.id)));
   check(allC, allE, errors, opts.allowTest ?? false);
   if (errors.length) throw new Error("資料有問題：\n\n" + errors.join("\n\n"));

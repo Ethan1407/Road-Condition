@@ -9,7 +9,7 @@ import { closure, event } from "./helpers.ts";
 let root: string;
 beforeEach(() => { root = fs.mkdtempSync(path.join(os.tmpdir(), "road-")); });
 afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
-const put = (rel: string, v: { id: string }) => { const f = path.join(root, rel, v.id + ".json"); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(rel === "drafts/closures" ? wrap(v) : v)); };
+const put = (rel: string, v: { id: string }) => { const f = path.join(root, rel, v.id + ".json"); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(rel === "drafts/closures" ? wrap(v) : rel === "drafts/events" ? { issues: [], event: v } : v)); };
 const wrap = (c: object) => ({ issues: [], closure: Object.fromEntries(Object.entries(c).filter(([k]) => !k.startsWith("verif"))) });
 const load = (drafts = false, allowTest = true) => loadDataset(root, { drafts, allowTest });
 const draft = (o: Parameters<typeof closure>[0] = {}) => closure({ verification: "unverified", verifiedAt: undefined, ...o });
@@ -40,6 +40,7 @@ describe("資料集", () => {
     put("closures", closure({ eventId: "test-e" })); put("drafts/events", event({ closureStatus: "announced" }));
     expect(load().closures[0]!.eventId).toBeUndefined();
   });
+  it("缺縣市的活動草稿不會讓預覽失敗，只是不顯示", () => { put("drafts/events", event({ venue: { name: "待公布" } })); expect(load(true).events).toEqual([]); });
   it("依月份切分，被取代的不輸出", () => {
     put("closures", closure({ id: "test-old" })); put("closures", closure({ id: "test-new", supersedes: ["test-old"] })); put("events", event());
     const s = split(load());
@@ -51,7 +52,7 @@ describe("資料集", () => {
     const cwd = fs.mkdtempSync(path.resolve("test-results-中文-"));
     const list = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? list(path.join(dir, d.name)) : [path.join(dir, d.name)]));
     try {
-      for (const [k, v] of [["closures", draft()], ["events", event({ startDate: "2026-12-31" })]] as const) { fs.mkdirSync(path.join(cwd, "data/drafts", k), { recursive: true }); fs.writeFileSync(path.join(cwd, "data/drafts", k, "x.json"), JSON.stringify(k === "closures" ? wrap({ ...v, id: "sample" }) : { ...v, id: "sample" })); }
+      for (const [k, v] of [["closures", draft()], ["events", event({ startDate: "2026-12-31" })]] as const) { fs.mkdirSync(path.join(cwd, "data/drafts", k), { recursive: true }); fs.writeFileSync(path.join(cwd, "data/drafts", k, "x.json"), JSON.stringify(k === "closures" ? wrap({ ...v, id: "sample" }) : { issues: [], event: { ...v, id: "sample" } })); }
       fs.mkdirSync(path.join(cwd, "node_modules/maplibre-gl/dist"), { recursive: true });
       for (const f of ["maplibre-gl-worker.mjs", "maplibre-gl-shared.mjs"]) fs.writeFileSync(path.join(cwd, "node_modules/maplibre-gl/dist", f), "");
       const env = { ...process.env, VERCEL: "" }, run = (...a: string[]) => execFileSync(process.execPath, [path.resolve("scripts/build-data.ts"), ...a], { cwd, env });

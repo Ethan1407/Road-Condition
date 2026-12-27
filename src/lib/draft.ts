@@ -98,7 +98,7 @@ const pairs = (s: string) => { const t = s.replaceAll("臺", "台").replace(/[\s
 function alike(a: string, b: string): boolean { const x = pairs(a), y = pairs(b); return [...x].filter((p) => y.has(p)).length >= 0.5 * Math.min(x.size, y.size) && x.size > 0 && y.size > 0; }
 /** 可能是同一件事的已核准封路：來源相同，或日期重疊而且名稱相近 */
 export function similarTo(d: DraftFile, approved: Closure[]): Closure[] {
-  const urls = new Set(d.closure.sources.map((s) => s.url)), w = allWindows(d);
+  const urls = new Set(d.closure.sources.map((s) => s.url).filter((u) => !u.startsWith("https://data.gov.tw/dataset/"))) /* 整個資料集共用一個網址 */, w = allWindows(d);
   const overlaps = (c: Closure) => [...c.windows, ...c.segments.flatMap((s) => s.windows ?? [])].some((x) => w.some((y) => ms(x.start) < ms(y.end) && ms(y.start) < ms(x.end)));
   return approved.filter((c) => c.id !== d.closure.id && (c.sources.some((s) => urls.has(s.url)) || (overlaps(c) && alike(c.title, d.closure.title))));
 }

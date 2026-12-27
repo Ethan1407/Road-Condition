@@ -1,0 +1,32 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2026-12-27-e8937a",
+  "name": "2026 扶輪盃為愛發聲公益路跑賽",
+  "sport": "running",
+  "startDate": "2026-12-27",
+  "startTime": "06:30",
+  "venue": {
+   "name": "三民區丸鐵運動",
+   "city": "高雄市"
+  },
+  "distances": [
+   "21K",
+   "10K",
+   "3K"
+  ],
+  "organizer": "高雄鐵人扶輪社",
+  "registration": {
+   "url": "https://bao-ming.com/eb/content/7078#33324"
+  },
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

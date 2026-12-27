@@ -1,0 +1,26 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2026-12-05-90ff81",
+  "name": "2026 LAVA 大鵬灣暨115學年度全國中等學校鐵人三項錦標賽",
+  "sport": "triathlon",
+  "startDate": "2026-12-05",
+  "venue": {
+   "name": "地點待公布",
+   "city": "屏東縣"
+  },
+  "distances": [],
+  "organizer": "中華民國鐵人三項運動協會",
+  "registration": {},
+  "officialUrl": "http://www.ctta.org.tw/tw/event/index.aspx?kind=252",
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "中華民國鐵人三項運動協會",
+    "url": "http://www.ctta.org.tw/tw/event/index.aspx",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

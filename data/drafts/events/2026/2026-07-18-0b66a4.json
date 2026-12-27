@@ -1,0 +1,24 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2026-07-18-0b66a4",
+  "name": "【2026雲嘉南自行車領騎培訓】",
+  "sport": "cycling",
+  "startDate": "2026-07-18",
+  "venue": {
+   "name": "北門里舊埕200號",
+   "city": "臺南市"
+  },
+  "distances": [],
+  "registration": {},
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "交通部觀光署活動資料",
+    "url": "https://data.gov.tw/dataset/7778",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

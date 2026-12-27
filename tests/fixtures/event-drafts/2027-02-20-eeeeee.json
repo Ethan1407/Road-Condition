@@ -1,0 +1,28 @@
+{
+ "issues": [
+  "測試來源的日期是 2027-02-27，和這裡不同，請確認"
+ ],
+ "event": {
+  "id": "2027-02-20-eeeeee",
+  "name": "練習路跑戊",
+  "sport": "running",
+  "startDate": "2027-02-20",
+  "venue": {
+   "name": "測試廣場",
+   "city": "臺東縣"
+  },
+  "distances": [
+   "21K"
+  ],
+  "registration": {},
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "測試來源",
+    "url": "https://example.com/2027-02-20-eeeeee",
+    "fetchedAt": "2026-12-27T10:00:00+08:00"
+   }
+  ]
+ }
+}

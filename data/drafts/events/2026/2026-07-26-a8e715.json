@@ -1,0 +1,29 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2026-07-26-a8e715",
+  "name": "2026第十一屆龍井單車逍遙遊",
+  "sport": "cycling",
+  "startDate": "2026-07-26",
+  "venue": {
+   "name": "三陽玉府天宮",
+   "city": "臺中市"
+  },
+  "distances": [
+   "挑戰組25公里",
+   "逍遙組15公里"
+  ],
+  "registration": {
+   "url": "https://www.joinnow.com.tw/run-step1.php?cnt_id=139"
+  },
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "Joinnow 一起報名",
+    "url": "https://www.joinnow.com.tw/",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

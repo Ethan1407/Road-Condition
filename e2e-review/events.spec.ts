@@ -1,0 +1,25 @@
+import { expect, test } from "@playwright/test";
+test.describe.configure({ mode: "serial" });
+test("活動：篩選、全選、整批核准，核准後出現在行事曆", async ({ page }) => {
+  await page.goto("/review"); await page.getByRole("button", { name: /^活動 / }).click();
+  await expect(page.getByRole("heading", { name: "審核活動" })).toBeVisible();
+  await page.locator(".ev-filter select").first().selectOption("臺南市"); await expect(page.locator(".ev-rows>li")).toHaveCount(2);
+  await page.getByRole("button", { name: "全選這 2 場" }).click(); await expect(page.locator(".ev-bar")).toContainText("已選 2 場");
+  await page.screenshot({ path: "test-results-review/events.png" });
+  await page.getByRole("button", { name: "核准選取的活動" }).click(); await expect(page.locator(".okay")).toContainText("已核准 2 場活動");
+  await page.goto("/events?month=2027-02"); await expect(page.getByText("練習路跑甲").first()).toBeVisible();
+});
+test("活動：缺縣市不能核准，補上後可以", async ({ page }) => {
+  await page.goto("/review?tab=events"); const row = page.locator(".ev-rows>li", { hasText: "練習繞圈賽丁" });
+  await expect(row).toContainText("沒有縣市"); await row.getByRole("checkbox").check(); await expect(page.getByRole("button", { name: "核准選取的活動" })).toBeDisabled();
+  await row.getByRole("button", { name: "修改" }).click(); await row.getByLabel("縣市").selectOption("桃園市"); await row.getByRole("button", { name: "儲存修改" }).click();
+  await expect(page.locator(".okay")).toContainText("已儲存"); await expect(row).not.toContainText("沒有縣市");
+  if (!(await row.getByRole("checkbox").isChecked())) await row.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "核准選取的活動" }).click(); await expect(page.locator(".okay")).toContainText("已核准 1 場活動");
+});
+test("活動：有疑問的不會被全選帶到；退回後可以復原", async ({ page }) => {
+  page.on("dialog", (d) => void d.accept()); await page.goto("/review?tab=events");
+  await page.getByRole("button", { name: /^全選這/ }).click(); const row = page.locator(".ev-rows>li", { hasText: "練習路跑戊" }), box = row.getByRole("checkbox"); await expect(box).not.toBeChecked(); await page.getByRole("button", { name: "全部取消" }).click();
+  await box.check(); await page.getByLabel("退回原因").fill("日期不對"); await page.getByRole("button", { name: "退回", exact: true }).click(); await expect(page.locator(".okay")).toContainText("已退回 1 場活動"); await expect(row).toHaveCount(0);
+  await page.getByText("已退回 1 場", { exact: true }).click(); await page.getByRole("button", { name: "復原" }).click(); await expect(row).toBeVisible();
+});

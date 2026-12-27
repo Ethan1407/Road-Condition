@@ -1,0 +1,32 @@
+{
+ "issues": [
+  "只從搜尋結果得知，還沒對照官方頁，請點來源確認日期"
+ ],
+ "event": {
+  "id": "2027-03-27-puyuma",
+  "name": "2027 普悠瑪鐵人三項",
+  "sport": "triathlon",
+  "startDate": "2027-03-27",
+  "endDate": "2027-03-28",
+  "venue": {
+   "name": "臺東森林公園活水湖",
+   "city": "臺東縣"
+  },
+  "distances": [
+   "226K",
+   "113K",
+   "51.5K"
+  ],
+  "organizer": "臺東超級鐵人三項協會",
+  "registration": {},
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "運動拍檔 RaceShot",
+    "url": "https://raceshot.app/events/260494",
+    "fetchedAt": "2026-12-27T19:45:00+08:00"
+   }
+  ]
+ }
+}

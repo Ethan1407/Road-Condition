@@ -1,0 +1,34 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-03-12-1a7ca8",
+  "name": "2027 LAVA 玩賽樂園",
+  "sport": "triathlon",
+  "startDate": "2027-03-12",
+  "endDate": "2027-03-13",
+  "startTime": "11:00",
+  "venue": {
+   "name": "臺東市森林公園活水湖",
+   "city": "臺東縣"
+  },
+  "distances": [
+   "0.2K+5K+2K",
+   "0.1K+5K+1.5K"
+  ],
+  "organizer": "LAVA 鐵人公司",
+  "registration": {
+   "url": "https://bao-ming.com/eb/content/6970#32718",
+   "opensAt": "2026-04-01T00:00:00+08:00",
+   "closesAt": "2027-01-10T23:59:59+08:00"
+  },
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

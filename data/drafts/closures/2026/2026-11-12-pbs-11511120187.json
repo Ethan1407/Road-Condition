@@ -1,0 +1,41 @@
+{
+ "excerpt": "【2026新北歡樂耶誕城交管】時間:11/13(五)~12/27(日)\n一、管制路段:\n1.每日15時~23時.縣民大道往土城方向.禁止左轉新站路.可提前由漢生東路或民權路左轉\n2.縣民大道+漢生東路口.南下內側第2車道.調整為左轉專用道\n3.每日7時~23時.新站路(大遠百側.縣民大道~中山路)與新府路(小遠百側.中山路~區運路).黃線禁止停車\n4.建議搭乘大眾運輸前往；會場周邊禁止臨時停車路段.請勿違規停等或上下客.以維交通順暢",
+ "issues": [
+  "公告有好幾段時間，請看片段填寫",
+  "來源是警廣轉報，建議再查主管機關公告"
+ ],
+ "closure": {
+  "id": "2026-11-12-pbs-11511120187",
+  "title": "2026新北歡樂耶誕城交管",
+  "category": "event",
+  "status": "confirmed",
+  "basis": "government",
+  "severity": "partial",
+  "bicycleAccess": "unknown",
+  "windows": [],
+  "segments": [
+   {
+    "name": "縣民大道",
+    "geometry": null,
+    "problem": "請依片段的起訖點畫線",
+    "extent": "approximate",
+    "level": "ground",
+    "direction": "unknown"
+   }
+  ],
+  "city": [
+   "new_taipei"
+  ],
+  "sources": [
+   {
+    "name": "警廣即時路況（臺北分臺）",
+    "url": "https://data.gov.tw/dataset/15221",
+    "publishedAt": "2026-12-27",
+    "fetchedAt": "2026-12-27T19:36:08+08:00",
+    "readFrom": [
+     "text"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-04-10-35815e",
+  "name": "2027 杏輝宜蘭馬拉松",
+  "sport": "running",
+  "startDate": "2027-04-10",
+  "startTime": "05:30",
+  "venue": {
+   "name": "宜蘭市運動公園",
+   "city": "宜蘭縣"
+  },
+  "distances": [
+   "42.195K",
+   "21K",
+   "11K",
+   "5K"
+  ],
+  "organizer": "宜蘭縣政府/杏輝醫藥集團",
+  "registration": {
+   "url": "https://lohasnet.tw/SinpharMarathon2027/"
+  },
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

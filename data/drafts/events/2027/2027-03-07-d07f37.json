@@ -1,0 +1,32 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-03-07-d07f37",
+  "name": "2027 臺南古都國際半程馬拉松",
+  "sport": "running",
+  "startDate": "2027-03-07",
+  "startTime": "05:30",
+  "venue": {
+   "name": "安平區永華市政中心南島路",
+   "city": "臺南市"
+  },
+  "distances": [
+   "21.0975K",
+   "10K",
+   "5K"
+  ],
+  "organizer": "臺南市政府",
+  "registration": {
+   "url": "https://bao-ming.com/eb/content/7181#33748"
+  },
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

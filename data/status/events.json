@@ -1,0 +1,70 @@
+{
+ "at": "2026-12-27T19:37:16+08:00",
+ "sources": [
+  {
+   "id": "taipeimarathon",
+   "name": "跑者廣場全國賽會",
+   "enabled": true,
+   "ok": true,
+   "count": 129
+  },
+  {
+   "id": "sportsnet",
+   "name": "中華民國路跑協會",
+   "enabled": true,
+   "ok": true,
+   "count": 25
+  },
+  {
+   "id": "ctrun",
+   "name": "全統運動報名網",
+   "enabled": true,
+   "ok": true,
+   "count": 18
+  },
+  {
+   "id": "joinnow",
+   "name": "Joinnow 一起報名",
+   "enabled": true,
+   "ok": true,
+   "count": 43
+  },
+  {
+   "id": "cyclist",
+   "name": "中華民國自行車騎士協會",
+   "enabled": true,
+   "ok": true,
+   "count": 11
+  },
+  {
+   "id": "neverstop",
+   "name": "NeverStop／臺北市自由車協會",
+   "enabled": true,
+   "ok": true,
+   "count": 7
+  },
+  {
+   "id": "ctta",
+   "name": "中華民國鐵人三項運動協會",
+   "enabled": true,
+   "ok": true,
+   "count": 4
+  },
+  {
+   "id": "tourism",
+   "name": "交通部觀光署活動資料",
+   "enabled": true,
+   "ok": true,
+   "count": 37
+  }
+ ],
+ "found": 200,
+ "onlyOne": 172,
+ "undated": [
+  {
+   "name": "2027春季KOM系列-建大武嶺盃",
+   "url": "https://www.cyclist.org.tw/event_txt.asp?pno=1380"
+  }
+ ],
+ "updates": []
+}

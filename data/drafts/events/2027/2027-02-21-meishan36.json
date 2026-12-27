@@ -1,0 +1,35 @@
+{
+ "issues": [
+  "只從搜尋結果得知，還沒對照官方頁，請點來源確認日期"
+ ],
+ "event": {
+  "id": "2027-02-21-meishan36",
+  "name": "2027 梅山36彎自行車挑戰賽",
+  "sport": "cycling",
+  "startDate": "2027-02-21",
+  "venue": {
+   "name": "梅山鄉幸福廣場",
+   "city": "嘉義縣"
+  },
+  "distances": [
+   "72K"
+  ],
+  "registration": {
+   "url": "https://www.eventpal.com.tw/FOAS/actions/ActivityIndex.action?showTabContent=&seqno=42096baa-afc9-4bd7-8403-27454750e632"
+  },
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "活動咖 EventPal",
+    "url": "https://www.eventpal.com.tw/FOAS/actions/ActivityIndex.action?showTabContent=&seqno=42096baa-afc9-4bd7-8403-27454750e632",
+    "fetchedAt": "2026-12-27T19:45:00+08:00"
+   },
+   {
+    "name": "尋寶網",
+    "url": "https://www.soonnet.org/eventview/10040",
+    "fetchedAt": "2026-12-27T19:45:00+08:00"
+   }
+  ]
+ }
+}

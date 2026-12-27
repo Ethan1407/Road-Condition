@@ -1,0 +1,28 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2026-12-13-9a6d12",
+  "name": "【傘耀十二,圓滿美濃】2026 第 12 屆美濃馬拉松",
+  "sport": "running",
+  "startDate": "2026-12-13",
+  "venue": {
+   "name": "高雄美濃區龍肚小學",
+   "city": "高雄市"
+  },
+  "distances": [
+   "45公里超馬組"
+  ],
+  "registration": {
+   "url": "https://www.joinnow.com.tw/run-step1.php?cnt_id=137"
+  },
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "Joinnow 一起報名",
+    "url": "https://www.joinnow.com.tw/",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

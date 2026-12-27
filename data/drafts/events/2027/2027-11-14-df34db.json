@@ -1,0 +1,32 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-11-14-df34db",
+  "name": "2027 板橋馬拉松路跑賽",
+  "sport": "running",
+  "startDate": "2027-11-14",
+  "venue": {
+   "name": "板橋區浮洲橋下堤外自行車道",
+   "city": "新北市"
+  },
+  "distances": [
+   "42.195K",
+   "21K",
+   "10K",
+   "5K"
+  ],
+  "organizer": "新北市越野長跑協會",
+  "registration": {
+   "url": "https://lohasnet.tw/#/event"
+  },
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

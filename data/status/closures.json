@@ -1,0 +1,60 @@
+{
+ "at": "2026-12-27T19:36:08+08:00",
+ "sources": [
+  {
+   "id": "pbs",
+   "name": "警廣即時路況",
+   "enabled": true,
+   "ok": true,
+   "count": 1000
+  },
+  {
+   "id": "dot",
+   "name": "臺北市交通局公告標題",
+   "enabled": true,
+   "ok": true,
+   "count": 20
+  }
+ ],
+ "skipped": {
+  "民眾回報": 3,
+  "汽車專用道路": 25,
+  "即時路況，不是預告": 5,
+  "同一件事重複通報": 3,
+  "沒有封閉或管制": 5,
+  "文字提到其他縣市，座標可能有誤": 1
+ },
+ "updates": [],
+ "leads": [
+  {
+   "title": "因應115年12月27日中正區牯嶺街及福州街口影視拍攝道路管制,公車配合改道措施",
+   "url": "https://dot.gov.taipei/News_Content.aspx?n=C41A7FC0570A20B3&sms=72544237BBE4C5F6&s=DA30846B1D703924",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "因應「116年臺北市元旦升旗路跑」活動,公車配合調整措施",
+   "url": "https://dot.gov.taipei/News_Content.aspx?n=C41A7FC0570A20B3&sms=72544237BBE4C5F6&s=5F7A6CD36D073E43",
+   "date": "2026-12-24"
+  },
+  {
+   "title": "因應「中華民國116年元旦總統府升旗典禮」活動交通管制,公車配合調整措施",
+   "url": "https://dot.gov.taipei/News_Content.aspx?n=C41A7FC0570A20B3&sms=72544237BBE4C5F6&s=78C22882D7529FE3",
+   "date": "2026-12-22"
+  },
+  {
+   "title": "因應「2027臺北最HIGH新年城」活動,信義區周邊公車改道措施",
+   "url": "https://dot.gov.taipei/News_Content.aspx?n=C41A7FC0570A20B3&sms=72544237BBE4C5F6&s=E65F3A6276655636",
+   "date": "2026-12-18"
+  },
+  {
+   "title": "因應「臺北最HIGH新年城—2027跨年晚會」活動市府轉運站及周邊實施交通管制",
+   "url": "https://dot.gov.taipei/News_Content.aspx?n=C41A7FC0570A20B3&sms=72544237BBE4C5F6&s=9DF8DC87755C2B4E",
+   "date": "2026-12-18"
+  },
+  {
+   "title": "因應環狀線北環段捷運施工,中山區樂群三路交通管制,公車配合調整措施",
+   "url": "https://dot.gov.taipei/News_Content.aspx?n=C41A7FC0570A20B3&sms=72544237BBE4C5F6&s=194EB5C8A9B9F65A",
+   "date": "2026-12-04"
+  }
+ ]
+}

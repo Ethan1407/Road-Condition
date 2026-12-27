@@ -1,0 +1,26 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-02-06-aaaaaa",
+  "name": "練習路跑甲",
+  "sport": "running",
+  "startDate": "2027-02-06",
+  "venue": {
+   "name": "測試廣場",
+   "city": "臺南市"
+  },
+  "distances": [
+   "21K"
+  ],
+  "registration": {},
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "測試來源",
+    "url": "https://example.com/2027-02-06-aaaaaa",
+    "fetchedAt": "2026-12-27T10:00:00+08:00"
+   }
+  ]
+ }
+}

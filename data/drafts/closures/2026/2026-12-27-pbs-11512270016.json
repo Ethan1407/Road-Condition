@@ -1,0 +1,46 @@
+{
+ "excerpt": "【台北女子二鐵賽交管】時間:0620~1200\n管制範圍(含):至善路、中社路及劍南路等",
+ "issues": [
+  "時間是程式從文字讀出，請對照片段",
+  "來源是警廣轉報，建議再查主管機關公告"
+ ],
+ "closure": {
+  "id": "2026-12-27-pbs-11512270016",
+  "title": "台北女子二鐵賽交管",
+  "category": "event",
+  "status": "confirmed",
+  "basis": "government",
+  "severity": "unknown",
+  "bicycleAccess": "unknown",
+  "windows": [
+   {
+    "start": "2026-12-27T06:20:00+08:00",
+    "end": "2026-12-27T12:00:00+08:00"
+   }
+  ],
+  "segments": [
+   {
+    "name": "至善路",
+    "geometry": null,
+    "problem": "請依片段的起訖點畫線",
+    "extent": "approximate",
+    "level": "ground",
+    "direction": "unknown"
+   }
+  ],
+  "city": [
+   "taipei"
+  ],
+  "sources": [
+   {
+    "name": "警廣即時路況（士林分局）",
+    "url": "https://data.gov.tw/dataset/15221",
+    "publishedAt": "2026-12-27",
+    "fetchedAt": "2026-12-27T19:36:08+08:00",
+    "readFrom": [
+     "text"
+    ]
+   }
+  ]
+ }
+}

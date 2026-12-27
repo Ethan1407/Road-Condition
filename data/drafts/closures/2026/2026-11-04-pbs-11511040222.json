@@ -1,0 +1,41 @@
+{
+ "excerpt": "雙向在49.8公里台7線49.8K自115年11月9日起，每日（不分例假日）開放通行時間以下3個時段，各開放30分鐘：\n1.    上午8時至8時30分\n2.    中午12時至12時30分\n3.    下午17時30分至18時\n開放時段如遇降雨或邊坡不穩定情形，則將進行緊急封閉，不予開放通行，並禁止通行大型車輛。建議用路人如有往返桃園宜蘭地區需求時，仍請考量以國道5號或台9線通行",
+ "issues": [
+  "公告有好幾段時間，請看片段填寫",
+  "來源是警廣轉報，建議再查主管機關公告"
+ ],
+ "closure": {
+  "id": "2026-11-04-pbs-11511040222",
+  "title": "台7線施工",
+  "category": "mountain",
+  "status": "confirmed",
+  "basis": "government",
+  "severity": "partial",
+  "bicycleAccess": "unknown",
+  "windows": [],
+  "segments": [
+   {
+    "name": "台7線",
+    "geometry": null,
+    "problem": "請依片段的起訖點畫線",
+    "extent": "approximate",
+    "level": "ground",
+    "direction": "unknown"
+   }
+  ],
+  "city": [
+   "taoyuan"
+  ],
+  "sources": [
+   {
+    "name": "警廣即時路況（公路局北區養護工程分局）",
+    "url": "https://data.gov.tw/dataset/15221",
+    "publishedAt": "2026-12-27",
+    "fetchedAt": "2026-12-27T19:36:08+08:00",
+    "readFrom": [
+     "text"
+    ]
+   }
+  ]
+ }
+}

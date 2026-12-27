@@ -10,6 +10,8 @@
     "data": "node scripts/build-data.ts",
     "data:drafts": "node scripts/build-data.ts --drafts",
     "dev": "npm run data:drafts && next dev -H 127.0.0.1",
+    "collect:events": "node scripts/collect-events.ts",
+    "collect:closures": "node scripts/collect-closures.ts",
     "roads": "node scripts/build-roads.ts",
     "review:practice": "node scripts/practice.ts",
     "build": "npm run data && next build",

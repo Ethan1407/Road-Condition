@@ -1,0 +1,27 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-04-10-fcf89a",
+  "name": "7th CRUFU RUN 夸父追日跨夜接力賽-東臺灣站",
+  "sport": "running",
+  "startDate": "2027-04-10",
+  "venue": {
+   "name": "卑南鄉達魯瑪克部落大草原",
+   "city": "臺東縣"
+  },
+  "distances": [
+   "210K"
+  ],
+  "organizer": "司格特國際運動行銷有限公司",
+  "registration": {},
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-04-17-b1a58b",
+  "name": "116 年臺中市體育總會理事長盃北區路跑嘉年華",
+  "sport": "running",
+  "startDate": "2027-04-17",
+  "startTime": "06:00",
+  "venue": {
+   "name": "北屯區廍子公園",
+   "city": "臺中市"
+  },
+  "distances": [
+   "51K",
+   "43K",
+   "34K",
+   "21.8K",
+   "9K",
+   "4.8K"
+  ],
+  "organizer": "臺中市體育總會/臺中市北區體育會",
+  "registration": {
+   "url": "https://bao-ming.com/eb/content/7286#34796",
+   "opensAt": "2026-12-08T00:00:00+08:00",
+   "closesAt": "2027-03-27T23:59:59+08:00"
+  },
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

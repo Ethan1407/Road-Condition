@@ -1,0 +1,44 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-03-20-d09465",
+  "name": "第十一屆馬祖北竿 硬地超級馬拉松",
+  "sport": "running",
+  "startDate": "2027-03-20",
+  "startTime": "07:00",
+  "venue": {
+   "name": "北竿鄉綜合運動場",
+   "city": "連江縣"
+  },
+  "distances": [
+   "4K",
+   "5K",
+   "12.5K",
+   "25K",
+   "50K"
+  ],
+  "organizer": "交通部觀光署",
+  "registration": {
+   "url": "https://www.ctrun.com.tw/Activity?EventMain_ID=377"
+  },
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "全統運動報名網",
+    "url": "https://www.ctrun.com.tw/",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   },
+   {
+    "name": "交通部觀光署活動資料",
+    "url": "https://data.gov.tw/dataset/7778",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   },
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}

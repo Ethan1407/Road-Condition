@@ -1,0 +1,25 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-05-03-747245",
+  "name": "2027東海岸運動觀光活動「長濱雙浪金剛馬拉松」",
+  "sport": "running",
+  "startDate": "2027-05-03",
+  "venue": {
+   "name": "五鄰11號",
+   "city": "臺東縣"
+  },
+  "distances": [],
+  "organizer": "交通部觀光署",
+  "registration": {},
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "交通部觀光署活動資料",
+    "url": "https://data.gov.tw/dataset/7778",
+    "fetchedAt": "2026-12-27T19:31:53+08:00"
+   }
+  ]
+ }
+}
