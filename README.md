@@ -24,6 +24,8 @@
     npm run collect:events     # 全台賽事
     npm run collect:closures   # 雙北桃園施工與管制
 
+GitHub 每天早上 5 點多也會自動執行一次（`.github/workflows/collect.yml`），新草稿會直接提交到 `main`。審核前先執行 `git pull` 取得最新草稿。要手動執行，到 GitHub 的 Actions 頁面，選「每天收集資料」，按 Run workflow。
+
 只會新增或更新 `data/drafts/` 和 `data/status/`，不會改已核准的資料。
 
 ## 審核資料

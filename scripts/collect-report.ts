@@ -1,0 +1,14 @@
+// 把每個來源的結果寫到 GitHub Actions 的摘要頁，並決定這次算不算失敗。
+import fs from "node:fs";
+import type { CollectStatus } from "../src/lib/event-draft.ts";
+import { verdict } from "./collect/guard.ts";
+const read = (n: string) => { try { return JSON.parse(fs.readFileSync(`data/status/${n}.json`, "utf8")) as Pick<CollectStatus, "at" | "sources">; } catch { return null; } };
+const clean = (s: string) => s.replace(/[\r\n|<>%]/g, " "), out: string[] = []; let broken = false;
+for (const [n, title] of [["events", "全台賽事"], ["closures", "雙北桃園封路"]] as const) {
+  const s = read(n); if (!s) { broken = true; out.push(`## ${title}\n\n沒有狀態檔`); continue; }
+  const stale = Date.now() - Date.parse(s.at) > 3600_000, v = verdict(s.sources); broken ||= stale || v.broken;
+  out.push(`## ${title}\n\n${stale ? "**這次沒有更新，收集程式沒有跑完**\n\n" : ""}| 來源 | 結果 |\n|---|---|\n${s.sources.map((x) => `| ${clean(x.name)} | ${!x.enabled ? "已停用" : x.ok ? `${x.count} 筆` : `失敗（連續 ${x.fails ?? 1} 次）：${clean(x.error ?? "")}`} |`).join("\n")}`);
+  for (const x of v.failed) console.log(`::warning title=${clean(x.name)}::${clean(x.error ?? "失敗")}`);
+}
+console.log(out.join("\n\n")); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, out.join("\n\n") + "\n");
+if (broken) process.exitCode = 1;

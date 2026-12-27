@@ -34,6 +34,7 @@ export function EventsReview({ list, act, busy, onDirty, dirty }: { list: Review
     <h1>審核活動</h1>
     {failed.length > 0 && <div className="warn" role="alert"><b>有 {failed.length} 個網站這次沒有抓到</b><ul>{failed.map((s) => <li key={s.id}>{s.name}：{s.error}</li>)}</ul></div>}
     {!!list.status?.updates.length && <div className="warn"><b>已核准的活動，來源日期不同</b><ul>{list.status.updates.map((u) => <li key={u.id}>{u.name}：{u.text}</li>)}</ul></div>}
+    {!!list.status?.gone?.length && <div className="warn"><b>來源網站已經找不到的活動，可能改期或取消</b><ul>{list.status.gone.filter((g) => list.eventDrafts.some((d) => d.file.event.id === g.id)).map((g) => <li key={g.id}>{g.id.slice(0, 10)}　{g.name}</li>)}</ul></div>}
     <div className="ev-filter">
       <label>縣市<select value={city} onChange={(e) => setCity(e.target.value)}><option value="">全台</option>{CITY_NAMES.map((c) => <option key={c}>{c}</option>)}<option value="none">沒有縣市</option></select></label>
       <label>運動<select value={sport} onChange={(e) => setSport(e.target.value)}><option value="">全部</option>{Object.entries(SPORTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>

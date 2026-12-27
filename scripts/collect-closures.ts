@@ -13,7 +13,7 @@ const files = (dir: string) => { const d = path.join(root, dir); return fs.exist
 const write = (file: string, v: unknown) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(v, null, 1) + "\n"); };
 const before: ClosureStatus | null = fs.existsSync(STATUS) ? (JSON.parse(fs.readFileSync(STATUS, "utf8")) as ClosureStatus) : null;
 const status: ClosureStatus = { at, sources: [], skipped: {}, updates: [], leads: before?.leads ?? [] };
-const part = async (id: string, name: string, run: () => Promise<number>) => { const old = before?.sources.find((s) => s.id === id)?.count ?? 0; try { const count = await run(); if (!count) throw new Error("抓到 0 筆，可能是格式改了"); status.sources.push({ id, name, enabled: true, ok: true, count }); } catch (e) { status.sources.push({ id, name, enabled: true, ok: false, count: old, error: (e as Error).message }); } };
+const part = async (id: string, name: string, run: () => Promise<number>) => { const old = before?.sources.find((s) => s.id === id)?.count ?? 0; try { const count = await run(); if (!count) throw new Error("抓到 0 筆，可能是格式改了"); status.sources.push({ id, name, enabled: true, ok: true, count }); } catch (e) { status.sources.push({ id, name, enabled: true, ok: false, count: old, error: (e as Error).message, fails: (before?.sources.find((s) => s.id === id)?.fails ?? 0) + 1 }); } };
 
 let added = 0, kept = 0;
 await Promise.all([

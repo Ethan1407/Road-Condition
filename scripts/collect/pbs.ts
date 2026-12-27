@@ -47,8 +47,8 @@ export function parseTimes(raw: string, base: string): { windows: Win[] } | { re
   return { windows: Array.from({ length: days }, (_, i) => addDays(from, i)).map((d) => ({ start: iso(d, a), end: iso(cross ? addDays(d, 1) : d, b) })) };
 }
 
-/** 去掉電話和記者姓名 */
-export const scrub = (s: string) => s.replace(/\r/g, "").replace(/(?:\+?886[-\s]?|0)\d{1,3}[-\s]?\d{3,4}[-\s]?\d{3,4}(?:#\d+)?/g, "（電話省略）").trim();
+/** 去掉電話、信箱和聯絡人姓名 */
+export const scrub = (s: string) => s.replace(/\r/g, "").replace(/(?:\+?886[-\s]?|0)\d{1,3}[-\s]?\d{3,4}[-\s]?\d{3,4}(?:#\d+)?/g, "（電話省略）").replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "（信箱省略）").replace(/(記者|聯絡人|承辦人|負責人)[:：]?\s*[\p{Script=Han}○]{2,4}/gu, "$1（姓名省略）").trim();
 const agency = (s: string) => s.replace(/[-+].*$/, "").replace(/(FAX|記者.*|臺北臺|臺北分臺)$/g, "").trim();
 const roadName = (r: PbsRow) => /台\s*\d+\s*[甲乙丙丁]?\s*線/.exec(`${r.areaNm} ${r.comment}`.normalize("NFKC"))?.[0].replace(/\s/g, "") ?? /([\p{Script=Han}]{2,8}(?:路|街|大道|橋)(?:[一二三四五六七八九十\d]+段)?)/u.exec(r.comment.normalize("NFKC").replace(/【[^】]*】|封閉|施工時間|管制路段|管制範圍|管制地點/g, " "))?.[1] ?? "";
 export type PbsResult = { drafts: DraftFile[]; skipped: Record<string, number> };

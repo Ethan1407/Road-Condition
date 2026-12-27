@@ -1,0 +1,43 @@
+name: 每天收集資料
+on:
+  schedule:
+    - cron: "17 21 * * *" # 臺灣時間 05:17
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/collect.yml", "scripts/collect*", "scripts/collect/**"]
+
+permissions:
+  contents: write # 只用來提交草稿和狀態
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+      # 一邊壞掉不影響另一邊，最後的「結果」會說明
+      - name: 收集全台賽事
+        continue-on-error: true
+        run: node scripts/collect-events.ts
+      - name: 收集雙北桃園封路
+        continue-on-error: true
+        run: node scripts/collect-closures.ts
+      - name: 檢查資料格式
+        run: node scripts/build-data.ts --drafts
+      - name: 檢查變動範圍和個人資料
+        run: node scripts/collect-guard.ts
+      - name: 提交草稿和狀態
+        run: bash scripts/collect-commit.sh
+      - name: 結果
+        if: always()
+        run: node scripts/collect-report.ts
