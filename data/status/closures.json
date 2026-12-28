@@ -1,5 +1,5 @@
 {
- "at": "2026-12-28T09:13:29+08:00",
+ "at": "2026-12-28T09:44:37+08:00",
  "sources": [
   {
    "id": "heo",
@@ -63,11 +63,85 @@
    "enabled": true,
    "ok": true,
    "count": 20
+  },
+  {
+   "id": "tytaoyuan",
+   "name": "桃園市桃園警分局",
+   "enabled": true,
+   "ok": true,
+   "count": 13
+  },
+  {
+   "id": "tyzhongli",
+   "name": "桃園市中壢警分局",
+   "enabled": true,
+   "ok": true,
+   "count": 20
+  },
+  {
+   "id": "typingzhen",
+   "name": "桃園市平鎮警分局",
+   "enabled": true,
+   "ok": true,
+   "count": 20
+  },
+  {
+   "id": "tybade",
+   "name": "桃園市八德警分局",
+   "enabled": true,
+   "ok": true,
+   "count": 20
+  },
+  {
+   "id": "tyyangmei",
+   "name": "桃園市楊梅警分局",
+   "enabled": true,
+   "ok": true,
+   "count": 20
+  },
+  {
+   "id": "tyguishan",
+   "name": "桃園市龜山警分局",
+   "enabled": true,
+   "ok": true,
+   "count": 20
+  },
+  {
+   "id": "tydayuan",
+   "name": "桃園市大園警分局",
+   "enabled": true,
+   "ok": true,
+   "count": 20
+  },
+  {
+   "id": "tylongtan",
+   "name": "桃園市龍潭警分局",
+   "enabled": true,
+   "ok": true,
+   "count": 20
+  },
+  {
+   "id": "tytpd",
+   "name": "桃園市交警大隊（最新消息）",
+   "enabled": true,
+   "ok": false,
+   "count": 0,
+   "error": "讀不到 robots.txt（504），先不抓",
+   "fails": 1
+  },
+  {
+   "id": "tytpdinfo",
+   "name": "桃園市交警大隊（交通訊息）",
+   "enabled": true,
+   "ok": false,
+   "count": 0,
+   "error": "讀不到 robots.txt（504），先不抓",
+   "fails": 1
   }
  ],
  "skipped": {
-  "已結束": 9,
-  "汽車專用道路": 1
+  "汽車專用道路": 1,
+  "已結束": 9
  },
  "updates": [],
  "leads": [
@@ -90,6 +164,12 @@
    "from": "臺北市交通局"
   },
   {
+   "title": "龍潭警分局因應115年行憲紀念日連續假期交通疏導措施",
+   "url": "https://www.typd.gov.tw/longtan/index.php?catid=444&cid=5&id=131315&action=view",
+   "date": "2026-12-24",
+   "from": "桃園市龍潭警分局"
+  },
+  {
    "title": "中華民國116年元旦總統府升旗典禮(含預演) 活動交通管制、疏導措施",
    "url": "https://td.police.gov.taipei/News_Content.aspx?n=B19CFD7B4346611D&sms=72544237BBE4C5F6&s=5823FFF45DF707BB",
    "date": "2026-12-23",
@@ -102,16 +182,16 @@
    "from": "桃園市大溪警分局"
   },
   {
-   "title": "因應「中華民國116年元旦總統府升旗典禮」活動交通管制,公車配合調整措施",
-   "url": "https://dot.gov.taipei/News_Content.aspx?n=C41A7FC0570A20B3&sms=72544237BBE4C5F6&s=78C22882D7529FE3",
-   "date": "2026-12-22",
-   "from": "臺北市交通局"
-  },
-  {
    "title": "因應行憲紀念日連假車潮 北市警全面啟動交通疏導",
    "url": "https://td.police.gov.taipei/News_Content.aspx?n=B19CFD7B4346611D&sms=72544237BBE4C5F6&s=481DA9CF0E786811",
    "date": "2026-12-22",
    "from": "臺北市交通警察大隊"
+  },
+  {
+   "title": "因應「中華民國116年元旦總統府升旗典禮」活動交通管制,公車配合調整措施",
+   "url": "https://dot.gov.taipei/News_Content.aspx?n=C41A7FC0570A20B3&sms=72544237BBE4C5F6&s=78C22882D7529FE3",
+   "date": "2026-12-22",
+   "from": "臺北市交通局"
   },
   {
    "title": "板橋南雅南路自來水管爆裂封路搶修 8條公車路線改道",
@@ -130,6 +210,12 @@
    "url": "https://dot.gov.taipei/News_Content.aspx?n=C41A7FC0570A20B3&sms=72544237BBE4C5F6&s=9DF8DC87755C2B4E",
    "date": "2026-12-18",
    "from": "臺北市交通局"
+  },
+  {
+   "title": "2026桃園落羽松秘境馬拉松賽熱情開跑 中壢警分局強化交通疏導與安全維護",
+   "url": "https://www.typd.gov.tw/zhongli/index.php?catid=348&cid=5&id=131297&action=view",
+   "date": "2026-12-15",
+   "from": "桃園市中壢警分局"
   },
   {
    "title": "新北交通智慧大腦正式啟用 AI助攻交通疏導 市民通勤更順暢",
@@ -160,6 +246,12 @@
    "url": "https://www.publicwork.ntpc.gov.tw/home.jsp?id=d127e0ce0f4f407b&act=be4f48068b2b0031&dataserno=0910efa64b53fa1165bdc07261e1f1ef",
    "date": "2026-12-01",
    "from": "新北市工務局"
+  },
+  {
+   "title": "2026桃園仙草嘉年華行車路線、停車處所、交通管制搶先報!",
+   "url": "https://www.typd.gov.tw/yangmei/index.php?catid=333&cid=5&id=131271&action=view",
+   "date": "2026-11-30",
+   "from": "桃園市楊梅警分局"
   },
   {
    "title": "11公頃花海盛宴登場!大溪警超前部署交通管制賞花攻略一次看",
