@@ -55,7 +55,7 @@ test("從零新增：填欄位、畫範圍、核准", async ({ page, request }) 
   await page.getByLabel("封閉時段 1 開始").fill(`${DAY}T22:00`); await page.getByLabel("封閉時段 1 結束").fill(`${DAY}T20:00`);
   await expect(page.locator(".editor .warn")).toContainText("結束時間必須晚於開始時間");
   await page.getByLabel("封閉時段 1 結束").fill("2027-01-11T05:00");
-  await page.getByLabel("臺北市").check();
+  await page.getByRole("checkbox", { name: "臺北市" }).check();
   await button(page, "加一個來源").click(); await page.locator(".source").getByLabel("名稱").fill("測試公告"); await page.locator(".source").getByLabel("網址").fill("https://example.com/new");
   await button(page, "加一個路段").click(); await page.getByLabel("路段名稱").fill("測試範圍");
   await button(page, "畫範圍").click(); await tap(page, 0.45, 0.4); await tap(page, 0.6, 0.45);
