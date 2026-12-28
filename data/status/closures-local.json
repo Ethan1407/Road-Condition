@@ -1,5 +1,5 @@
 {
- "at": "2026-12-27T22:40:35+08:00",
+ "at": "2026-12-28T09:59:45+08:00",
  "sources": [
   {
    "id": "tytraffic",
@@ -7,31 +7,28 @@
    "enabled": true,
    "ok": true,
    "count": 9
+  },
+  {
+   "id": "tytpd",
+   "name": "桃園市交警大隊（最新消息）",
+   "enabled": true,
+   "ok": true,
+   "count": 20
+  },
+  {
+   "id": "tytpdinfo",
+   "name": "桃園市交警大隊（交通訊息）",
+   "enabled": true,
+   "ok": true,
+   "count": 20
   }
  ],
  "skipped": {},
  "updates": [],
- "leads": [
-  {
-   "title": "「第四屆市長暨一級機關首長聯合宣誓就職典 禮活動」交通管制措施公告",
-   "url": "https://traffic.tycg.gov.tw/businessD/post/upt.aspx?p0=106308",
-   "date": "2026-12-24",
-   "from": "桃園市交通局"
-  }
- ],
+ "leads": [],
  "official": {
   "checks": [],
   "waiting": [
-   {
-    "id": "2026-12-27-8b5f59",
-    "name": "2026 環跑台北67K認證活動 (2026強勢回歸)",
-    "date": "2026-12-27"
-   },
-   {
-    "id": "2026-12-27-a592fc",
-    "name": "2026 LAVA QUEEN 臺北女子二鐵賽",
-    "date": "2026-12-27"
-   },
    {
     "id": "2027-01-01-b2162d",
     "name": "2027 14th 長堤曙光元旦馬拉松",
@@ -59,5 +56,5 @@
    }
   ]
  },
- "okAt": "2026-12-27T22:40:35+08:00"
+ "okAt": "2026-12-28T09:59:45+08:00"
 }

@@ -20,7 +20,7 @@ export function mergeStatus(github: ClosureStatus | null, saved: LocalStatus | n
 }
 /** 需要提醒時回傳文字。單次失敗另外由「有來源這次沒有抓到」顯示 */
 export function localReminder(s: LocalStatus | null, now: number): string | null {
-  if (!s) return "還沒有抓過桃園市交通局的公告";
-  if (!s.okAt) return "桃園市交通局的公告還沒有成功抓到";
-  return now - ms(s.okAt) > 2 * 86_400_000 ? `桃園市交通局的公告已經 ${Math.floor((now - ms(s.okAt)) / 86_400_000)} 天沒有更新` : null;
+  if (!s) return "還沒有抓過桃園市交通局和交警大隊的公告";
+  if (!s.okAt) return "桃園市交通局和交警大隊的公告還沒有全部成功抓到";
+  return now - ms(s.okAt) > 2 * 86_400_000 ? `桃園市交通局和交警大隊的公告已經 ${Math.floor((now - ms(s.okAt)) / 86_400_000)} 天沒有更新` : null;
 }
