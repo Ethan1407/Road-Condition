@@ -3,6 +3,7 @@
  "name": "2027 咖波歡樂跑跑派對 新北場",
  "sport": "running",
  "startDate": "2027-01-10",
+ "startTime": "07:30",
  "venue": {
   "name": "蘆洲區微風運河廣場",
   "city": "新北市"
@@ -10,11 +11,12 @@
  "distances": [
   "3.5K"
  ],
+ "organizer": "全統運動用品股份有限公司",
  "registration": {
   "url": "https://www.ctrun.com.tw/Activity?EventMain_ID=366"
  },
  "status": "scheduled",
- "closureStatus": "not_announced",
+ "closureStatus": "estimated",
  "sources": [
   {
    "name": "全統運動報名網",

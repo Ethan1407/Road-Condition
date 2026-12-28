@@ -101,6 +101,8 @@ robots.txt 逐一查過；條款只做關鍵字掃描，沒有看到明文禁止
 | [渣打臺北公益馬拉松：交管資訊](https://scbmarathon.com/traffic-control-information.html) | 2027 年路段和時間（只有圖片） |
 | [2027 跨年晚會官網](https://2027newyear.travel.taipei/) | 貓空跨年單行管制時間 |
 | [全統運動報名網：新北都會半馬活動路線](https://www.ctrun.com.tw/Activity/?EventMain_ID=363&Article_ID=7328) | 新北都會半馬路線和各組時間 |
+| [全統運動報名網：咖波路跑活動路線](https://www.ctrun.com.tw/Activity/?EventMain_ID=366&Article_ID=7372) | 咖波路跑路線和時間 |
+| [活動咖：社子島星光尾牙宴路跑](https://www.eventpal.com.tw/FOAS/actions/ActivityIndex.action?showTabContent=&seqno=4c4e62ce-52db-41c0-8305-ef0ef39b8a7a) | 社子島路跑路線和時間 |
 | [臺北馬拉松官網：路口時間表](https://www.taipeicitymarathon.com/intersectiontrafficcontrol.php) | 路線和跑者通過時間 |
 | [NOWnews：馬拉松交通管制整理](https://www.nownews.com/news/6901601) | 各行政區的封閉時段 |
 | [臺北市水利處新聞稿](https://heo.gov.taipei/News.aspx?n=1FE45A3FEA3D194E&sms=72544237BBE4C5F6) | 河濱施工附圖、疏散門關閉和開啟時間（同一場颱風會分成好幾則，標題含「開啟」） |
