@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CATEGORY } from "../../lib/closures.ts";
-import { CLOSURE_CITIES, HISTORY_START } from "../../lib/config.ts";
+import { CLOSURE_CITIES, HISTORY_START, REPORT_URL } from "../../lib/config.ts";
 import { publishedIndex } from "../../lib/published.ts";
 import { SOURCE_COVERAGE } from "../../lib/source-coverage.ts";
 import { isoDate, longDate } from "../../lib/time.ts";
@@ -39,7 +39,7 @@ export default function Page() {
         <li>採用政府開放資料時，依<a href="https://data.gov.tw/license" target="_blank" rel="noopener noreferrer">政府資料開放授權條款第 1 版</a>標示來源。</li>
       </ul>
       <h2>隱私</h2><p>不需要登入，也沒有使用分析工具。路線檢查的 GPX 只在你的瀏覽器裡處理，不會上傳，離開頁面就清除。活動頁會把你上次選的縣市記在自己的瀏覽器裡。地圖底圖由 OpenFreeMap 提供，載入時對方會收到一般的連線資訊，也可能知道你在看哪一帶。</p>
-      <h2>回報錯誤</h2><p>回報管道會在網站正式上線時開放。</p>
+      <h2>回報錯誤</h2><p>發現漏掉的封路、標錯的路段或活動資料有誤，請<a href={REPORT_URL} target="_blank" rel="noopener noreferrer">到 GitHub 回報</a>。需要 GitHub 帳號。回報內容是公開的，請不要貼上 GPX 檔或個人資料。</p>
     </div>
   );
 }

@@ -163,3 +163,4 @@ test("即時資料抓不到或過舊：明白說無法取得，一般封路照�
   await live(page, quiet, { state: "unavailable" }); await page.reload(); await expect(box).toContainText("警廣坍方與道路中斷通報：目前無法取得"); await expect(box).not.toContainText("沒有坍方或道路中斷的通報"); await expect(box).toContainText("省道：沒有發布中的封閉");
   await page.route("**/api/live", (r) => r.abort()); await page.reload(); await expect(box).toContainText("目前無法取得，不代表沒有封閉");
 });
+test("關於頁可以回報錯誤", async ({ page }) => { await page.goto("/about"); const a = page.getByRole("link", { name: "到 GitHub 回報" }); await expect(a).toHaveAttribute("href", /github\.com\/Ethan1407\/Road-Condition\/issues\/new\?template=report\.yml/); await expect(a).toHaveAttribute("rel", /noopener/); });

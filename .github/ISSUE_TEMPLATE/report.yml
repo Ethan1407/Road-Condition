@@ -1,0 +1,25 @@
+name: 回報封路或活動錯誤
+description: 漏掉的封路、標錯的路段、活動資料有誤，或網站不能用
+title: "［回報］"
+body:
+  - type: markdown
+    attributes:
+      value: 這裡的內容所有人都看得到。請不要貼上 GPX 檔、姓名、電話或住家位置。
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 哪一種問題
+      options: [漏掉封路, 封路的路段或時間錯誤, 活動資料錯誤, 網站不能用或顯示異常, 其他]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 說明
+      description: 請寫日期、路段或活動名稱，以及正確的內容
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: 官方公告網址（有的話）
