@@ -111,3 +111,7 @@ robots.txt 逐一查過；條款只做關鍵字掃描，沒有看到明文禁止
 | [新北觀旅局：平溪天燈節](https://newtaipei.travel/zh-tw/news/detail/4038) | 2027 年日期和地點 |
 | [CT Yeh 賽事表](https://ctyeh.com/cycling-events) | 比對漏收的活動（日期要再到主辦單位頁面核對） |
 | [台灣自行車協會](https://twbike.org/)、[中華民國自行車協會](https://taiwanbike.org/)、[瘋系列](https://mad.madbackclub.tw/) | 長距離自行車活動日期、起點、是否有管制 |
+| [萬金石馬拉松：交通資訊](https://wanjinshi-marathon.com.tw/%E4%BA%A4%E9%80%9A%E8%B3%87%E8%A8%8A/) | 台2線和龜吼周邊的管制路段和時間 |
+| [ZEPRO RUN 新北場](https://www.ctrun.com.tw/Activity/?EventMain_ID=374&Article_ID=7463)、[桃園場](https://www.ctrun.com.tw/Activity/?EventMain_ID=379&Article_ID=7534)、[PIKMIN RUN 新北場](https://www.ctrun.com.tw/Activity/?EventMain_ID=371&Article_ID=7406) | 三場路線和各組時間 |
+| [扶輪公益路跑](https://lohasnet.tw/RotaryClub2027/)、[Taipei Morning Summer](https://lohasnet.tw/TaipeiMorningSummer2027/)、[臺北科技盃](https://lohasnet.tw/Technology2027/) | 三場河濱路線和各組時間 |
+| [雙溪馬拉松](https://shuangximarathon.com.tw/) | 路線、公里數和關門時間；交管待公告 |

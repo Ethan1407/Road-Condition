@@ -1,0 +1,29 @@
+{
+ "id": "2027-03-27-12213f",
+ "name": "臺大校園馬拉松",
+ "sport": "running",
+ "startDate": "2027-03-27",
+ "startTime": "08:00",
+ "venue": {
+  "name": "國立臺灣大學校總區田徑場",
+  "city": "臺北市"
+ },
+ "distances": [],
+ "organizer": "國立臺灣大學體育室",
+ "registration": {},
+ "officialUrl": "https://pe.ntu.edu.tw/news/3677/news",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "臺大體育室",
+   "url": "https://pe.ntu.edu.tw/news/3677/news",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
+  },
+  {
+   "name": "臺大行事曆",
+   "url": "https://m.ntu.edu.tw/service/calendar/v30/calendar.html",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
+  }
+ ]
+}
