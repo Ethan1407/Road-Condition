@@ -7,7 +7,7 @@ test("活動：篩選、全選、整批核准，核准後出現在行事曆", as
   await page.getByRole("button", { name: "全選這 2 場" }).click(); await expect(page.locator(".ev-bar")).toContainText("已選 2 場");
   await page.screenshot({ path: "test-results-review/events.png" });
   await page.getByRole("button", { name: "核准選取的活動" }).click(); await expect(page.locator(".okay")).toContainText("已核准 2 場活動");
-  await page.goto("/events?month=2027-02"); await expect(page.getByText("練習路跑甲").first()).toBeVisible();
+  await page.goto("/events?q=練習路跑甲"); await expect(page.getByText("練習路跑甲").first()).toBeVisible();
 });
 test("活動：缺縣市不能核准，補上後可以", async ({ page }) => {
   await page.goto("/review?tab=events"); const row = page.locator(".ev-rows>li", { hasText: "練習繞圈賽丁" });

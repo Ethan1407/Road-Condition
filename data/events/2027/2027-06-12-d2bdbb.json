@@ -1,0 +1,25 @@
+{
+ "id": "2027-06-12-d2bdbb",
+ "name": "第三屆 八卦山傳奇100K限時挑戰賽",
+ "sport": "cycling",
+ "startDate": "2027-06-12",
+ "venue": {
+  "name": "八卦山（集合地點未公布）",
+  "city": "彰化縣"
+ },
+ "distances": [
+  "100K"
+ ],
+ "organizer": "台灣瘋系列自行車協會中區分會",
+ "registration": {},
+ "officialUrl": "https://www.lovbitw.com/",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "瘋系列中區分會行事曆",
+   "url": "https://www.lovbitw.com/",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
+  }
+ ]
+}

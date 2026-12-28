@@ -1,0 +1,30 @@
+{
+ "id": "2027-11-12-3c0784",
+ "name": "2027 TBA 四極620自行車認證",
+ "sport": "cycling",
+ "startDate": "2027-11-12",
+ "endDate": "2027-11-14",
+ "startTime": "20:00",
+ "venue": {
+  "name": "貢寮區福隆遊客中心",
+  "city": "新北市"
+ },
+ "distances": [
+  "620K"
+ ],
+ "organizer": "中華民國自行車協會",
+ "registration": {
+  "opensAt": "2026-12-03T12:00:00+08:00",
+  "closesAt": "2027-07-15T23:59:59+08:00"
+ },
+ "officialUrl": "https://taiwanbike.org/index.php/720-2027-620-1",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "中華民國自行車協會",
+   "url": "https://taiwanbike.org/index.php/720-2027-620-1",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
+  }
+ ]
+}

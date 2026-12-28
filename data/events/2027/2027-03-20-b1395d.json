@@ -1,0 +1,30 @@
+{
+ "id": "2027-03-20-b1395d",
+ "name": "2027 國泰金控健康走",
+ "sport": "other",
+ "startDate": "2027-03-20",
+ "startTime": "12:00",
+ "venue": {
+  "name": "美堤河濱公園",
+  "city": "臺北市"
+ },
+ "distances": [
+  "10K",
+  "5K",
+  "3K"
+ ],
+ "organizer": "國泰金控",
+ "registration": {
+  "url": "https://cathayholdings.info/3UXBqW2",
+  "closesAt": "2026-12-31T23:59:59+08:00"
+ },
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "ETtoday",
+   "url": "https://www.ettoday.net/news/20261110/3269647.htm",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
+  }
+ ]
+}

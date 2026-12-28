@@ -1,0 +1,30 @@
+{
+ "id": "2027-02-21-7530f5",
+ "name": "2027 臺灣大學EMBA第十五屆校園馬拉松接力賽",
+ "sport": "running",
+ "startDate": "2027-02-21",
+ "venue": {
+  "name": "臺灣大學校總區",
+  "city": "臺北市"
+ },
+ "distances": [
+  "接力"
+ ],
+ "registration": {
+  "closesAt": "2027-01-22T23:59:59+08:00"
+ },
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "CT Yeh 賽事表",
+   "url": "https://ctyeh.com/cycling-events/343",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
+  },
+  {
+   "name": "開賣DAY",
+   "url": "https://kaimaiday.com/events/e-3689d69a2d86",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
+  }
+ ]
+}

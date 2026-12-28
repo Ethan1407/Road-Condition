@@ -1,0 +1,31 @@
+{
+ "id": "2027-02-27-952dba",
+ "name": "瘋系列第八屆 東三塔／東雙塔（東四塔／東環島）挑戰",
+ "sport": "cycling",
+ "startDate": "2027-02-27",
+ "startTime": "06:00",
+ "venue": {
+  "name": "北海岸出發（起點詳見主辦單位官網）",
+  "city": "新北市"
+ },
+ "distances": [
+  "東三塔550K",
+  "東雙塔475K",
+  "東四塔740K",
+  "東環島1088K"
+ ],
+ "organizer": "台灣瘋系列自行車協會",
+ "registration": {
+  "closesAt": "2026-11-28T23:59:59+08:00"
+ },
+ "officialUrl": "https://mad.madbackclub.tw/%E7%AC%AC%E5%85%AB%E5%B1%86%E6%9D%B1%E4%B8%89%E5%A1%94%E6%9D%B1%E9%9B%99%E5%A1%94%E6%9D%B1%E5%9B%9B%E5%A1%94%E6%9D%B1%E7%92%B0%E5%B3%B6%E6%8C%91%E6%88%B0",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "瘋系列官網",
+   "url": "https://mad.madbackclub.tw/%E7%AC%AC%E5%85%AB%E5%B1%86%E6%9D%B1%E4%B8%89%E5%A1%94%E6%9D%B1%E9%9B%99%E5%A1%94%E6%9D%B1%E5%9B%9B%E5%A1%94%E6%9D%B1%E7%92%B0%E5%B3%B6%E6%8C%91%E6%88%B0",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
+  }
+ ]
+}

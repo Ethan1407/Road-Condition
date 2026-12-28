@@ -1,0 +1,33 @@
+{
+ "id": "2027-01-10-9f8632",
+ "name": "2027 DINOTAENG Run 呆萌町主題路跑 臺中場",
+ "sport": "running",
+ "startDate": "2027-01-10",
+ "venue": {
+  "name": "台中都會公園",
+  "city": "臺中市"
+ },
+ "distances": [
+  "3K"
+ ],
+ "organizer": "樂恩仕股份有限公司",
+ "registration": {
+  "opensAt": "2026-08-28T00:00:00+08:00",
+  "closesAt": "2026-09-27T23:59:59+08:00"
+ },
+ "officialUrl": "https://dinotaeng-run.com.tw/",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "NOWnews",
+   "url": "https://www.nownews.com/news/6867278",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
+  },
+  {
+   "name": "輕旅行",
+   "url": "https://travel.yam.com/article/140842",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
+  }
+ ]
+}

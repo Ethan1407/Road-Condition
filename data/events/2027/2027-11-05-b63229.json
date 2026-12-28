@@ -1,0 +1,35 @@
+{
+ "id": "2027-11-05-b63229",
+ "name": "第14屆 北高360",
+ "sport": "cycling",
+ "startDate": "2027-11-05",
+ "endDate": "2027-11-06",
+ "startTime": "22:00",
+ "venue": {
+  "name": "八里區水仙溪橋",
+  "city": "新北市"
+ },
+ "distances": [
+  "360K"
+ ],
+ "organizer": "台灣自行車協會",
+ "registration": {
+  "opensAt": "2026-11-18T00:00:00+08:00",
+  "closesAt": "2027-06-30T23:59:59+08:00"
+ },
+ "officialUrl": "https://twbike.org/activity/?act=data&id=420&ptype=0",
+ "status": "scheduled",
+ "closureStatus": "none",
+ "sources": [
+  {
+   "name": "台灣自行車協會",
+   "url": "https://twbike.org/activity/?act=data&id=420&ptype=0",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
+  },
+  {
+   "name": "台灣自行車協會",
+   "url": "https://twbike.org/activity/?act=data&id=421&ptype=0",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "id": "2027-03-20-8e02af",
+ "name": "2027 萬眾騎BIKE",
+ "sport": "cycling",
+ "startDate": "2027-03-20",
+ "startTime": "07:00",
+ "venue": {
+  "name": "神岡區社口萬興宮",
+  "city": "臺中市"
+ },
+ "distances": [
+  "95K"
+ ],
+ "registration": {
+  "url": "https://lohasnet.tw/Folkbiking2027/",
+  "opensAt": "2026-10-20T11:00:00+08:00",
+  "closesAt": "2027-01-17T23:59:59+08:00"
+ },
+ "officialUrl": "https://lohasnet.tw/Folkbiking2027/",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "樂活報名網",
+   "url": "https://lohasnet.tw/Folkbiking2027/",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
+  }
+ ]
+}

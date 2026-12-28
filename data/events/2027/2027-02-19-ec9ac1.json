@@ -3,8 +3,10 @@
  "name": "2027 臺北超級馬拉松",
  "sport": "running",
  "startDate": "2027-02-19",
+ "endDate": "2027-02-21",
+ "startTime": "15:00",
  "venue": {
-  "name": "中山區新生公園",
+  "name": "花博公園新生園區（新生三館週邊）",
   "city": "臺北市"
  },
  "distances": [
@@ -12,9 +14,11 @@
   "24H",
   "12H",
   "6H",
+  "100英里",
   "100K",
-  "5H接力",
-  "50K"
+  "50英里",
+  "50K",
+  "5H接力"
  ],
  "organizer": "社團法人中華民國超級馬拉松運動協會",
  "registration": {
@@ -28,6 +32,11 @@
    "name": "跑者廣場全國賽會",
    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
    "fetchedAt": "2026-12-27T19:31:53+08:00"
+  },
+  {
+   "name": "主辦單位競賽辦法",
+   "url": "https://docs.google.com/document/d/1Du8JJ7a_dLXmnDqOepRKI51mcSp7Ml_f6P1bhN1xO0s/edit",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
   }
  ]
 }

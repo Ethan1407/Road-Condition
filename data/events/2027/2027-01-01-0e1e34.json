@@ -1,0 +1,21 @@
+{
+ "id": "2027-01-01-0e1e34",
+ "name": "116年臺北市元旦升旗路跑",
+ "sport": "running",
+ "startDate": "2027-01-01",
+ "venue": {
+  "name": "仁愛路四段、市政府周邊",
+  "city": "臺北市"
+ },
+ "distances": [],
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "CT Yeh 賽事表",
+   "url": "https://ctyeh.com/cycling-events/346",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "id": "2027-05-08-310520",
+ "name": "2027 航海王 ONE PIECE RUN 艾爾帕布冒險篇 新北場",
+ "sport": "running",
+ "startDate": "2027-05-08",
+ "venue": {
+  "name": "三重區水漾公園",
+  "city": "新北市"
+ },
+ "distances": [
+  "3.5K"
+ ],
+ "organizer": "展逸國際企業股份有限公司",
+ "registration": {
+  "closesAt": "2027-02-12T23:59:59+08:00"
+ },
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "NOWnews",
+   "url": "https://www.nownews.com/news/6895088",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
+  },
+  {
+   "name": "CT Yeh 賽事表",
+   "url": "https://ctyeh.com/cycling-events/417",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
+  }
+ ]
+}

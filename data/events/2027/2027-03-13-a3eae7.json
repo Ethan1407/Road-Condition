@@ -1,0 +1,25 @@
+{
+ "id": "2027-03-13-a3eae7",
+ "name": "第三屆 谷關雪見硬漢200K限時挑戰賽",
+ "sport": "cycling",
+ "startDate": "2027-03-13",
+ "venue": {
+  "name": "谷關、雪見（集合地點未公布）",
+  "city": "臺中市"
+ },
+ "distances": [
+  "200K"
+ ],
+ "organizer": "台灣瘋系列自行車協會中區分會",
+ "registration": {},
+ "officialUrl": "https://www.lovbitw.com/",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "瘋系列中區分會行事曆",
+   "url": "https://www.lovbitw.com/",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
+  }
+ ]
+}

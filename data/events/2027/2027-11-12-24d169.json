@@ -1,0 +1,30 @@
+{
+ "id": "2027-11-12-24d169",
+ "name": "2027 TBA 北高360極限認證",
+ "sport": "cycling",
+ "startDate": "2027-11-12",
+ "endDate": "2027-11-13",
+ "startTime": "23:00",
+ "venue": {
+  "name": "八里區訊塘廣場（廖添丁廟）",
+  "city": "新北市"
+ },
+ "distances": [
+  "360K"
+ ],
+ "organizer": "中華民國自行車協會",
+ "registration": {
+  "opensAt": "2026-12-03T12:00:00+08:00",
+  "closesAt": "2027-07-15T23:59:59+08:00"
+ },
+ "officialUrl": "https://taiwanbike.org/index.php/710-2027-360-1",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "中華民國自行車協會",
+   "url": "https://taiwanbike.org/index.php/710-2027-360-1",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
+  }
+ ]
+}

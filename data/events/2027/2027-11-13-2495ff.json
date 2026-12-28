@@ -1,0 +1,30 @@
+{
+ "id": "2027-11-13-2495ff",
+ "name": "2027 TBA 雙塔520極限認證",
+ "sport": "cycling",
+ "startDate": "2027-11-13",
+ "endDate": "2027-11-14",
+ "startTime": "00:00",
+ "venue": {
+  "name": "石門區楓林橋（富貴角）",
+  "city": "新北市"
+ },
+ "distances": [
+  "520K"
+ ],
+ "organizer": "中華民國自行車協會",
+ "registration": {
+  "opensAt": "2026-12-03T12:00:00+08:00",
+  "closesAt": "2027-07-15T23:59:59+08:00"
+ },
+ "officialUrl": "https://taiwanbike.org/index.php/715-2027-520-1",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "中華民國自行車協會",
+   "url": "https://taiwanbike.org/index.php/715-2027-520-1",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
+  }
+ ]
+}

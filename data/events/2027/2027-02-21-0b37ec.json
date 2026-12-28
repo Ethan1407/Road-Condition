@@ -1,0 +1,31 @@
+{
+ "id": "2027-02-21-0b37ec",
+ "name": "116年全國中等學校暨國小自由車公路錦標賽",
+ "sport": "cycling",
+ "startDate": "2027-02-21",
+ "endDate": "2027-02-22",
+ "venue": {
+  "name": "屏東市堤防路、環嘉公路",
+  "city": "屏東縣"
+ },
+ "distances": [],
+ "organizer": "中華民國自由車協會",
+ "registration": {
+  "closesAt": "2027-01-22T23:59:59+08:00"
+ },
+ "officialUrl": "https://cycling.org.tw/2026/11/25/",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "中華民國自由車協會公告",
+   "url": "https://cycling.org.tw/2026/11/25/",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
+  },
+  {
+   "name": "CT Yeh 賽事表",
+   "url": "https://ctyeh.com/cycling-events/378",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
+  }
+ ]
+}

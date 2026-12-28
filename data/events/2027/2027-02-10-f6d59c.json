@@ -16,8 +16,8 @@
  "organizer": "真武山受玄宮",
  "registration": {
   "url": "https://www.focusline.com.tw/270210JS",
-  "opensAt": "2026-12-05T00:00:00+08:00",
-  "closesAt": "2027-01-15T23:59:59+08:00"
+  "opensAt": "2026-12-05T12:00:00+08:00",
+  "closesAt": "2026-12-31T23:59:59+08:00"
  },
  "status": "scheduled",
  "closureStatus": "not_announced",
@@ -31,6 +31,11 @@
    "name": "報名頁（FocusLine）",
    "url": "https://www.focusline.com.tw/270210JS",
    "fetchedAt": "2026-12-28T18:00:00+08:00"
+  },
+  {
+   "name": "主辦單位活動路線",
+   "url": "https://www.focusline.com.tw/270210JS/3991",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
   }
  ]
 }

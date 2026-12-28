@@ -2,7 +2,7 @@
  "id": "2027-02-27-71dace",
  "name": "2027 臺北長跑扶輪社長明賞超馬盃50公里挑戰賽",
  "sport": "running",
- "startDate": "2027-02-27",
+ "startDate": "2027-02-28",
  "startTime": "06:00",
  "venue": {
   "name": "松山區臺北田徑場",
@@ -18,12 +18,17 @@
   "closesAt": "2026-12-31T23:59:59+08:00"
  },
  "status": "scheduled",
- "closureStatus": "not_announced",
+ "closureStatus": "none",
  "sources": [
   {
    "name": "跑者廣場全國賽會",
    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
    "fetchedAt": "2026-12-27T19:31:53+08:00"
+  },
+  {
+   "name": "獎金獵人：賽事簡章",
+   "url": "https://bhuntr.com/tw/competitions/l8mt6nw4upzknxu54i",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
   }
  ]
 }

@@ -1,0 +1,21 @@
+{
+ "id": "2027-04-17-9596c6",
+ "name": "2027 INFINITY TAIWAN 系列賽 雲嘉南霸天・濱海三城霸途首輪【鳳獅】",
+ "sport": "cycling",
+ "startDate": "2027-04-17",
+ "venue": {
+  "name": "地點詳見主辦單位公告",
+  "city": "臺南市"
+ },
+ "distances": [],
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "CT Yeh 賽事表",
+   "url": "https://ctyeh.com/cycling-events/419",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
+  }
+ ]
+}

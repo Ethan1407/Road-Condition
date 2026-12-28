@@ -106,3 +106,8 @@ robots.txt 逐一查過；條款只做關鍵字掃描，沒有看到明文禁止
 | [臺北馬拉松官網：路口時間表](https://www.taipeicitymarathon.com/intersectiontrafficcontrol.php) | 路線和跑者通過時間 |
 | [NOWnews：馬拉松交通管制整理](https://www.nownews.com/news/6901601) | 各行政區的封閉時段 |
 | [臺北市水利處新聞稿](https://heo.gov.taipei/News.aspx?n=1FE45A3FEA3D194E&sms=72544237BBE4C5F6) | 河濱施工附圖、疏散門關閉和開啟時間（同一場颱風會分成好幾則，標題含「開啟」） |
+| [真武山超馬：活動路線](https://www.focusline.com.tw/270210JS/3991) | 真武山翡翠水庫超馬路線和時間 |
+| [臺北超馬競賽辦法](https://docs.google.com/document/d/1Du8JJ7a_dLXmnDqOepRKI51mcSp7Ml_f6P1bhN1xO0s/edit) | 臺北超馬賽道和起跑、結束時間 |
+| [新北觀旅局：平溪天燈節](https://newtaipei.travel/zh-tw/news/detail/4038) | 2027 年日期和地點 |
+| [CT Yeh 賽事表](https://ctyeh.com/cycling-events) | 比對漏收的活動（日期要再到主辦單位頁面核對） |
+| [台灣自行車協會](https://twbike.org/)、[中華民國自行車協會](https://taiwanbike.org/)、[瘋系列](https://mad.madbackclub.tw/) | 長距離自行車活動日期、起點、是否有管制 |

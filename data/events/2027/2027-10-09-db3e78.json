@@ -1,0 +1,26 @@
+{
+ "id": "2027-10-09-db3e78",
+ "name": "2027 第八屆瘋系列中雙塔",
+ "sport": "cycling",
+ "startDate": "2027-10-09",
+ "endDate": "2027-10-11",
+ "venue": {
+  "name": "石門區富貴角燈塔",
+  "city": "新北市"
+ },
+ "distances": [
+  "745K"
+ ],
+ "organizer": "台灣瘋系列自行車協會",
+ "registration": {},
+ "officialUrl": "https://mad.madbackclub.tw/2027%E7%AC%AC%E5%85%AB%E5%B1%86%E4%B8%AD%E9%9B%99%E5%A1%94",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "瘋系列官網",
+   "url": "https://mad.madbackclub.tw/2027%E7%AC%AC%E5%85%AB%E5%B1%86%E4%B8%AD%E9%9B%99%E5%A1%94",
+   "fetchedAt": "2026-12-28T20:00:00+08:00"
+  }
+ ]
+}
