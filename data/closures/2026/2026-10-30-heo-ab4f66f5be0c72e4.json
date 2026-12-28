@@ -1,0 +1,52 @@
+{
+ "id": "2026-10-30-heo-ab4f66f5be0c72e4",
+ "title": "基隆河左岸新生高架橋至中山橋間自行車道 11/2-3 因施工封閉",
+ "category": "riverside",
+ "status": "confirmed",
+ "basis": "government",
+ "severity": "partial",
+ "bicycleAccess": "unknown",
+ "windows": [
+  {
+   "start": "2026-11-02T22:00:00+08:00",
+   "end": "2026-11-03T18:00:00+08:00"
+  }
+ ],
+ "segments": [
+  {
+   "name": "基隆河左岸新生高架橋至中山橋間自行車道 11/2-3 因施工封閉",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [121.52717,25.07208],
+     [121.52697,25.07208],
+     [121.5269,25.07209],
+     [121.5255,25.07269],
+     [121.52538,25.07277],
+     [121.5253,25.07284],
+     [121.52523,25.07292],
+     [121.52465,25.0738]
+    ]
+   },
+   "extent": "exact",
+   "level": "riverside",
+   "direction": "unknown"
+  }
+ ],
+ "city": [
+  "taipei"
+ ],
+ "sources": [
+  {
+   "name": "臺北市水利處",
+   "url": "https://heo.gov.taipei/News_Content.aspx?n=1FE45A3FEA3D194E&sms=72544237BBE4C5F6&s=AB4F66F5BE0C72E4",
+   "publishedAt": "2026-10-30",
+   "fetchedAt": "2026-12-27T21:49:27+08:00",
+   "readFrom": [
+    "text"
+   ]
+  }
+ ],
+ "verification": "verified",
+ "verifiedAt": "2026-12-28T14:35:00+08:00"
+}
