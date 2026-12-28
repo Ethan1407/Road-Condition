@@ -41,6 +41,12 @@ describe("資料集", () => {
     expect(load().closures[0]!.eventId).toBeUndefined();
   });
   it("缺縣市的活動草稿不會讓預覽失敗，只是不顯示", () => { put("drafts/events", event({ venue: { name: "待公布" } })); expect(load(true).events).toEqual([]); });
+  it("橫跨 4 個月以上的封路只放在 open.json，月份仍然列出", () => {
+    put("closures", closure()); const d = load(), base = d.closures[0]!, mk = (id: string, end: string) => ({ ...base, id, windows: [{ start: "2027-01-05T08:00:00+08:00", end }], segments: base.segments.map((g) => ({ ...g, windows: undefined })), daily: undefined, supersedes: undefined });
+    const s = split({ ...d, closures: [mk("a-long", "2027-04-05T18:00:00+08:00"), mk("a-short", "2027-02-05T18:00:00+08:00")] as never });
+    expect(s.open.map((c) => c.id)).toEqual(["a-long"]); expect(s.index.closureMonths).toEqual(["2027-01", "2027-02", "2027-03", "2027-04"]);
+    expect(Object.values(s.closures).map((v) => v.map((c) => c.id))).toEqual([["a-short"], ["a-short"], [], []]);
+  });
   it("依月份切分，被取代的不輸出", () => {
     put("closures", closure({ id: "test-old" })); put("closures", closure({ id: "test-new", supersedes: ["test-old"] })); put("events", event());
     const s = split(load());
@@ -58,7 +64,7 @@ describe("資料集", () => {
       const env = { ...process.env, VERCEL: "" }, run = (...a: string[]) => execFileSync(process.execPath, [path.resolve("scripts/build-data.ts"), ...a], { cwd, env });
       const names = () => list(path.join(cwd, "public/data")).map((f) => path.basename(f)).sort();
       run("--drafts"); expect(names()).toContain("sample.ics");
-      run(); expect(names()).toEqual(["event-roads.json", "index.json", "open.json"]);
+      run(); expect(names()).toEqual(["event-roads.json", "event-sites.json", "index.json", "open.json"]);
     } finally { for (const f of list(cwd)) fs.unlinkSync(f); execFileSync(process.execPath, ["-e", "const fs=require('fs');const r=d=>{for(const x of fs.readdirSync(d))r(d+'/'+x);fs.rmdirSync(d)};r(process.argv[1])", cwd]); }
   });
 });

@@ -1,0 +1,27 @@
+{
+ "id": "2026-08-29-c954d3",
+ "name": "2026 美麗金山路跑",
+ "sport": "running",
+ "startDate": "2026-08-29",
+ "startTime": "15:30",
+ "venue": {
+  "name": "磺港漁港",
+  "city": "新北市"
+ },
+ "distances": [
+  "10K",
+  "3K"
+ ],
+ "organizer": "新北市金山區公所",
+ "registration": {},
+ "officialUrl": "https://www.ntpc.gov.tw/ch/home.jsp?id=28&dataserno=202605250023",
+ "status": "scheduled",
+ "closureStatus": "estimated",
+ "sources": [
+  {
+   "name": "聯合新聞網",
+   "url": "https://udn.com/news/story/7323/9722055",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

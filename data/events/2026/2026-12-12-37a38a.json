@@ -1,0 +1,25 @@
+{
+ "id": "2026-12-12-37a38a",
+ "name": "2026 tigerrun 台灣虎航路跑",
+ "sport": "running",
+ "startDate": "2026-12-12",
+ "venue": {
+  "name": "大佳河濱公園",
+  "city": "臺北市"
+ },
+ "distances": [
+  "10K",
+  "3.5K"
+ ],
+ "organizer": "台灣虎航",
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "announced",
+ "sources": [
+  {
+   "name": "經濟日報",
+   "url": "https://money.udn.com/money/story/5612/9526255",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

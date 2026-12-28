@@ -1,0 +1,28 @@
+{
+ "id": "2026-12-19-aa7e7f",
+ "name": "2026 北宜公路超級馬拉松",
+ "sport": "running",
+ "startDate": "2026-12-19",
+ "startTime": "07:30",
+ "venue": {
+  "name": "新店國小",
+  "city": "新北市"
+ },
+ "distances": [
+  "55K",
+  "27K",
+  "8K"
+ ],
+ "organizer": "中華民國超級馬拉松運動協會",
+ "registration": {},
+ "officialUrl": "https://www.ctau.org.tw/news/2026-12-19-%e5%8c%97%e5%ae%9c%e5%85%ac%e8%b7%af%e8%b6%85%e7%b4%9a%e9%a6%ac%e6%8b%89%e6%9d%be/",
+ "status": "scheduled",
+ "closureStatus": "none",
+ "sources": [
+  {
+   "name": "中華民國超級馬拉松運動協會（簡章寫全程沒有交通管制）",
+   "url": "https://www.ctau.org.tw/news/2026-12-19-%e5%8c%97%e5%ae%9c%e5%85%ac%e8%b7%af%e8%b6%85%e7%b4%9a%e9%a6%ac%e6%8b%89%e6%9d%be/",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

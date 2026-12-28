@@ -1,0 +1,24 @@
+{
+ "id": "2026-12-13-89000c",
+ "name": "第一屆淡水河正念悠遊跑",
+ "sport": "running",
+ "startDate": "2026-12-13",
+ "venue": {
+  "name": "成蘆橋下",
+  "city": "新北市"
+ },
+ "distances": [
+  "10K",
+  "5K"
+ ],
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "馬拉松世界",
+   "url": "https://www.marathonsworld.com/artapp/racedetail.php?rid=24639",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

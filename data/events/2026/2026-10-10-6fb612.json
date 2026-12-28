@@ -1,0 +1,22 @@
+{
+ "id": "2026-10-10-6fb612",
+ "name": "2026 盲人環臺公益路跑熱身賽",
+ "sport": "running",
+ "startDate": "2026-10-10",
+ "venue": {
+  "name": "溪山實驗國民小學",
+  "city": "臺北市"
+ },
+ "distances": [],
+ "organizer": "台灣盲人環台為公益而跑協會",
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "EventGo",
+   "url": "https://eventgo.tw/event/4413b347-a214-4985-a7de-e4e631e111e3",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

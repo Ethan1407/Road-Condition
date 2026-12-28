@@ -1,0 +1,26 @@
+{
+ "id": "2026-10-31-47c62a",
+ "name": "2026 Let's Run 空英1919路跑",
+ "sport": "running",
+ "startDate": "2026-10-31",
+ "startTime": "15:30",
+ "venue": {
+  "name": "碧潭東岸廣場",
+  "city": "新北市"
+ },
+ "distances": [
+  "11K",
+  "6K"
+ ],
+ "registration": {},
+ "officialUrl": "https://www.letsrun.tw/2026/index.html",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "主辦官方網站",
+   "url": "https://www.letsrun.tw/2026/index.html",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "id": "2026-08-29-1751a3",
+ "name": "楓之谷路跑（新北場，夜跑）",
+ "sport": "running",
+ "startDate": "2026-08-29",
+ "startTime": "18:00",
+ "venue": {
+  "name": "新北大都會公園（近熊猴森樂園草坪）",
+  "city": "新北市"
+ },
+ "distances": [
+  "5K"
+ ],
+ "organizer": "全統運動用品股份有限公司",
+ "registration": {},
+ "officialUrl": "https://www.ctrun.com.tw/Activity/?EventMain_ID=304",
+ "status": "scheduled",
+ "closureStatus": "estimated",
+ "sources": [
+  {
+   "name": "全統運動報名網",
+   "url": "https://www.ctrun.com.tw/Activity/?EventMain_ID=304",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

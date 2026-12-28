@@ -1,0 +1,27 @@
+{
+ "id": "2026-11-29-90c36a",
+ "name": "2026 Garmin Run 馬拉松系列賽（臺北站）",
+ "sport": "running",
+ "startDate": "2026-11-29",
+ "startTime": "05:00",
+ "venue": {
+  "name": "大佳河濱公園8號水門",
+  "city": "臺北市"
+ },
+ "distances": [
+  "21K",
+  "10K",
+  "5K"
+ ],
+ "organizer": "Garmin",
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "estimated",
+ "sources": [
+  {
+   "name": "EventGo",
+   "url": "https://eventgo.tw/event/2d24ee40-7bc2-460e-a47a-98ab30e3fd1e",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

@@ -1,11 +1,11 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import type { FeatureCollection, Position } from "geojson";
 import type { GeoJSONSource, Map as MlMap, LayerSpecification } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { ActiveClosure } from "../lib/closures.ts";
 import type { LiveItem } from "../lib/live-types.ts";
-import { animate, createMap } from "../lib/map.ts";
+import { animate, createMap, type Created } from "../lib/map.ts";
 
 const COLOR = { full: "#c62828", partial: "#d9730d", estimated: "#b85a00", live: "#6b3fa0" };
 const LABEL = { full: "全線封閉", partial: "部分管制", estimated: "推測", live: "即時" };
@@ -60,18 +60,18 @@ const LAYERS = [
 
 const NO_LIVE: LiveItem[] = [];
 const toPoints = (live: LiveItem[], selected: string | null): FeatureCollection => ({ type: "FeatureCollection", features: live.flatMap((i) => (i.point ? [{ type: "Feature" as const, geometry: { type: "Point" as const, coordinates: i.point }, properties: { id: i.id, label: i.end ? "即時封閉" : "即時通報", selected: i.id === selected } }] : [])) });
-type Props = { items: ActiveClosure[]; /** 即時封閉的代表點 */ live?: LiveItem[]; selected?: string | null; onSelect?: (id: string) => void; /** 改變時把地圖移到選到的封路 */ focus?: string | null; fitAll?: boolean; embedded?: boolean; label: string };
+type Props = { items: ActiveClosure[]; /** 即時封閉的代表點 */ live?: LiveItem[]; selected?: string | null; onSelect?: (id: string) => void; /** 改變時把地圖移到選到的封路 */ focus?: string | null; fitAll?: boolean; /** 搜尋到的地名：移過去並放標記 */ place?: { name: string; at: [number, number]; zoom: number } | null; /** 目前畫面中心，給搜尋排序用 */ centerRef?: RefObject<(() => [number, number] | undefined) | null>; embedded?: boolean; label: string };
 
-export function ClosureMap({ items, live = NO_LIVE, selected = null, onSelect, focus = null, fitAll = false, embedded = false, label }: Props) {
-  const box = useRef<HTMLDivElement>(null), map = useRef<MlMap | null>(null), latest = useRef({ items, live, selected, onSelect });
+export function ClosureMap({ items, live = NO_LIVE, selected = null, onSelect, focus = null, fitAll = false, place = null, centerRef, embedded = false, label }: Props) {
+  const box = useRef<HTMLDivElement>(null), map = useRef<MlMap | null>(null), pin = useRef<Created["marker"] | null>(null), latest = useRef({ items, live, selected, onSelect });
   const [ready, setReady] = useState(false), [problem, setProblem] = useState<string | null>(null);
   useEffect(() => { latest.current = { items, live, selected, onSelect }; });
 
   useEffect(() => {
     let dead = false, m: MlMap | undefined;
-    void createMap(box.current!, label, { cooperativeGestures: embedded, fitBoundsOptions: { padding: embedded ? 0 : { top: 0, left: 0, right: 0, bottom: box.current!.clientWidth > 700 ? 130 : 0 } } }).then(({ map: created }) => {
+    void createMap(box.current!, label, { cooperativeGestures: embedded, fitBoundsOptions: { padding: embedded ? 0 : { top: 0, left: 0, right: 0, bottom: box.current!.clientWidth > 700 ? 130 : 0 } } }).then(({ map: created, marker }) => {
       if (dead) { created.remove(); return; }
-      m = created; map.current = m;
+      m = created; map.current = m; pin.current = marker;
       m.on("error", () => { if (m && !m.isStyleLoaded() && !m.getSource("closures")) setProblem("底圖目前無法載入，封路清單仍可使用。"); });
       m.once("style.load", () => { // 不等圖磚載完：一片卡住時也要看得到路線
         if (!m || dead) return;
@@ -116,6 +116,19 @@ export function ClosureMap({ items, live = NO_LIVE, selected = null, onSelect, f
     const m = map.current;
     if (b && m) m.fitBounds(b, { padding: paddingFor(m.getContainer(), embedded), maxZoom: 15.5, animate: animate() });
   }, [ready, target, has, focus, embedded]);
+
+  useEffect(() => {
+    if (!centerRef) return;
+    centerRef.current = () => { const c = map.current?.getCenter(); return c ? [c.lng, c.lat] : undefined; };
+    return () => { centerRef.current = null; };
+  }, [centerRef]);
+  useEffect(() => {
+    const m = map.current; if (!ready || !place || !m || !pin.current) return;
+    const el = document.createElement("div"); el.className = "place-pin"; const text = document.createElement("span"); text.textContent = place.name; el.append(text);
+    const mark = pin.current({ element: el, anchor: "bottom" }).setLngLat(place.at).addTo(m);
+    m.easeTo({ center: place.at, zoom: place.zoom, animate: animate() });
+    return () => { mark.remove(); };
+  }, [ready, place]);
 
   return (
     <div className="map" data-ready={ready || undefined}>

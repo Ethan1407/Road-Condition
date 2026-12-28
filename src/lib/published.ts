@@ -1,12 +1,20 @@
 // 讀取 build-data 產生的檔案。只在伺服器元件使用。
 import fs from "node:fs";
+import { firstItem, type FirstItem } from "./closure-text.ts";
+import { activeBetween, RANGES } from "./closures.ts";
 import type { DataIndex } from "./dataset.ts";
 import type { Closure, SportsEvent } from "./schema.ts";
+import { addDays, today } from "./time.ts";
 const read = <T,>(f: string): T => JSON.parse(fs.readFileSync(process.env.NODE_ENV === "development" && process.env.DATA_OUT ? `${/* turbopackIgnore: true */ process.cwd()}/${process.env.DATA_OUT}/${f}` : `${process.cwd()}/public/data/${f}`, "utf8")) as T;
 export const publishedIndex = () => read<DataIndex>("index.json");
 export const publishedEvents = () => publishedIndex().eventMonths.flatMap((m) => read<SportsEvent[]>(`events/${m}.json`));
-export function publishedClosures(eventId: string): Closure[] {
+export const publishedClosures = (eventId: string) => allClosures().filter((c) => c.eventId === eventId);
+export function allClosures(): Closure[] {
   const files = [...publishedIndex().closureMonths.map((m) => `closures/${m}.json`), "closures/open.json"];
-  const all = files.flatMap((f) => read<Closure[]>(f)).filter((c) => c.eventId === eventId);
+  const all = files.flatMap((f) => read<Closure[]>(f));
   return [...new Map(all.map((c) => [c.id, c])).values()]; // 跨月的封路會出現在兩個檔案
+}
+/** 建置當下起，未來半年的前幾筆封路 */
+export function firstClosures(now = Date.now()): FirstItem[] {
+  return activeBetween(allClosures().filter((c) => c.verification === "verified"), now, addDays(today(now), RANGES.half[1] - 1)).slice(0, 5).map(firstItem);
 }

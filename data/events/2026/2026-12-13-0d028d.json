@@ -1,0 +1,26 @@
+{
+ "id": "2026-12-13-0d028d",
+ "name": "新北市萬金石馬拉松系列活動 Run The Beats",
+ "sport": "running",
+ "startDate": "2026-12-13",
+ "startTime": "14:30",
+ "venue": {
+  "name": "新北大都會公園三重捷運站外廣場",
+  "city": "新北市"
+ },
+ "distances": [
+  "5.8K"
+ ],
+ "organizer": "新北市政府體育局",
+ "registration": {},
+ "officialUrl": "https://www.accupass.com/event/2611160827158726375470",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "ACCUPASS",
+   "url": "https://www.accupass.com/event/2611160827158726375470",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

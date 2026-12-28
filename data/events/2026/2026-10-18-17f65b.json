@@ -1,0 +1,28 @@
+{
+ "id": "2026-10-18-17f65b",
+ "name": "2026 POCARI SWEAT RUN 寶礦力路跑",
+ "sport": "running",
+ "startDate": "2026-10-18",
+ "startTime": "06:00",
+ "venue": {
+  "name": "大佳河濱公園蛋型廣場",
+  "city": "臺北市"
+ },
+ "distances": [
+  "21K",
+  "10K",
+  "4K"
+ ],
+ "organizer": "金車大塚股份有限公司",
+ "registration": {},
+ "officialUrl": "https://psr2026.pocari.com.tw/",
+ "status": "scheduled",
+ "closureStatus": "estimated",
+ "sources": [
+  {
+   "name": "寶礦力路跑官方網站",
+   "url": "https://psr2026.pocari.com.tw/",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

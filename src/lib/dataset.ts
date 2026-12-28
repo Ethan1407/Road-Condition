@@ -76,12 +76,14 @@ function check(closures: Closure[], events: SportsEvent[], errors: string[], all
 
 /** 每場活動封閉的路段，活動列表用 */
 export type EventRoads = Record<string, { name: string; windows: Window[] }[]>;
+/** 地圖上的封路要連去的活動官方網站 */
+export type EventSites = Record<string, string>;
 export type DataIndex = { closureMonths: string[]; eventMonths: string[]; updatedAt: string | null; drafts: boolean; sources: { name: string; fetchedAt: string }[] };
-/** 切成每月一檔。沒有結束日的封路獨立成 open.json，任何月份都一起載入。 */
+/** 切成每月一檔。沒有結束日、或橫跨 4 個月以上的封路（例如假日常態管制）放在 open.json，任何月份都一起載入，才不會每個月重複下載。 */
 export function split(d: Dataset) {
   const closures: Record<string, Closure[]> = {}, open: Closure[] = [], events: Record<string, SportsEvent[]> = {};
   const replaced = new Set(d.closures.filter((c) => c.status !== "cancelled").flatMap((c) => c.supersedes ?? []));
-  for (const c of d.closures) { if (c.status === "cancelled" || replaced.has(c.id)) continue; const m = monthsOf(c); if (m.openFrom) open.push(c); else for (const k of m.months) if (k >= HISTORY_START.slice(0, 7)) (closures[k] ??= []).push(c); }
+  for (const c of d.closures) { if (c.status === "cancelled" || replaced.has(c.id)) continue; const m = monthsOf(c); const long = m.months.length >= 4; if (m.openFrom || long) open.push(c); if (!m.openFrom) for (const k of m.months) if (k >= HISTORY_START.slice(0, 7)) { const list = (closures[k] ??= []); if (!long) list.push(c); } }
   for (const e of d.events) (events[e.startDate.slice(0, 7)] ??= []).push(e);
   const roads: EventRoads = {};
   for (const c of d.closures) if (c.eventId && c.status !== "cancelled" && !replaced.has(c.id)) for (const s of c.segments) {
@@ -94,5 +96,5 @@ export function split(d: Dataset) {
     closureMonths: Object.keys(closures).sort(), eventMonths: Object.keys(events).sort(),
     updatedAt: [...src.values()].sort().at(-1) ?? null, drafts: d.draftIds.length > 0, sources: [...src].map(([name, fetchedAt]) => ({ name, fetchedAt })),
   };
-  return { closures, open, events, index, roads };
+  return { closures, open, events, index, roads, sites: Object.fromEntries(d.events.flatMap((e) => { const u = e.officialUrl ?? e.registration.url; return roads[e.id] && u ? [[e.id, u]] : []; })) as EventSites };
 }

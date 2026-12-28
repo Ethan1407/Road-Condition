@@ -3,6 +3,7 @@
  "name": "新北市耶誕馬拉松接力賽",
  "sport": "running",
  "startDate": "2026-12-06",
+ "startTime": "05:30",
  "venue": {
   "name": "新北市民廣場",
   "city": "新北市"
@@ -10,11 +11,11 @@
  "distances": [
   "約 24.7 公里接力"
  ],
+ "organizer": "新北市政府觀光旅遊局",
  "registration": {},
+ "officialUrl": "https://www.ctrun.com.tw/Activity?EventMain_ID=352",
  "status": "scheduled",
  "closureStatus": "announced",
- "startTime": "05:30",
- "organizer": "新北市政府觀光旅遊局",
  "sources": [
   {
    "name": "自由時報（轉載新北市觀光旅遊局資訊）",

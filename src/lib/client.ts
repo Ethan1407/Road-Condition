@@ -1,8 +1,9 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import type { DataIndex, EventRoads } from "./dataset.ts";
+import type { DataIndex, EventRoads, EventSites } from "./dataset.ts";
 import { freshLive, LIVE, RADIO, type LiveAll } from "./live-types.ts";
+import { indexPlaces, type PlaceFile, type PlaceIndex } from "./places.ts";
 import type { Closure, SportsEvent } from "./schema.ts";
 
 /** 練習模式改讀另一份資料，見 scripts/practice.ts */
@@ -18,10 +19,10 @@ function get<T>(file: string): Promise<T> {
   return p;
 }
 export const loadIndex = () => get<DataIndex>("index.json");
-/** 只載入所選月份，加上沒有結束日的封路 */
+/** 只載入所選月份，加上沒有結束日或橫跨很久的封路 */
 export async function loadClosures(month: string): Promise<Closure[]> {
-  const index = await loadIndex();
-  const [m, open] = await Promise.all([index.closureMonths.includes(month) ? get<Closure[]>(`closures/${month}.json`) : [], get<Closure[]>("closures/open.json")]);
+  const always = get<Closure[]>("closures/open.json"), index = await loadIndex(); // 兩個檔案同時抓
+  const [m, open] = await Promise.all([index.closureMonths.includes(month) ? get<Closure[]>(`closures/${month}.json`) : [], always]);
   return [...m, ...open];
 }
 export async function loadClosuresBetween(from: string, to: string): Promise<Closure[]> {
@@ -33,6 +34,10 @@ export async function loadEvents(pick: (month: string) => boolean): Promise<Spor
   return (await Promise.all(index.eventMonths.filter(pick).map((m) => get<SportsEvent[]>(`events/${m}.json`)))).flat();
 }
 
+/** 地名索引約 280 KB（壓縮後），點了搜尋框才下載 */
+let places: Promise<PlaceIndex> | null = null;
+export const loadPlaces = () => (places ??= fetch("/places.json").then(async (r) => { if (!r.ok) throw new Error(`places ${r.status}`); return indexPlaces((await r.json()) as PlaceFile); }).catch((e: unknown) => { places = null; throw e; }));
+export const loadEventSites = () => get<EventSites>("event-sites.json");
 export const loadEventRoads = () => get<EventRoads>("event-roads.json");
 
 export type Loaded<T> = { state: "loading" } | { state: "error"; retry: () => void } | { state: "ready"; data: T };

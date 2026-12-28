@@ -1,0 +1,26 @@
+{
+ "id": "2026-08-16-108fe2",
+ "name": "BUBBLE CHILL RUN 泡泡漫漫跑（新北場）",
+ "sport": "running",
+ "startDate": "2026-08-16",
+ "startTime": "07:30",
+ "venue": {
+  "name": "新北大都會公園（近熊猴森樂園草坪）",
+  "city": "新北市"
+ },
+ "distances": [
+  "3.5K"
+ ],
+ "organizer": "全統運動用品股份有限公司",
+ "registration": {},
+ "officialUrl": "https://www.ctrun.com.tw/Activity/?EventMain_ID=300",
+ "status": "scheduled",
+ "closureStatus": "estimated",
+ "sources": [
+  {
+   "name": "全統運動報名網",
+   "url": "https://www.ctrun.com.tw/Activity/?EventMain_ID=300",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

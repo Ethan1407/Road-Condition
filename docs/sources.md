@@ -118,3 +118,11 @@ robots.txt 逐一查過；條款只做關鍵字掃描，沒有看到明文禁止
 | [台新新光女子路跑](https://www.womenruntpe.com/info.php?location=taipei)、[微風鐵人賽](https://tstgroup.com.tw/?p=52677)、[臺北星光馬拉松](https://ironman.org.tw/index.php/171)、[鐵道馬拉松接力](https://newtaipei.travel/zh-tw/calendar/detail/4114) | 2027 年路線和時間 |
 | [台北城市路跑](https://taipeicityrun.com/traffic.html)、[NS RUN](https://www.nanshanrun.com/traffic-control.html) | 主辦單位交通管制圖 |
 | [長榮航空馬拉松](https://mypeoplevol.com/2026/local/117658)、[永慶盃](https://ctinews.com/news/items/JmxNdbG5W8)、[新北亞洲盃鐵三](https://n.yam.com/Article/20261001259564)、[石門水庫楓半馬](https://n.yam.com/Article/20261203563807) | 新聞轉載的政府管制公告 |
+| [全統運動報名網：各場路線圖](https://www.ctrun.com.tw/album) | 2026 下半年 12 場路線和時間 |
+| [樂活報名網：電器盃](https://lohasnet.tw/Dianqi2026/) | 路線圖 |
+| [樂活報名網：新屋魚米之鄉](https://lohasnet.tw/XinWuMarathon2026/) | 路線示意圖 |
+| [SUPERACE 黑馬半馬](https://www.superace-sport.com/article/view/563) | 路線圖 |
+| [寶礦力路跑](https://psr2026.pocari.com.tw/) | 路線文字 |
+| [自由時報：榮耀九三](https://news.ltn.com.tw/news/life/breakingnews/5576734) | 警方公布的路線 |
+| [PChome 轉載公共運輸處](https://news.pchome.com.tw/public/taipei/20261211/index-79697600081215126016.html) | 大佳園區 12/12 管制 |
+| [EventGo](https://eventgo.tw/) | 活動日期、地點和路線文字（人工查詢，沒有排程） |

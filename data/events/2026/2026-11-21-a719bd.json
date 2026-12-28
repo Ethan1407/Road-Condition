@@ -1,0 +1,27 @@
+{
+ "id": "2026-11-21-a719bd",
+ "name": "2026 臺北葡萄酒馬拉松",
+ "sport": "running",
+ "startDate": "2026-11-21",
+ "startTime": "13:30",
+ "venue": {
+  "name": "美堤河濱公園",
+  "city": "臺北市"
+ },
+ "distances": [
+  "21K",
+  "10K",
+  "5K"
+ ],
+ "organizer": "鸚鵡與葡萄股份有限公司",
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "EventGo",
+   "url": "https://eventgo.tw/event/6658c219-56f3-4e56-ae89-e99c4059d530",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

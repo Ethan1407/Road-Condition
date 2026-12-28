@@ -11,14 +11,44 @@ const mapReady = async (page: Page) => {
 };
 const count = (page: Page) => page.locator(".count");
 
-test("預設是臺北的今天，選日期會寫進網址", async ({ page }) => {
-  await page.goto("/");
+test("首頁直接列出未來半年的封路，篩選種類也不會離開", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/");
+  await expect(page.locator(".date-row strong")).toHaveText("12/27 到 6/27"); await expect(page.getByRole("button", { name: "接下來半年" })).toHaveAttribute("aria-pressed", "true"); await expect(count(page)).toContainText("接下來半年查到"); await expect(page.locator(".item").nth(10)).toBeAttached();
+  await page.getByRole("button", { name: "賽事", exact: true }).click(); await expect(page.locator(".date-row strong")).toHaveText("12/27 到 6/27");
+  await mapReady(page); await page.waitForTimeout(1500); await page.screenshot({ path: "test-results/shots/home-1440.png" });
+  await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(500); await page.screenshot({ path: "test-results/shots/home-390.png" });
+});
+test("封路項目可以到活動介紹和活動網站", async ({ page }) => {
+  await page.goto("/?date=2026-10-18"); const item = page.locator(".item", { hasText: "寶礦力路跑" }); await item.getByRole("button").first().click();
+  const site = item.getByRole("link", { name: /活動網站/ }); await expect(site).toHaveAttribute("href", "https://psr2026.pocari.com.tw/"); await expect(site).toHaveAttribute("target", "_blank"); await expect(site).toHaveAttribute("rel", /noopener/); await page.screenshot({ path: "test-results/shots/event-links.png" });
+  await item.getByRole("link", { name: "活動介紹" }).click(); await expect(page).toHaveURL(/\/events\/2026-10-18-/); await expect(page.locator("h1")).toContainText("寶礦力路跑");
+});
+test("搜尋地名：選了就移到那裡，鍵盤可操作，不送出輸入文字", async ({ page }) => {
+  const sent: string[] = []; page.on("request", (r) => sent.push(decodeURIComponent(r.url())));
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/"); await mapReady(page);
+  const box = page.getByRole("combobox", { name: "搜尋地名" }), list = page.getByRole("listbox", { name: "搜尋結果" }); expect(sent.some((u) => u.includes("places.json"))).toBe(false);
+  await box.fill("臺北101"); await expect(list.getByRole("option").first()).toContainText("台北101"); await page.waitForTimeout(300); await page.screenshot({ path: "test-results/shots/search-1440.png" });
+  await box.press("ArrowDown"); await expect(list.getByRole("option").nth(1)).toHaveAttribute("aria-selected", "true"); await box.press("ArrowUp"); await box.press("Enter");
+  await expect(list).toBeHidden(); const pin = page.locator(".place-pin"); await expect(pin).toHaveText("台北101"); await page.waitForTimeout(2500);
+  const m = (await page.locator(".map").boundingBox())!, p = (await pin.boundingBox())!; expect(Math.abs(p.x + p.width / 2 - (m.x + m.width / 2))).toBeLessThan(5); expect(Math.abs(p.y + p.height - (m.y + m.height / 2))).toBeLessThan(5);
+  await page.screenshot({ path: "test-results/shots/search-done-1440.png" }); expect(sent.filter((u) => u.includes("臺北101"))).toEqual([]);
+  await box.fill("沒有這個地方"); await expect(page.locator(".search-note")).toContainText("找不到這個地名"); await page.getByRole("button", { name: "清除搜尋" }).click(); await expect(pin).toHaveCount(0);
+  await page.setViewportSize({ width: 360, height: 740 }); await box.fill("板橋"); await expect(list.getByRole("option").first()).toBeVisible(); await page.screenshot({ path: "test-results/shots/search-360.png" });
+  const s = (await page.locator(".place-search").boundingBox())!, l = (await page.locator(".legend summary").boundingBox())!; expect(s.x).toBeGreaterThanOrEqual(l.x + l.width); // 結果不能被下方的清單蓋住
+  const last = list.getByRole("option").last(); await last.scrollIntoViewIfNeeded(); await last.click(); await expect(pin).toHaveCount(1);
+});
+test("地名資料載入失敗時說明並可重試", async ({ page }) => {
+  await page.route("**/places.json", (r) => r.abort()); await page.goto("/"); const box = page.getByRole("combobox", { name: "搜尋地名" }); await box.fill("板"); await expect(page.locator(".search-note")).toContainText("載入失敗");
+  await page.unroute("**/places.json"); await box.fill("板橋"); await expect(page.getByRole("option").first()).toBeVisible();
+});
+test("指定日期用臺北的今天，選日期會寫進網址", async ({ page }) => {
+  await page.goto("/?date=2026-12-27");
   await expect(page.locator(".date-row strong")).toHaveText("2026/12/27（日）");
   await page.getByLabel("選擇日期").fill("2027-01-02");
   await expect(page).toHaveURL(/date=2027-01-02/);
 });
 test("接下來一週、一個月、半年：列出路段，選日期會離開", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/");
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/?date=2026-12-27");
   const top = async (s: string) => (await page.locator(s).boundingBox())!.y;
   expect(await top(".date-row")).toBeLessThan(await top(".ranges")); expect(await top(".ranges")).toBeLessThan(await top(".cats"));
   const run = page.locator(".item", { hasText: "早安臺北" });
@@ -113,7 +143,7 @@ test("地圖和活動互相連結", async ({ page }) => {
   await page.getByLabel("搜尋名稱").fill("早安臺北"); const row = page.locator(".event-list > li").filter({ hasText: "早安臺北" });
   await row.getByRole("link", { name: "看封路" }).click();
   await expect(page.locator(".item[data-open]")).toHaveCount(1);
-  await page.locator(".item[data-open]").getByRole("link", { name: "看活動" }).click();
+  await page.locator(".item[data-open]").getByRole("link", { name: "活動介紹" }).click();
   await expect(page).toHaveURL(/\/events\/2027-good-morning-taipei/);
   await expect(page.locator(".mini-map .map[data-ready]")).toBeVisible({ timeout: 20_000 });
 });
@@ -167,18 +197,20 @@ for (const width of [360, 390, 768, 1440]) test(`寬度 ${width}：沒有橫向�
   }
   expect(errors).toEqual([]);
 });
-test("即時封閉只在看今天時出現，清單和地圖都有", async ({ page }) => {
+test("即時封閉只在日期從今天開始時出現，清單和地圖都有", async ({ page }) => {
   await live(page, { state: "ok", dataAt: "2026-12-27T09:52:00+08:00", items: [{ id: "live-1", title: "台7線 48K+0~50K+0 道路封閉", area: "桃園市 復興區", reason: "<b>邊坡落石</b>", kind: "阻斷", start: "2026-12-26T17:00:00+08:00", end: "2026-12-27T18:00:00+08:00", updatedAt: "2026-12-27T09:40:00+08:00", point: [121.4, 24.72] }] }, { ...quiet, items: [{ id: "pbs-9", title: "台9甲線 坍方或土石", area: "新店分局", reason: "台9甲線坍方", kind: "沒有寫明是否封閉", start: "2026-12-27T08:00:00+08:00", end: null, updatedAt: "2026-12-27T08:10:00+08:00", point: null }] });
   await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/"); const box = page.getByRole("region", { name: "即時狀況" });
+  // 首頁先看到封路清單，即時狀況收成一行並寫出則數
+  await expect(box.locator("summary")).toContainText("2 則通報"); await expect(box.getByRole("button", { name: /台7線/ })).toBeHidden(); await box.locator("summary").click(); await expect(box.getByRole("button", { name: /台7線/ })).toBeVisible(); await page.goto("/?date=2026-12-27");
   await expect(box).toContainText("即時資料，未經人工確認"); await expect(box).toContainText("省道資料時間 09:52"); await expect(box).toContainText("警廣最新一則通報 09:50"); await box.getByRole("button", { name: /台9甲線/ }).click(); await expect(box).toContainText("現在可能已經排除"); await expect(box).toContainText("沒有座標，地圖上沒有標示"); await expect(box).toContainText("12/26 17:00–12/27 18:00"); await expect(box).toContainText("水門：即時狀態目前無法取得");
   await box.getByRole("button", { name: /台7線/ }).click(); await expect(page).toHaveURL(/id=live-1/); await expect(box).toContainText("<b>邊坡落石</b>"); await expect(box).toContainText("只標代表點");
   await mapReady(page); await page.waitForTimeout(1500); await page.screenshot({ path: "test-results/shots/live-1440.png" });
   await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(500); await page.screenshot({ path: "test-results/shots/live-390.png" }); await page.setViewportSize({ width: 1440, height: 900 });
-  await page.getByLabel("選擇日期").fill("2026-12-28"); await expect(box).toHaveCount(0); await page.goto("/"); await page.getByRole("button", { name: "接下來一週" }).click(); await expect(box).toHaveCount(0);
+  await page.getByRole("button", { name: "接下來一週" }).click(); await expect(box).toHaveCount(1); await page.goto("/?date=2026-12-28"); await expect(count(page)).toBeVisible(); await expect(box).toHaveCount(0);
 });
 test("即時資料抓不到或過舊：明白說無法取得，一般封路照常顯示", async ({ page }) => {
   const box = page.getByRole("region", { name: "即時狀況" });
-  await live(page, { state: "unavailable" }); await page.goto("/"); await expect(box).toContainText("目前無法取得，不代表沒有封閉"); await expect(box).not.toContainText("沒有發布中的封閉"); await expect(box).toContainText("沒有坍方或道路中斷的通報"); await expect(count(page)).toBeVisible();
+  await live(page, { state: "unavailable" }); await page.goto("/"); await expect(box.locator("summary")).toContainText("部分資料目前無法取得"); await expect(box).toContainText("目前無法取得，不代表沒有封閉"); await expect(box).not.toContainText("沒有發布中的封閉"); await expect(box).toContainText("沒有坍方或道路中斷的通報"); await expect(count(page)).toBeVisible();
   await live(page, { state: "ok", dataAt: "2026-12-27T07:00:00+08:00", items: [] }); await page.reload(); await expect(box).toContainText("目前無法取得，不代表沒有封閉");
   await live(page, quiet, { state: "unavailable" }); await page.reload(); await expect(box).toContainText("警廣坍方與道路中斷通報：目前無法取得"); await expect(box).not.toContainText("沒有坍方或道路中斷的通報"); await expect(box).toContainText("省道：沒有發布中的封閉");
   await page.route("**/api/live", (r) => r.abort()); await page.reload(); await expect(box).toContainText("目前無法取得，不代表沒有封閉");

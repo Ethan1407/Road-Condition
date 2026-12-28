@@ -1,0 +1,26 @@
+{
+ "id": "2026-11-22-2759ee",
+ "name": "達克比x樂樂小宇宙親子路跑",
+ "sport": "running",
+ "startDate": "2026-11-22",
+ "startTime": "09:30",
+ "venue": {
+  "name": "新北大都會公園水漾啵啵廣場",
+  "city": "新北市"
+ },
+ "distances": [
+  "3.5K"
+ ],
+ "organizer": "全統運動用品股份有限公司",
+ "registration": {},
+ "officialUrl": "https://www.ctrun.com.tw/Activity/?EventMain_ID=336",
+ "status": "scheduled",
+ "closureStatus": "estimated",
+ "sources": [
+  {
+   "name": "全統運動報名網",
+   "url": "https://www.ctrun.com.tw/Activity/?EventMain_ID=336",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

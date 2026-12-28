@@ -1,0 +1,28 @@
+{
+ "id": "2026-10-31-429e72",
+ "name": "2026 華航馬拉松－星光夜跑",
+ "sport": "running",
+ "startDate": "2026-10-31",
+ "startTime": "17:00",
+ "venue": {
+  "name": "大佳河濱公園圓頂天幕廣場",
+  "city": "臺北市"
+ },
+ "distances": [
+  "21K",
+  "10K",
+  "6K"
+ ],
+ "organizer": "中華航空股份有限公司",
+ "registration": {},
+ "officialUrl": "https://cimarathon.china-airlines.com/",
+ "status": "scheduled",
+ "closureStatus": "estimated",
+ "sources": [
+  {
+   "name": "華航馬拉松官方網站",
+   "url": "https://cimarathon.china-airlines.com/game-info.html",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

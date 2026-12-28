@@ -1,0 +1,24 @@
+{
+ "id": "2026-12-25-2ce85b",
+ "name": "2026 好野吧調酒路跑",
+ "sport": "running",
+ "startDate": "2026-12-25",
+ "startTime": "14:30",
+ "venue": {
+  "name": "大佳河濱公園蛋型廣場",
+  "city": "臺北市"
+ },
+ "distances": [
+  "10K"
+ ],
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "EventGo",
+   "url": "https://eventgo.tw/event/38705866-289b-4160-9c0c-a39e3f898053",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

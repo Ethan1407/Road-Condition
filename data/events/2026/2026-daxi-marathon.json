@@ -3,6 +3,7 @@
  "name": "大溪落羽松馬拉松",
  "sport": "running",
  "startDate": "2026-11-22",
+ "startTime": "06:00",
  "venue": {
   "name": "龍岡森林公園",
   "city": "桃園市"
@@ -11,11 +12,11 @@
   "42K",
   "21K"
  ],
+ "organizer": "桃園市雙連長跑協會",
  "registration": {},
+ "officialUrl": "https://www.ctrun.com.tw/Activity?EventMain_ID=318",
  "status": "scheduled",
  "closureStatus": "estimated",
- "startTime": "06:00",
- "organizer": "桃園市雙連長跑協會",
  "sources": [
   {
    "name": "自由時報（轉載大溪分局資訊）",

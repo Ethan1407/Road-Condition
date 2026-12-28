@@ -1,0 +1,22 @@
+{
+ "id": "2026-11-21-492239",
+ "name": "返璞歸真 活力人生公益路跑",
+ "sport": "running",
+ "startDate": "2026-11-21",
+ "venue": {
+  "name": "淡水漁人碼頭",
+  "city": "新北市"
+ },
+ "distances": [],
+ "organizer": "全統運動用品股份有限公司",
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "全統運動報名網",
+   "url": "https://www.ctrun.com.tw/album",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

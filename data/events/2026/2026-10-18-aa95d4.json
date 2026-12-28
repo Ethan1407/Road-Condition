@@ -1,0 +1,25 @@
+{
+ "id": "2026-10-18-aa95d4",
+ "name": "第六屆大觀盃珍珠海岸超半程馬拉松",
+ "sport": "running",
+ "startDate": "2026-10-18",
+ "venue": {
+  "name": "竹圍漁港漁會大樓前廣場",
+  "city": "桃園市"
+ },
+ "distances": [
+  "25K",
+  "8K",
+  "5K"
+ ],
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "跑寶島",
+   "url": "https://www.paobaodao.com/tw/race/run-for-honor-marathon/",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

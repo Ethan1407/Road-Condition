@@ -1,0 +1,28 @@
+{
+ "id": "2026-09-20-2471dd",
+ "name": "榮耀九三 向國軍致敬路跑嘉年華",
+ "sport": "running",
+ "startDate": "2026-09-20",
+ "startTime": "06:00",
+ "venue": {
+  "name": "石門水庫南苑停車場",
+  "city": "桃園市"
+ },
+ "distances": [
+  "42K",
+  "21K",
+  "12K",
+  "4K"
+ ],
+ "organizer": "桃園市復興崗校友會",
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "announced",
+ "sources": [
+  {
+   "name": "自由時報",
+   "url": "https://news.ltn.com.tw/news/life/breakingnews/5576734",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

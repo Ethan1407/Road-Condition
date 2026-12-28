@@ -1,0 +1,26 @@
+{
+ "id": "2026-11-08-fc83b3",
+ "name": "2026 板橋馬拉松",
+ "sport": "running",
+ "startDate": "2026-11-08",
+ "venue": {
+  "name": "浮洲橋下堤外自行車道",
+  "city": "新北市"
+ },
+ "distances": [
+  "42K",
+  "21K",
+  "10K",
+  "5K"
+ ],
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "EventGo",
+   "url": "https://eventgo.tw/event/26cc4685-cb97-478f-8e25-ef3f3081f0ef",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

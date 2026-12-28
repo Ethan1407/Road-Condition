@@ -1,0 +1,26 @@
+{
+ "id": "2026-12-13-926606",
+ "name": "2026 國家地理雜誌野生動物路跑",
+ "sport": "running",
+ "startDate": "2026-12-13",
+ "venue": {
+  "name": "二重疏洪運動公園",
+  "city": "新北市"
+ },
+ "distances": [
+  "11.7K",
+  "5.5K",
+  "5K"
+ ],
+ "organizer": "大石國際文化有限公司",
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "EventGo",
+   "url": "https://eventgo.tw/event/1d98ccc7-9d01-4bd9-97af-69c2931beb09",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

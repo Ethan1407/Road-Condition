@@ -1,0 +1,25 @@
+{
+ "id": "2026-11-01-7d78a3",
+ "name": "2026 NB10K 城市路跑系列賽（台北站）",
+ "sport": "running",
+ "startDate": "2026-11-01",
+ "startTime": "07:30",
+ "venue": {
+  "name": "大佳河濱公園",
+  "city": "臺北市"
+ },
+ "distances": [
+  "10K"
+ ],
+ "organizer": "台灣紐巴倫股份有限公司",
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "estimated",
+ "sources": [
+  {
+   "name": "EventGo",
+   "url": "https://eventgo.tw/event/35299f97-bd59-446a-aef4-0c19ad17b6b2",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

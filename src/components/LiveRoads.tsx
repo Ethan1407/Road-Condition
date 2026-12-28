@@ -2,14 +2,12 @@ import { LIVE, RADIO, type LiveAll, type LiveItem } from "../lib/live-types.ts";
 import { datedWindow, isoDate, longDate, shortDate } from "../lib/time.ts";
 
 const GATES = "https://taipeiheo.aws-gov.org/public/realtime";
-type Props = { live: LiveAll | null; items: LiveItem[]; day: string; selected: string | null; onSelect: (id: string | null) => void; roads: boolean; gates: boolean };
+type Props = { live: LiveAll | null; items: LiveItem[]; day: string; selected: string | null; onSelect: (id: string | null) => void; roads: boolean; gates: boolean; /** 看一段期間時收成一行並寫出則數，先看到封路清單，資料回來時清單也不會被往下推 */ compact?: boolean };
 /** 只在看「今天」時出現。抓不到時要說清楚，不能讓人以為沒有封閉 */
-export function LiveRoads({ live, items, day, selected, onSelect, roads, gates }: Props) {
+export function LiveRoads({ live, items, day, selected, onSelect, roads, gates, compact = false }: Props) {
   const list = (radio: boolean) => { const mine = items.filter((i) => i.id.startsWith("pbs-") === radio); return !!mine.length && <ul className="items">{mine.map((i) => <Item key={i.id} i={i} radio={radio} open={i.id === selected} onSelect={onSelect} />)}</ul>; };
   const at = (l: { dataAt: string }) => `${isoDate(l.dataAt) === day ? "" : `${longDate(isoDate(l.dataAt))} `}${l.dataAt.slice(11, 16)}`;
-  return (
-    <section className="live-box" aria-label="即時狀況">
-      <h2><i className="ln live" aria-hidden="true" />即時狀況</h2>
+  const body = <>
       {roads && <><p className="muted">即時資料，未經人工確認。</p>
         {live === null ? <p className="muted">載入即時資料</p> : <>
           {live.roads.state === "unavailable" ? <p className="warn" role="status">省道即時封閉：目前無法取得，不代表沒有封閉。請查 <a href="https://168.thb.gov.tw/" target="_blank" rel="noopener noreferrer">公路局路況</a>。</p>
@@ -18,8 +16,10 @@ export function LiveRoads({ live, items, day, selected, onSelect, roads, gates }
             : <>{!items.some((i) => i.id.startsWith("pbs-")) && <p>警廣：沒有坍方或道路中斷的通報。沒有通報不代表道路一定暢通。</p>}{list(true)}<p className="muted">警廣最新一則通報 {at(live.radio)}</p></>}
         </>}</>}
       {gates && <p className="muted">河濱水門：即時狀態目前無法取得，不代表沒有關閉。臺北市可查<a href={GATES} target="_blank" rel="noopener noreferrer">水利處水情網站</a>；新北市、桃園市沒有找到公開的即時資料。</p>}
-    </section>
-  );
+  </>;
+  if (!compact) return <section className="live-box" aria-label="即時狀況"><h2><i className="ln live" aria-hidden="true" />即時狀況</h2>{body}</section>;
+  const gone = live && [live.roads, live.radio].some((l) => l.state === "unavailable");
+  return <section aria-label="即時狀況"><details className="live-box" open={items.some((i) => i.id === selected) || undefined}><summary><i className="ln live" aria-hidden="true" /><b>即時狀況</b>{roads && <span>{live === null ? "載入中" : [items.length ? `${items.length} 則通報` : gone ? "" : "現在沒有封閉通報", gone ? "部分資料目前無法取得" : ""].filter(Boolean).join("，")}</span>}</summary>{body}</details></section>;
 }
 function Item({ i, radio, open, onSelect }: { i: LiveItem; radio: boolean; open: boolean; onSelect: Props["onSelect"] }) {
   const src = radio ? RADIO : LIVE;

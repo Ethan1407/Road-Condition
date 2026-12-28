@@ -1,0 +1,21 @@
+{
+ "id": "2026-09-05-f8b84b",
+ "name": "2026 Toyota Run 台北寵物專場",
+ "sport": "running",
+ "startDate": "2026-09-05",
+ "venue": {
+  "name": "大佳河濱公園",
+  "city": "臺北市"
+ },
+ "distances": [],
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "announced",
+ "sources": [
+  {
+   "name": "PChome 轉載自立晚報",
+   "url": "https://news.pchome.com.tw/public/idn/20260903/index-78837103802890224016.html",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

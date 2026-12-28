@@ -1,0 +1,27 @@
+{
+ "id": "2026-11-15-190113",
+ "name": "2026 蘆洲觀音山馬拉松",
+ "sport": "running",
+ "startDate": "2026-11-15",
+ "startTime": "07:00",
+ "venue": {
+  "name": "微風運河廣場",
+  "city": "新北市"
+ },
+ "distances": [
+  "42K",
+  "21K",
+  "10K",
+  "4K"
+ ],
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "estimated",
+ "sources": [
+  {
+   "name": "EventGo",
+   "url": "https://eventgo.tw/event/700fb89c-1701-4153-a5e9-f51f101ed25e",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

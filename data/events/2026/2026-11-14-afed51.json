@@ -1,0 +1,28 @@
+{
+ "id": "2026-11-14-afed51",
+ "name": "2026 SUPERACE 黑馬半程馬拉松",
+ "sport": "running",
+ "startDate": "2026-11-14",
+ "startTime": "17:00",
+ "venue": {
+  "name": "大佳河濱公園圓形廣場",
+  "city": "臺北市"
+ },
+ "distances": [
+  "21K",
+  "10K",
+  "4K"
+ ],
+ "organizer": "SUPERACE",
+ "registration": {},
+ "officialUrl": "https://www.superace-sport.com/article/view/563",
+ "status": "scheduled",
+ "closureStatus": "estimated",
+ "sources": [
+  {
+   "name": "SUPERACE 官方網站",
+   "url": "https://www.superace-sport.com/article/view/563",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

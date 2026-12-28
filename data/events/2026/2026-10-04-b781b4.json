@@ -1,0 +1,27 @@
+{
+ "id": "2026-10-04-b781b4",
+ "name": "2026 新屋魚米之鄉馬拉松",
+ "sport": "running",
+ "startDate": "2026-10-04",
+ "startTime": "06:00",
+ "venue": {
+  "name": "新屋農博環境教育園區",
+  "city": "桃園市"
+ },
+ "distances": [
+  "21K",
+  "10K",
+  "3K"
+ ],
+ "registration": {},
+ "officialUrl": "https://lohasnet.tw/XinWuMarathon2026/",
+ "status": "scheduled",
+ "closureStatus": "estimated",
+ "sources": [
+  {
+   "name": "樂活報名網",
+   "url": "https://lohasnet.tw/XinWuMarathon2026/",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "id": "2026-11-07-108cf7",
+ "name": "2026 兔兔超人 3K 公益路跑",
+ "sport": "running",
+ "startDate": "2026-11-07",
+ "startTime": "15:00",
+ "venue": {
+  "name": "美堤河濱公園16號水門",
+  "city": "臺北市"
+ },
+ "distances": [
+  "3K"
+ ],
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "EventGo",
+   "url": "https://eventgo.tw/event/2cf218b5-f86b-418c-a25d-f55039c5431e",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

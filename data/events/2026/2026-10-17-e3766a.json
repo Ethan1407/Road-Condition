@@ -1,0 +1,28 @@
+{
+ "id": "2026-10-17-e3766a",
+ "name": "Terry Fox Run 抗癌公益路跑",
+ "sport": "running",
+ "startDate": "2026-10-17",
+ "startTime": "16:00",
+ "venue": {
+  "name": "美堤河濱公園",
+  "city": "臺北市"
+ },
+ "distances": [
+  "10K",
+  "5K",
+  "3K"
+ ],
+ "organizer": "全統運動用品股份有限公司",
+ "registration": {},
+ "officialUrl": "https://www.ctrun.com.tw/Activity/?EventMain_ID=355",
+ "status": "scheduled",
+ "closureStatus": "estimated",
+ "sources": [
+  {
+   "name": "全統運動報名網",
+   "url": "https://www.ctrun.com.tw/Activity/?EventMain_ID=355",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

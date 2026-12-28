@@ -7,7 +7,7 @@ import { toIcs } from "./events.ts";
 const files = (dir: string) => (fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true, encoding: "utf8" }).map((f) => path.join(dir, f)).filter((f) => fs.statSync(f).isFile()) : []);
 export function publish(d: Dataset, out: string) {
   const s = split(d), wanted = new Map<string, string>(), add = (f: string, v: unknown) => wanted.set(path.join(out, f), typeof v === "string" ? v : JSON.stringify(v));
-  add("index.json", s.index); add("closures/open.json", s.open); add("event-roads.json", s.roads);
+  add("index.json", s.index); add("closures/open.json", s.open); add("event-roads.json", s.roads); add("event-sites.json", s.sites);
   for (const [m, v] of Object.entries(s.closures)) add(`closures/${m}.json`, v);
   for (const [m, v] of Object.entries(s.events)) add(`events/${m}.json`, v);
   for (const e of d.events) add(`ics/${e.id}.ics`, toIcs(e, e.sources[0]!.fetchedAt));

@@ -1,0 +1,28 @@
+{
+ "id": "2026-12-06-476d4c",
+ "name": "ZEPRO RUN 全國半程馬拉松（台北場）",
+ "sport": "running",
+ "startDate": "2026-12-06",
+ "startTime": "06:00",
+ "venue": {
+  "name": "大佳河濱公園蛋形廣場",
+  "city": "臺北市"
+ },
+ "distances": [
+  "21K",
+  "10K",
+  "4K"
+ ],
+ "organizer": "全統運動用品股份有限公司",
+ "registration": {},
+ "officialUrl": "https://www.ctrun.com.tw/Activity/?EventMain_ID=342",
+ "status": "scheduled",
+ "closureStatus": "estimated",
+ "sources": [
+  {
+   "name": "全統運動報名網",
+   "url": "https://www.ctrun.com.tw/Activity/?EventMain_ID=342",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

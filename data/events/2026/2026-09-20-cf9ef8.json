@@ -1,0 +1,28 @@
+{
+ "id": "2026-09-20-cf9ef8",
+ "name": "2026 台北國際半程馬拉松",
+ "sport": "running",
+ "startDate": "2026-09-20",
+ "startTime": "06:00",
+ "venue": {
+  "name": "大佳河濱公園",
+  "city": "臺北市"
+ },
+ "distances": [
+  "21K",
+  "10K",
+  "4K"
+ ],
+ "organizer": "全統運動用品股份有限公司",
+ "registration": {},
+ "officialUrl": "https://www.ctrun.com.tw/Activity/?EventMain_ID=323",
+ "status": "scheduled",
+ "closureStatus": "estimated",
+ "sources": [
+  {
+   "name": "全統運動報名網",
+   "url": "https://www.ctrun.com.tw/Activity/?EventMain_ID=323",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

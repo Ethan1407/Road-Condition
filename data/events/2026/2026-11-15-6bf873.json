@@ -1,0 +1,28 @@
+{
+ "id": "2026-11-15-6bf873",
+ "name": "第十二屆電器盃節能公益路跑",
+ "sport": "running",
+ "startDate": "2026-11-15",
+ "startTime": "06:45",
+ "venue": {
+  "name": "美堤碼頭廣場",
+  "city": "臺北市"
+ },
+ "distances": [
+  "21K",
+  "10K",
+  "4K"
+ ],
+ "organizer": "臺北市電器商業同業公會",
+ "registration": {},
+ "officialUrl": "https://lohasnet.tw/Dianqi2026/",
+ "status": "scheduled",
+ "closureStatus": "estimated",
+ "sources": [
+  {
+   "name": "樂活報名網",
+   "url": "https://lohasnet.tw/Dianqi2026/",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "id": "2026-10-11-d07aff",
+ "name": "2026 蘆竹機捷馬拉松",
+ "sport": "running",
+ "startDate": "2026-10-11",
+ "startTime": "06:00",
+ "venue": {
+  "name": "外社橋旁",
+  "city": "桃園市"
+ },
+ "distances": [
+  "42K",
+  "21K",
+  "10K",
+  "4K"
+ ],
+ "organizer": "桃園市蘆竹區體育會",
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "estimated",
+ "sources": [
+  {
+   "name": "EventGo",
+   "url": "https://eventgo.tw/event/958bd960-1c53-49c1-8374-81622369b905",
+   "fetchedAt": "2026-12-28T21:40:00+08:00"
+  }
+ ]
+}
