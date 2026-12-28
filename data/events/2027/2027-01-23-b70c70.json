@@ -1,0 +1,36 @@
+{
+ "id": "2027-01-23-b70c70",
+ "name": "2027 陽明山超級馬拉松",
+ "sport": "running",
+ "startDate": "2027-01-23",
+ "startTime": "06:00",
+ "venue": {
+  "name": "士林區至善國中",
+  "city": "臺北市"
+ },
+ "distances": [
+  "63K",
+  "50K",
+  "42.195K",
+  "20K",
+  "10K",
+  "5K"
+ ],
+ "organizer": "社團法人中華民國超級馬拉松運動協會",
+ "registration": {},
+ "officialUrl": "https://www.ctau.org.tw/news/2027-01-23-%e9%99%bd%e6%98%8e%e5%b1%b1%e8%b6%85%e7%b4%9a%e9%a6%ac%e6%8b%89%e6%9d%be/",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "跑者廣場全國賽會",
+   "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  },
+  {
+   "name": "中華民國超級馬拉松運動協會",
+   "url": "https://www.ctau.org.tw/news/2027-01-23-%e9%99%bd%e6%98%8e%e5%b1%b1%e8%b6%85%e7%b4%9a%e9%a6%ac%e6%8b%89%e6%9d%be/",
+   "fetchedAt": "2026-12-28T18:00:00+08:00"
+  }
+ ]
+}

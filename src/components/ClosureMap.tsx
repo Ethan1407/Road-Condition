@@ -73,7 +73,7 @@ export function ClosureMap({ items, live = NO_LIVE, selected = null, onSelect, f
       if (dead) { created.remove(); return; }
       m = created; map.current = m;
       m.on("error", () => { if (m && !m.isStyleLoaded() && !m.getSource("closures")) setProblem("底圖目前無法載入，封路清單仍可使用。"); });
-      m.on("load", () => {
+      m.once("style.load", () => { // 不等圖磚載完：一片卡住時也要看得到路線
         if (!m || dead) return;
         m.addImage("hatch", hatch(), { pixelRatio: 2 });
         m.addSource("closures", { type: "geojson", data: { type: "FeatureCollection", features: [] } });

@@ -1,0 +1,26 @@
+{
+ "id": "2027-05-16-force-lanyang",
+ "name": "2027 FORCE 蘭陽鐵人三項",
+ "sport": "triathlon",
+ "startDate": "2027-05-16",
+ "venue": {
+  "name": "冬山河生態綠舟",
+  "city": "宜蘭縣"
+ },
+ "distances": [
+  "113K",
+  "56.5K",
+  "25.75K"
+ ],
+ "registration": {},
+ "officialUrl": "https://fun3sport.com/2027-force-yilan-triathlon/",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "fun3sport 賽事簡章",
+   "url": "https://fun3sport.com/2027-force-yilan-triathlon/",
+   "fetchedAt": "2026-12-27T19:45:00+08:00"
+  }
+ ]
+}

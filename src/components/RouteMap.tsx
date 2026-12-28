@@ -53,7 +53,7 @@ export function RouteMap({ route, shown, focus, onSelect }: { route: RouteInfo; 
       if (dead) { c.map.remove(); return; }
       m = c.map; map.current = m; make.current = c.marker;
       m.on("error", () => { if (m && !m.getSource("route")) setProblem("底圖目前無法載入，檢查結果仍可使用。"); });
-      m.on("load", () => {
+      m.once("style.load", () => { // 不等圖磚載完：一片卡住時也要看得到路線
         if (!m || dead) return;
         m.addSource("route", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         for (const l of LAYERS) m.addLayer({ ...l, source: "route" } as unknown as LayerSpecification);

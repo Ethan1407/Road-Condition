@@ -99,3 +99,9 @@ for (const width of [360, 390, 768, 1440]) test(`路線檢查 寬度 ${width}：
   await page.screenshot({ path: `test-results/shots/check-open-${width}.png` });
   expect(errors).toEqual([]);
 });
+test("底圖圖磚卡住時，路線和封路標記照樣顯示", async ({ page }) => {
+  await page.route(/tiles\.openfreemap\.org\/planet\/.+\.pbf/, () => { /* 不回應，模擬連線卡住 */ });
+  await when(page, "2027-01-23", "06:00"); await real(page, "test-riverside");
+  await mapReady(page); await expect(page.locator(".marker").first()).toBeVisible();
+  await page.goto("/?date=2026-12-20"); await mapReady(page);
+});

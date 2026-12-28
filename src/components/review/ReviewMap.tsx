@@ -33,7 +33,7 @@ export function ReviewMap({ segments, active, drawing, onPoint, onSegment, onCan
     void createMap(box.current!, "草稿的路段", { doubleClickZoom: false }).then((c) => {
       if (dead) { c.map.remove(); return; }
       m = c.map; map.current = m;
-      m.on("load", () => {
+      m.once("style.load", () => { // 不等圖磚載完：一片卡住時也要看得到路線
         if (!m || dead) return;
         m.addSource("review", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         for (const l of LAYERS) m.addLayer({ ...l, source: "review" } as unknown as LayerSpecification);

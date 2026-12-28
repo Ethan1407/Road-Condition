@@ -1,0 +1,27 @@
+{
+ "id": "2027-06-26-2ad039",
+ "name": "2027 NeverStop永不放棄-挑戰巔峰武嶺",
+ "sport": "cycling",
+ "startDate": "2027-06-26",
+ "venue": {
+  "name": "待公布（往年：埔里地理中心碑至武嶺）",
+  "city": "南投縣"
+ },
+ "distances": [],
+ "organizer": "臺北市自由車協會",
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "NeverStop／臺北市自由車協會",
+   "url": "http://www.neverstop.org.tw/",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  },
+  {
+   "name": "公路局（2024 年路線）",
+   "url": "https://www.thb.gov.tw/News_Content_Table.aspx?n=7839&sms=13275&s=253972",
+   "fetchedAt": "2026-12-28T18:00:00+08:00"
+  }
+ ]
+}

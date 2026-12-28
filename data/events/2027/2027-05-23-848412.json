@@ -1,0 +1,27 @@
+{
+ "id": "2027-05-23-848412",
+ "name": "2027 NeverStop永不放棄-塔塔加探索新中橫",
+ "sport": "cycling",
+ "startDate": "2027-05-23",
+ "venue": {
+  "name": "待公布（往年：水里商工至塔塔加）",
+  "city": "南投縣"
+ },
+ "distances": [],
+ "organizer": "臺北市自由車協會",
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "NeverStop／臺北市自由車協會",
+   "url": "http://www.neverstop.org.tw/",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  },
+  {
+   "name": "公路局（2026 年路線）",
+   "url": "https://www.thb.gov.tw/News_Content_Table.aspx?n=7839&s=296883",
+   "fetchedAt": "2026-12-28T18:00:00+08:00"
+  }
+ ]
+}

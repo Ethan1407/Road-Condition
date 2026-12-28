@@ -1,0 +1,33 @@
+{
+ "id": "2027-04-24-challenge-taiwan",
+ "name": "2027 Challenge Taiwan 國際鐵人三項",
+ "sport": "triathlon",
+ "startDate": "2027-04-24",
+ "endDate": "2027-04-25",
+ "venue": {
+  "name": "臺東森林公園活水湖",
+  "city": "臺東縣"
+ },
+ "distances": [
+  "226K",
+  "113K",
+  "51.5K",
+  "25.75K"
+ ],
+ "registration": {},
+ "officialUrl": "https://www.challenge-taiwan.com/",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "Yahoo 運動",
+   "url": "https://hk.sports.yahoo.com/news/%E8%B3%BD%E4%BA%8B-%E4%BA%9E%E5%A4%AA%E5%8D%80%E9%A0%82%E7%B4%9A%E4%B8%89%E9%90%B5%E8%B3%BD%E4%BA%8B-2027-challenge-taiwan-170000978.html",
+   "fetchedAt": "2026-12-27T19:45:00+08:00"
+  },
+  {
+   "name": "Challenge Taiwan 官網",
+   "url": "https://www.challenge-taiwan.com/page/about/index.aspx?kind=2349",
+   "fetchedAt": "2026-12-28T18:00:00+08:00"
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "id": "2027-05-29-be3494",
+ "name": "2027 第二屆冬山河馬拉松",
+ "sport": "running",
+ "startDate": "2027-05-29",
+ "startTime": "05:00",
+ "venue": {
+  "name": "冬山火車站橋下",
+  "city": "宜蘭縣"
+ },
+ "distances": [
+  "42K",
+  "21K",
+  "10K",
+  "5K"
+ ],
+ "organizer": "影流文創",
+ "registration": {
+  "url": "https://sportaiwan.com/activity/activity_desc.php?activity=204",
+  "closesAt": "2027-04-15T23:59:59+08:00"
+ },
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "跑者廣場全國賽會",
+   "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+   "fetchedAt": "2026-12-28T12:10:25+08:00"
+  },
+  {
+   "name": "報名頁（樂活台灣）",
+   "url": "https://sportaiwan.com/activity/activity_desc.php?activity=204",
+   "fetchedAt": "2026-12-28T18:00:00+08:00"
+  }
+ ]
+}
