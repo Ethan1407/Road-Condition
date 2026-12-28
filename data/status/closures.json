@@ -1,5 +1,5 @@
 {
- "at": "2026-12-28T10:55:04+08:00",
+ "at": "2026-12-28T12:10:42+08:00",
  "sources": [
   {
    "id": "heo",
@@ -122,11 +122,17 @@
   }
  ],
  "skipped": {
-  "汽車專用道路": 1,
-  "已結束": 9
+  "已結束": 9,
+  "汽車專用道路": 1
  },
  "updates": [],
  "leads": [
+  {
+   "title": "因應115年12月28日至29日內湖區碧山路施工工程 公車配合改道措施",
+   "url": "https://dot.gov.taipei/News_Content.aspx?n=C41A7FC0570A20B3&sms=72544237BBE4C5F6&s=F99BCDAC83528682",
+   "date": "2026-12-28",
+   "from": "臺北市交通局"
+  },
   {
    "title": "急凍!陽明山區可能降雪, 北市警加強交通管制疏導,以維交通順暢",
    "url": "https://td.police.gov.taipei/News_Content.aspx?n=B19CFD7B4346611D&sms=72544237BBE4C5F6&s=FBECAF6EDC5E1855",
@@ -164,16 +170,16 @@
    "from": "桃園市大溪警分局"
   },
   {
-   "title": "因應行憲紀念日連假車潮 北市警全面啟動交通疏導",
-   "url": "https://td.police.gov.taipei/News_Content.aspx?n=B19CFD7B4346611D&sms=72544237BBE4C5F6&s=481DA9CF0E786811",
-   "date": "2026-12-22",
-   "from": "臺北市交通警察大隊"
-  },
-  {
    "title": "因應「中華民國116年元旦總統府升旗典禮」活動交通管制,公車配合調整措施",
    "url": "https://dot.gov.taipei/News_Content.aspx?n=C41A7FC0570A20B3&sms=72544237BBE4C5F6&s=78C22882D7529FE3",
    "date": "2026-12-22",
    "from": "臺北市交通局"
+  },
+  {
+   "title": "因應行憲紀念日連假車潮 北市警全面啟動交通疏導",
+   "url": "https://td.police.gov.taipei/News_Content.aspx?n=B19CFD7B4346611D&sms=72544237BBE4C5F6&s=481DA9CF0E786811",
+   "date": "2026-12-22",
+   "from": "臺北市交通警察大隊"
   },
   {
    "title": "板橋南雅南路自來水管爆裂封路搶修 8條公車路線改道",

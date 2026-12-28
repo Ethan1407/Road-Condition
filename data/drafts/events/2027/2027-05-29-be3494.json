@@ -2,7 +2,7 @@
  "issues": [],
  "event": {
   "id": "2027-05-29-be3494",
-  "name": "2027第二屆冬山河馬拉松",
+  "name": "2027 第二屆冬山河馬拉松",
   "sport": "running",
   "startDate": "2027-05-29",
   "startTime": "05:00",
@@ -26,7 +26,7 @@
    {
     "name": "跑者廣場全國賽會",
     "url": "http://www.taipeimarathon.org.tw/contest.aspx",
-    "fetchedAt": "2026-12-28T10:11:33+08:00"
+    "fetchedAt": "2026-12-28T12:10:25+08:00"
    }
   ]
  }

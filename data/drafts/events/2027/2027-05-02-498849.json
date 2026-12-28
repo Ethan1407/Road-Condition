@@ -2,7 +2,7 @@
  "issues": [],
  "event": {
   "id": "2027-05-02-498849",
-  "name": "2027 第一屆普法道濟寺半程馬拉松",
+  "name": "2027第一屆普法道濟寺半程馬拉松",
   "sport": "running",
   "startDate": "2027-05-02",
   "startTime": "06:00",
@@ -11,22 +11,27 @@
    "city": "臺南市"
   },
   "distances": [
-   "21K",
-   "10K",
-   "5K"
+   "10KM挑戰組",
+   "21KM半程馬拉松組",
+   "5KM休閒組"
   ],
   "organizer": "臺南市早起鳥路跑恊會",
   "registration": {
-   "url": "https://www.joinnow.com.tw/about.php?cnt_id=157&type=1",
+   "url": "https://www.joinnow.com.tw/run-step1.php?cnt_id=157",
    "closesAt": "2027-03-23T23:59:59+08:00"
   },
   "status": "scheduled",
   "closureStatus": "not_announced",
   "sources": [
    {
+    "name": "Joinnow 一起報名",
+    "url": "https://www.joinnow.com.tw/",
+    "fetchedAt": "2026-12-28T12:10:25+08:00"
+   },
+   {
     "name": "跑者廣場全國賽會",
     "url": "http://www.taipeimarathon.org.tw/contest.aspx",
-    "fetchedAt": "2026-12-28T10:54:27+08:00"
+    "fetchedAt": "2026-12-28T12:10:25+08:00"
    }
   ]
  }

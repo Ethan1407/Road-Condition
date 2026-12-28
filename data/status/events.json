@@ -1,5 +1,5 @@
 {
- "at": "2026-12-28T10:54:27+08:00",
+ "at": "2026-12-28T12:10:25+08:00",
  "sources": [
   {
    "id": "taipeimarathon",
@@ -26,10 +26,8 @@
    "id": "joinnow",
    "name": "Joinnow 一起報名",
    "enabled": true,
-   "ok": false,
-   "count": 43,
-   "error": "連線失敗：fetch failed，UND_ERR_CONNECT_TIMEOUT",
-   "fails": 1
+   "ok": true,
+   "count": 43
   },
   {
    "id": "cyclist",
@@ -67,8 +65,8 @@
    "count": 37
   }
  ],
- "found": 199,
- "onlyOne": 177,
+ "found": 204,
+ "onlyOne": 176,
  "undated": [
   {
    "name": "2027春季KOM系列-建大武嶺盃",
