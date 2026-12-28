@@ -19,6 +19,7 @@
     "routes": "node scripts/match-routes.ts",
     "collect:history": "node scripts/collect-history.ts",
     "unverified": "node scripts/sync-unverified.ts",
+    "collect:tdx": "node --env-file-if-exists=.env.local scripts/collect-tdx.ts",
     "collect:closures": "node scripts/collect-closures.ts",
     "doors": "node scripts/import-doors.ts",
     "roads": "node scripts/build-roads.ts",

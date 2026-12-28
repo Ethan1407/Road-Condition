@@ -89,4 +89,4 @@ export function pbsDrafts(rows: PbsRow[], today: string, fetchedAt: string, near
 const KNOWN = { taipei: [121.5654, 25.033], new_taipei: [121.4657, 25.0119], taoyuan: [121.301, 24.9937] } as const;
 const polys = (coverage as MultiPolygon).coordinates.map((coordinates) => ({ type: "Polygon" as const, coordinates }));
 const owner = polys.map((g) => (Object.keys(KNOWN) as (keyof typeof KNOWN)[]).find((k) => inside(KNOWN[k] as unknown as number[], g)));
-function cityOf(p: [number, number]): DraftFile["closure"]["city"] { const i = polys.findIndex((g) => inside(p, g)); return i < 0 ? [] : [owner[i] ?? "new_taipei"]; }
+export function cityOf(p: [number, number]): DraftFile["closure"]["city"] { const i = polys.findIndex((g) => inside(p, g)); return i < 0 ? [] : [owner[i] ?? "new_taipei"]; }

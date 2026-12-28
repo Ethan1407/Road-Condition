@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { draftSchema, type DraftFile } from "../../src/lib/draft.ts";
 
-const key = (x: string) => /-((?:pbs|heo|nco|td|ntpw|nttraffic|ty[a-z]+)-[0-9a-z]+)(?:\.json)?$/.exec(x)?.[1];
+const key = (x: string) => /-((?:pbs|heo|nco|tdx|td|ntpw|nttraffic|ty[a-z]+)-[0-9a-z]+)(?:\.json)?$/.exec(x)?.[1];
 export const writeJson = (file: string, v: unknown) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(v, null, 1) + "\n"); };
 export const readJson = <T>(file: string): T | null => (fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, "utf8")) as T) : null);
 export function keeper(root: string) {

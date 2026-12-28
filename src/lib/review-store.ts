@@ -6,7 +6,7 @@ import { z } from "zod";
 import { loadDataset, split, type DataIndex } from "./dataset.ts";
 import { draftSchema, inspect, newDraft, toClosure, toDraft, type DraftFile } from "./draft.ts";
 import { eventDraftSchema, inspectEvent, type CollectStatus, type EventDraft } from "./event-draft.ts";
-import { mergeStatus, type LocalStatus } from "./closure-status.ts";
+import { mergeStatus, type LocalStatus, type TdxStatus } from "./closure-status.ts";
 import type { PbsStatus } from "./pbs-status.ts";
 import { closureSchema, eventSchema, id as idSchema, iso, type Closure, type SportsEvent } from "./schema.ts";
 import { toIso, today } from "./time.ts";
@@ -71,7 +71,7 @@ export class ReviewStore {
       drafts: this.all("drafts/closures", draftSchema, broken).map(({ value, rev }) => ({ rev, file: value })),
       approved: this.all("closures", closureSchema, broken).map((x) => x.value), rejected: this.all("rejected/closures", rejectedSchema, broken).map((x) => x.value),
       events: [...events, ...eventDrafts.map((d) => d.file.event)].sort((a, b) => a.startDate.localeCompare(b.startDate)).map((e) => ({ id: e.id, name: e.name, startDate: e.startDate })),
-      eventDrafts, approvedEvents: events, rejectedEvents: this.all("rejected/events", rejectedEventSchema, broken).map((x) => x.value), status: this.status("events"), closureStatus: mergeStatus(this.status("closures"), this.status("closures-local")), local: this.status("closures-local"), pbs: this.status("pbs"), now: this.now(), unverified: this.all("unverified", closureSchema, broken).map((x) => x.value.id), broken,
+      eventDrafts, approvedEvents: events, rejectedEvents: this.all("rejected/events", rejectedEventSchema, broken).map((x) => x.value), status: this.status("events"), closureStatus: mergeStatus(this.status("closures"), this.status("closures-local"), this.status<TdxStatus>("tdx")), local: this.status("closures-local"), pbs: this.status("pbs"), now: this.now(), unverified: this.all("unverified", closureSchema, broken).map((x) => x.value.id), broken,
     };
   }
   save(input: DraftFile, rev: string) { const d = this.parse(input); this.current(d.closure.id, rev); this.write(this.file("drafts/closures", d.closure.id), d); }

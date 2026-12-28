@@ -85,6 +85,6 @@ export function noticeDraft(n: Notice, body: string, s: NoticeSource, today: str
 }
 /** 標題裡最後一個日期，用來判斷是不是已經結束。「12 月 23 日起」沒寫結束日，不能判斷 */
 export function lastDate(title: string, base: string): string | undefined {
-  const t = title.normalize("NFKC"); if (/\d\s*日?\s*(?:\([^)]*\))?\s*(?:上午|下午|晚間|夜間|晚上|\d{1,2}[時:]\d{0,2})*起/.test(t)) return undefined; const all = [...t.matchAll(/(?:(1\d\d)[年/])?(\d{1,2})[月/](\d{1,2})(?:\s*日?\s*[-~至]\s*(\d{1,2})(?![\d/月:時]))?/g)].map((m) => { const y = m[1] ? +m[1] + 1911 : +base.slice(0, 4) + (+m[2]! < +base.slice(5, 7) - 6 ? 1 : 0); return `${y}-${m[2]!.padStart(2, "0")}-${(m[4] ?? m[3]!).padStart(2, "0")}`; });
+  const t = title.normalize("NFKC").replace(/(\d{1,2}月)(\d{1,2}(?:[-~至]\d{1,2})?日)([及、])(?=\d{1,2}(?:[-~至]\d{1,2})?日)/g, "$1$2$3$1"); if (/\d\s*日?\s*(?:\([^)]*\))?\s*(?:上午|下午|晚間|夜間|晚上|\d{1,2}[時:]\d{0,2})*起/.test(t)) return undefined; const all = [...t.matchAll(/(?:(1\d\d)[年/])?(\d{1,2})[月/](\d{1,2})(?:\s*日?\s*[-~至]\s*(\d{1,2})(?![\d/月:時]))?/g)].map((m) => { const y = m[1] ? +m[1] + 1911 : +base.slice(0, 4) + (+m[2]! < +base.slice(5, 7) - 6 ? 1 : 0); return `${y}-${m[2]!.padStart(2, "0")}-${(m[4] ?? m[3]!).padStart(2, "0")}`; });
   return all.sort().at(-1);
 }

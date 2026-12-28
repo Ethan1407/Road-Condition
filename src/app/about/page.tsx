@@ -25,6 +25,7 @@ export default function Page() {
       <ul>
         <li>道路線形、縣市界線與底圖資料：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap 貢獻者</a>，採 ODbL 授權。</li>
         <li>底圖服務：<a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>，樣式來自 OpenMapTiles。</li>
+        <li>部分施工和管制資料介接「交通部 TDX 平臺」（https://tdx.transportdata.tw）。</li>
         <li>臺北市河濱自行車道、疏散門、橋梁和運動場地位置：臺北市政府工務局水利工程處、臺北市政府體育局，採政府資料開放授權條款第 1 版。</li>
         <li>採用政府開放資料時，依<a href="https://data.gov.tw/license" target="_blank" rel="noopener noreferrer">政府資料開放授權條款第 1 版</a>標示來源。</li>
       </ul>
