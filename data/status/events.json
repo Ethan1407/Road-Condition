@@ -1,12 +1,12 @@
 {
- "at": "2026-12-28T09:53:14+08:00",
+ "at": "2026-12-28T10:11:33+08:00",
  "sources": [
   {
    "id": "taipeimarathon",
    "name": "跑者廣場全國賽會",
    "enabled": true,
    "ok": true,
-   "count": 129
+   "count": 130
   },
   {
    "id": "sportsnet",
@@ -65,8 +65,8 @@
    "count": 37
   }
  ],
- "found": 203,
- "onlyOne": 175,
+ "found": 204,
+ "onlyOne": 176,
  "undated": [
   {
    "name": "2027春季KOM系列-建大武嶺盃",

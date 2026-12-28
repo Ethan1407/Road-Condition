@@ -16,9 +16,10 @@
    "10K",
    "5K"
   ],
-  "organizer": "影流文創",
+  "organizer": "中華低碳運動協會",
   "registration": {
-   "url": "https://sportaiwan.com/activity/activity_desc.php?activity=201"
+   "url": "https://sportaiwan.com/activity/activity_desc.php?activity=201",
+   "closesAt": "2027-03-15T23:59:59+08:00"
   },
   "status": "scheduled",
   "closureStatus": "not_announced",
@@ -26,7 +27,7 @@
    {
     "name": "跑者廣場全國賽會",
     "url": "http://www.taipeimarathon.org.tw/contest.aspx",
-    "fetchedAt": "2026-12-27T19:31:53+08:00"
+    "fetchedAt": "2026-12-28T10:11:33+08:00"
    }
   ]
  }
