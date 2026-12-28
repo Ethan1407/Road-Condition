@@ -24,9 +24,9 @@ test("接下來一週、一個月、半年：列出路段，選日期會離開",
   const run = page.locator(".item", { hasText: "早安臺北" });
   await page.getByRole("button", { name: "接下來一週" }).click();
   await expect(page).toHaveURL(/range=week/); await expect(page.locator(".date-row strong")).toHaveText("12/27 到 1/2");
-  await expect(page.locator(".item", { hasText: "跨年" })).toContainText("路段："); await expect(run).toHaveCount(0); await expect(page.locator(".time")).toHaveCount(0);
+  await expect(page.locator(".item", { hasText: "臺北跨年晚會" })).toContainText("路段："); await expect(run).toHaveCount(0); await expect(page.locator(".time")).toHaveCount(0);
   await page.getByRole("button", { name: "接下來一個月" }).click(); await expect(run).toContainText(/1\/23 06:00–\d\d:\d\d，共 4 個時段/); await expect(page.locator(".item", { hasText: "台7線" })).toContainText("每天 00:00–08:00、08:30–12:00");
-  await expect(page.locator(".item", { hasText: "跨年" })).toHaveCount(1); // 跨月的只出現一次
+  await expect(page.locator(".item", { hasText: "臺北跨年晚會" })).toHaveCount(1); // 跨月的只出現一次
   await mapReady(page); await page.waitForTimeout(1500); await page.screenshot({ path: "test-results/shots/range-1440.png" });
   await page.setViewportSize({ width: 390, height: 844 }); await page.screenshot({ path: "test-results/shots/range-390.png" }); await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByRole("button", { name: "接下來半年" }).click(); await expect(page).toHaveURL(/range=half/); await expect(count(page)).toContainText("接下來半年查到");
