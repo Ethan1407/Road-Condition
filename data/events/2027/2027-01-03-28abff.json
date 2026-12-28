@@ -3,6 +3,7 @@
  "name": "2027 新北都會國際半程馬拉松",
  "sport": "running",
  "startDate": "2027-01-03",
+ "startTime": "06:30",
  "venue": {
   "name": "三重區新北大都會公園(近熊猴森樂園草坪)",
   "city": "新北市"
@@ -17,7 +18,7 @@
   "url": "https://www.ctrun.com.tw/Activity?EventMain_ID=363"
  },
  "status": "scheduled",
- "closureStatus": "not_announced",
+ "closureStatus": "estimated",
  "sources": [
   {
    "name": "全統運動報名網",

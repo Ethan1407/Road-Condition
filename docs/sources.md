@@ -100,6 +100,7 @@ robots.txt 逐一查過；條款只做關鍵字掃描，沒有看到明文禁止
 | [新北市政府：跨河煙火交通管制](https://news.pchome.com.tw/public/ntpc/20261228/index-79841600061812127016.html) | 淡水管制路段、時間和自行車規定 |
 | [渣打臺北公益馬拉松：交管資訊](https://scbmarathon.com/traffic-control-information.html) | 2027 年路段和時間（只有圖片） |
 | [2027 跨年晚會官網](https://2027newyear.travel.taipei/) | 貓空跨年單行管制時間 |
+| [全統運動報名網：新北都會半馬活動路線](https://www.ctrun.com.tw/Activity/?EventMain_ID=363&Article_ID=7328) | 新北都會半馬路線和各組時間 |
 | [臺北馬拉松官網：路口時間表](https://www.taipeicitymarathon.com/intersectiontrafficcontrol.php) | 路線和跑者通過時間 |
 | [NOWnews：馬拉松交通管制整理](https://www.nownews.com/news/6901601) | 各行政區的封閉時段 |
 | [臺北市水利處新聞稿](https://heo.gov.taipei/News.aspx?n=1FE45A3FEA3D194E&sms=72544237BBE4C5F6) | 河濱施工附圖、疏散門關閉和開啟時間（同一場颱風會分成好幾則，標題含「開啟」） |
