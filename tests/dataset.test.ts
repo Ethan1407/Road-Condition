@@ -58,7 +58,7 @@ describe("資料集", () => {
       const env = { ...process.env, VERCEL: "" }, run = (...a: string[]) => execFileSync(process.execPath, [path.resolve("scripts/build-data.ts"), ...a], { cwd, env });
       const names = () => list(path.join(cwd, "public/data")).map((f) => path.basename(f)).sort();
       run("--drafts"); expect(names()).toContain("sample.ics");
-      run(); expect(names()).toEqual(["index.json", "open.json"]);
+      run(); expect(names()).toEqual(["event-roads.json", "index.json", "open.json"]);
     } finally { for (const f of list(cwd)) fs.unlinkSync(f); execFileSync(process.execPath, ["-e", "const fs=require('fs');const r=d=>{for(const x of fs.readdirSync(d))r(d+'/'+x);fs.rmdirSync(d)};r(process.argv[1])", cwd]); }
   });
 });

@@ -15,7 +15,8 @@
  ],
  "organizer": "樂活資訊服務(股)公司",
  "registration": {
-  "url": "https://lohasnet.tw/SPIL2027/"
+  "url": "https://lohasnet.tw/SPIL2027/",
+  "closed": true
  },
  "status": "scheduled",
  "closureStatus": "not_announced",

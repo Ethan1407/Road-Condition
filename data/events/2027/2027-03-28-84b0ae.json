@@ -15,7 +15,8 @@
  ],
  "organizer": "社團法人高雄市匠愛家園關懷協會",
  "registration": {
-  "url": "https://www.joinnow.com.tw/run-step1.php?cnt_id=151"
+  "url": "https://www.joinnow.com.tw/run-step1.php?cnt_id=151",
+  "closesAt": "2026-12-31T23:59:59+08:00"
  },
  "status": "scheduled",
  "closureStatus": "not_announced",

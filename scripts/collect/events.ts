@@ -4,7 +4,7 @@ import { addDays, isDate } from "../../src/lib/time.ts";
 import type { SportsEvent } from "../../src/lib/schema.ts";
 import { unzip, type Fetcher } from "./http.ts";
 
-export type Raw = { source: string; page: string; name: string; startDate: string; endDate?: string; startTime?: string; place?: string; city?: string; distances: string[]; organizer?: string; opensAt?: string; closesAt?: string; url?: string; sport?: SportsEvent["sport"]; cancelled?: boolean; missing?: string };
+export type Raw = { source: string; page: string; name: string; startDate: string; endDate?: string; startTime?: string; place?: string; city?: string; distances: string[]; organizer?: string; opensAt?: string; closesAt?: string; closed?: boolean; url?: string; sport?: SportsEvent["sport"]; cancelled?: boolean; missing?: string };
 export type Source = { id: string; name: string; enabled: boolean; /** 越大越可信：主辦或官方 3、報名網站 2、整理網站 1 */ trust: number; load: (f: Fetcher, today: string) => Promise<Raw[]> };
 
 const ENT: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', nbsp: " ", "#39": "'", "#8211": "–" };
@@ -29,7 +29,8 @@ export function sportOf(n: string): SportsEvent["sport"] {
 /** 去掉追蹤用的參數，其中 ouid 會指向個人帳號 */
 const link = (u: string | undefined, base: string) => { if (!u) return undefined; try { const x = new URL(u.trim().replaceAll("&amp;", "&"), base); for (const k of [...x.searchParams.keys()]) if (/^(ouid|rtpof|sd|usp|fbclid|gclid|utm_.*)$/.test(k)) x.searchParams.delete(k); return /^https?:$/.test(x.protocol) ? x.href : undefined; } catch { return undefined; } };
 /** 報名起訖只寫月日，依活動日期往回推年份 */
-export function regPeriod(s: string, start: string): { opensAt?: string; closesAt?: string } {
+export function regPeriod(s: string, start: string): { opensAt?: string; closesAt?: string; closed?: boolean } {
+  if (/已截止|已額滿/.test(s)) return { closed: true };
   const back = (m: string, d: string, limit: string) => { const y = +limit.slice(0, 4), a = ymd(y, m, d); return a <= limit ? a : ymd(y - 1, m, d); };
   const m = /(?:(\d{1,2})月(\d{1,2})日)?\s*~\s*(\d{1,2})月(\d{1,2})日/.exec(s); if (!m) return {};
   const close = back(m[3]!, m[4]!, start), open = m[1] && back(m[1], m[2]!, close); if (!isDate(close)) return {};

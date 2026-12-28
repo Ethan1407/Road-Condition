@@ -12,7 +12,9 @@
   "42.195K"
  ],
  "organizer": "國立虎尾科技大學體育室",
- "registration": {},
+ "registration": {
+  "closed": true
+ },
  "officialUrl": "https://docs.google.com/document/d/1KwhM7VSOKo1keqSXSKp0sGQrtPyv7Hh_/edit",
  "status": "scheduled",
  "closureStatus": "not_announced",

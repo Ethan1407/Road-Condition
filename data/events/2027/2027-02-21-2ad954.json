@@ -14,7 +14,10 @@
   "5K"
  ],
  "organizer": "Rise創意活動企劃",
- "registration": {},
+ "registration": {
+  "opensAt": "2026-07-01T00:00:00+08:00",
+  "closesAt": "2027-01-21T23:00:00+08:00"
+ },
  "officialUrl": "https://fsurl.cc/270221JE/taipeimarathon",
  "status": "scheduled",
  "closureStatus": "not_announced",

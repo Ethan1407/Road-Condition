@@ -16,7 +16,8 @@
  ],
  "organizer": "影流文創有限公司",
  "registration": {
-  "url": "https://sportaiwan.com/activity/activity_desc.php?activity=197"
+  "url": "https://sportaiwan.com/activity/activity_desc.php?activity=197",
+  "closed": true
  },
  "status": "scheduled",
  "closureStatus": "not_announced",

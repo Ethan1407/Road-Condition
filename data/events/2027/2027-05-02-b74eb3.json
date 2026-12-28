@@ -3,6 +3,7 @@
  "name": "2027美國牛肉趣味牧場跑 新北場",
  "sport": "running",
  "startDate": "2027-05-02",
+ "startTime": "08:30",
  "venue": {
   "name": "新北大都會公園(水漾啵啵廣場)",
   "city": "新北市"
@@ -11,7 +12,9 @@
   "5K"
  ],
  "registration": {
-  "url": "https://www.ctrun.com.tw/Activity?EventMain_ID=383"
+  "url": "https://www.ctrun.com.tw/Activity?EventMain_ID=383",
+  "opensAt": "2026-12-17T00:00:00+08:00",
+  "closesAt": "2027-03-31T23:59:59+08:00"
  },
  "status": "scheduled",
  "closureStatus": "not_announced",

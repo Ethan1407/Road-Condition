@@ -68,7 +68,7 @@ export const eventSchema = z.strictObject({
   venue: z.strictObject({ name: z.string().min(1), city: z.enum(CITY_NAMES).optional(), lat: z.number().min(21).max(27).optional(), lng: z.number().min(118).max(123).optional() }),
   distances: z.array(z.string().min(1)),
   organizer: z.string().optional(),
-  registration: z.strictObject({ url: url.optional(), opensAt: iso.optional(), closesAt: iso.optional(), soldOut: z.boolean().optional() }),
+  registration: z.strictObject({ url: url.optional(), opensAt: iso.optional(), closesAt: iso.optional(), soldOut: z.boolean().optional(), /** 來源寫已截止，但沒有寫日期 */ closed: z.boolean().optional() }),
   officialUrl: url.optional(),
   status: z.enum(["scheduled", "postponed", "cancelled"]),
   closureStatus: z.enum(["announced", "estimated", "not_announced", "none"]),

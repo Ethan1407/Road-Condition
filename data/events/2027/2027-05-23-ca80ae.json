@@ -11,7 +11,9 @@
   "3.5K"
  ],
  "registration": {
-  "url": "https://www.ctrun.com.tw/Activity?EventMain_ID=381"
+  "url": "https://www.ctrun.com.tw/Activity?EventMain_ID=381",
+  "opensAt": "2026-12-28T10:00:00+08:00",
+  "closesAt": "2027-01-28T23:59:59+08:00"
  },
  "status": "scheduled",
  "closureStatus": "not_announced",

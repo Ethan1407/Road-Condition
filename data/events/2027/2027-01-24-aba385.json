@@ -16,7 +16,8 @@
  ],
  "organizer": "臺中市電腦商業同業公會/臺灣大腳丫長跑協會",
  "registration": {
-  "url": "https://irunner.biji.co/2027TCCA"
+  "url": "https://irunner.biji.co/2027TCCA",
+  "closed": true
  },
  "status": "scheduled",
  "closureStatus": "not_announced",

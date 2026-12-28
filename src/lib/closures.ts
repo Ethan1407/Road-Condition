@@ -49,7 +49,7 @@ export function activeOn(closures: Closure[], day: string, minute: number | null
 export const RANGES = { week: ["接下來一週", 7], month: ["接下來一個月", 30], half: ["接下來半年", 183] } as const;
 export type Range = keyof typeof RANGES;
 export const isRange = (s: string | null): s is Range => !!s && Object.hasOwn(RANGES, s);
-/** 從現在到 to 當天結束，還沒結束的封路。每日管制只取最近一天的時段，畫面上寫「每天」。 */
+/** 從 now（看今天以外的日期時是那天零時）到 to 當天結束，還沒結束的封路。每日管制只取最近一天的時段，畫面上寫「每天」。 */
 export function activeBetween(closures: Closure[], now: number, to: string, categories: Category[] = []): ActiveClosure[] {
   const end = dayRange(to)[1], today = toIso(now).slice(0, 10);
   return collect(closures, categories, (c, s) => {

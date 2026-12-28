@@ -13,7 +13,8 @@ export function Notice({ event: e }: { event: SportsEvent }) {
   return null;
 }
 export function RegText({ event: e, now, today }: { event: SportsEvent; now: number; today: string }) {
-  return isPast(e, today) ? <>活動已結束</> : <>報名：{REG[regStatus(e, now)]}</>;
+  const s = regStatus(e, now);
+  return isPast(e, today) ? <>活動已結束</> : <>{s === "closed" ? "" : "報名："}{REG[s]}</>;
 }
 export function Actions({ event: e, now, today }: { event: SportsEvent; now: number; today: string }) {
   const past = isPast(e, today), reg = regStatus(e, now), on = e.status !== "cancelled";

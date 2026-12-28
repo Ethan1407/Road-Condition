@@ -6,6 +6,7 @@ import { draftSchema, toClosure } from "./draft.ts";
 import { eventDraftSchema } from "./event-draft.ts";
 import { closureSchema, eventSchema, type Closure, type SportsEvent } from "./schema.ts";
 import { activeOn, monthsOf } from "./closures.ts";
+import type { Window } from "./time.ts";
 import { HISTORY_START } from "./config.ts";
 
 function readDir<T>(dir: string, schema: z.ZodType<T>, errors: string[]): T[] {
@@ -73,6 +74,8 @@ function check(closures: Closure[], events: SportsEvent[], errors: string[], all
   }
 }
 
+/** 每場活動封閉的路段，活動列表用 */
+export type EventRoads = Record<string, { name: string; windows: Window[] }[]>;
 export type DataIndex = { closureMonths: string[]; eventMonths: string[]; updatedAt: string | null; drafts: boolean; sources: { name: string; fetchedAt: string }[] };
 /** 切成每月一檔。沒有結束日的封路獨立成 open.json，任何月份都一起載入。 */
 export function split(d: Dataset) {
@@ -80,11 +83,16 @@ export function split(d: Dataset) {
   const replaced = new Set(d.closures.filter((c) => c.status !== "cancelled").flatMap((c) => c.supersedes ?? []));
   for (const c of d.closures) { if (c.status === "cancelled" || replaced.has(c.id)) continue; const m = monthsOf(c); if (m.openFrom) open.push(c); else for (const k of m.months) if (k >= HISTORY_START.slice(0, 7)) (closures[k] ??= []).push(c); }
   for (const e of d.events) (events[e.startDate.slice(0, 7)] ??= []).push(e);
+  const roads: EventRoads = {};
+  for (const c of d.closures) if (c.eventId && c.status !== "cancelled" && !replaced.has(c.id)) for (const s of c.segments) {
+    const list = (roads[c.eventId] ??= []), windows = s.windows ?? c.windows;
+    if (!list.some((x) => x.name === s.name)) list.push({ name: s.name, windows });
+  }
   const src = new Map<string, string>();
   for (const s of [...d.closures, ...d.events].flatMap((x) => x.sources)) if ((src.get(s.name) ?? "") < s.fetchedAt) src.set(s.name, s.fetchedAt);
   const index: DataIndex = {
     closureMonths: Object.keys(closures).sort(), eventMonths: Object.keys(events).sort(),
     updatedAt: [...src.values()].sort().at(-1) ?? null, drafts: d.draftIds.length > 0, sources: [...src].map(([name, fetchedAt]) => ({ name, fetchedAt })),
   };
-  return { closures, open, events, index };
+  return { closures, open, events, index, roads };
 }

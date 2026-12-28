@@ -16,7 +16,8 @@
  ],
  "organizer": "宜蘭縣四季健跑會",
  "registration": {
-  "url": "https://irunner.biji.co/Yilan2027"
+  "url": "https://irunner.biji.co/Yilan2027",
+  "closed": true
  },
  "status": "scheduled",
  "closureStatus": "not_announced",

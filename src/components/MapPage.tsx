@@ -4,13 +4,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { activeBetween, activeOn, CATEGORY, isCategory, isRange, RANGES, type Category, type Range } from "../lib/closures.ts";
 import { HISTORY_START, RECORDS_COMPLETE_FROM } from "../lib/config.ts";
 import { loadClosures, loadClosuresBetween, loadIndex, useLive, useLoad, useNow, useUrl } from "../lib/client.ts";
+import type { Closure } from "../lib/schema.ts";
 import { liveOn } from "../lib/live-types.ts";
-import { addDays, atMinutes, clock, isDate, isoDate, longDate, shortDate, today as todayOf } from "../lib/time.ts";
+import { addDays, atMinutes, clock, dayRange, isDate, isoDate, longDate, shortDate, today as todayOf } from "../lib/time.ts";
 import { ClosureItem } from "./ClosureItem.tsx";
 import { LiveRoads } from "./LiveRoads.tsx";
 
 const ClosureMap = dynamic(() => import("./ClosureMap.tsx").then((m) => m.ClosureMap), { ssr: false, loading: () => <div className="map"><p className="map-problem">地圖載入中</p></div> });
 const LEGEND = [["full", "已公告，全線封閉"], ["partial", "已公告，部分管制"], ["estimated", "推測，尚未正式公告"], ["live", "即時狀況"], ["unverified", "未確認"]] as const;
+const LAST_DAY = "2099-12-31";
 type Snap = "peek" | "half" | "full";
 const SNAPS: Snap[] = ["peek", "half", "full"];
 
@@ -26,19 +28,32 @@ function Loaded({ now, today }: { now: number; today: string }) {
   const raw = params.get("date"), tooOld = isDate(raw) && raw < HISTORY_START, date = isDate(raw) && !tooOld ? raw : today;
   const cats = useMemo(() => (params.get("type") ?? "").split(",").filter(isCategory), [params]);
   const tRaw = params.get("time"), minute = tRaw && /^([01]\d|2[0-3]):[03]0$/.test(tRaw) ? Number(tRaw.slice(0, 2)) * 60 + Number(tRaw.slice(3)) : null;
-  const rRaw = params.get("range"), range = isRange(rRaw) ? rRaw : null, until = range && addDays(today, RANGES[range][1] - 1);
-  const month = (range ? today : date).slice(0, 7), data = useLoad(month + (until ?? ""), () => (until ? loadClosuresBetween(month, until.slice(0, 7)) : loadClosures(month))), index = useLoad("index", loadIndex);
+  // 快速區間從所選日期起算；自訂區間直接寫結束日
+  const rRaw = params.get("range"), range = isRange(rRaw) ? rRaw : null, uRaw = params.get("until"), until = range ? addDays(date, RANGES[range][1] - 1) : isDate(uRaw) && uRaw >= date ? uRaw : null;
+  const from = date === today ? now : dayRange(date)[0], end = until ?? date, month = date.slice(0, 7), data = useLoad(month + (until ?? ""), () => (until ? loadClosuresBetween(month, until.slice(0, 7)) : loadClosures(month))), index = useLoad("index", loadIndex);
   const [wide] = useState(() => window.matchMedia("(min-width: 900px)").matches);
   const [filters, setFilters] = useState(false), [snap, setSnap] = useState<Snap>("half");
 
-  const items = useMemo(() => (data.state === "ready" ? (until ? activeBetween(data.data, now, until, cats) : activeOn(data.data, date, minute, cats)) : []), [data, date, minute, cats, until, now]);
-  const isToday = !range && date === today, roads = !cats.length || cats.includes("mountain"), live = useLive(isToday, now);
+  const items = useMemo(() => (data.state === "ready" ? (until ? activeBetween(data.data, from, until, cats) : activeOn(data.data, date, minute, cats)) : []), [data, date, minute, cats, until, from]);
+  // 所選日期之後才開始的封路：點開才載入後面的月份，已經列在上面的不重複
+  const span = `${date}~${end}`, [openSpan, setOpenSpan] = useState(""), showLater = openSpan === span, afterEnd = dayRange(end)[1];
+  const lastMonth = index.state === "ready" ? (index.data.closureMonths.at(-1) ?? month) : month;
+  const more = useLoad(showLater ? `later${end}${lastMonth}` : "", () => (showLater ? loadClosuresBetween(end.slice(0, 7), lastMonth) : Promise.resolve([])));
+  const laterOf = (list: Closure[]) => { const shown = new Set(items.map((i) => i.closure.id)); return activeBetween(list, afterEnd, LAST_DAY, cats).filter((i) => !shown.has(i.closure.id)); };
+  const hasLater = lastMonth > end.slice(0, 7) || (data.state === "ready" && laterOf(data.data).length > 0), later = showLater && more.state === "ready" ? laterOf(more.data) : [];
+  const shown = later.length ? [...items, ...later] : items;
+  const isToday = !until && date === today, roads = !cats.length || cats.includes("mountain"), live = useLive(isToday, now);
   const alerts = useMemo(() => (isToday && roads && live ? liveOn([live.roads, live.radio].flatMap((l) => (l.state === "ok" ? l.items : [])), date, minute === null ? null : atMinutes(date, minute), now) : []), [isToday, roads, live, date, minute, now]);
   const eventId = params.get("event"), selected = params.get("id") ?? (eventId ? (items.find((i) => i.closure.eventId === eventId)?.closure.id ?? null) : null);
   const select = (id: string | null) => { set({ id, event: null }); if (id) setSnap((s) => (s === "peek" ? "half" : s)); };
-  const setDate = (d: string) => set({ date: d === today ? null : d, range: null, id: null, event: null });
-  // 再按一次就回到今天
-  const setRange = (r: Range) => set({ range: r === range ? null : r, date: null, time: null, id: null, event: null });
+  const day = (d: string) => (d === today ? null : d), clear = { id: null, event: null };
+  // 換開始日：快速區間跟著移動；自訂區間保留結束日，除非結束日變成在前面
+  const setDate = (d: string) => set({ date: day(d), until: !range && until ? (until < d ? d : until) : null, ...clear });
+  const setUntil = (d: string) => set({ date: day(d < date ? d : date), until: d, range: null, time: null, ...clear });
+  const setMode = (span: boolean) => set(span ? { until: until ?? addDays(date, 6), range: null, time: null, ...clear } : { until: null, range: null, ...clear });
+  // 再按一次就回到只看所選的那一天
+  const setRange = (r: Range) => set({ range: r === range ? null : r, until: null, time: null, ...clear });
+  const pickDate = (label: string, value: string, change: (d: string) => void, min: string) => <label className="date-input"><span className="sr">{label}</span><input type="date" value={value} min={min} onChange={(e) => { const v = e.target.value; if (isDate(v) && v >= HISTORY_START) change(v); }} /></label>;
 
   // 從地圖點選時，把清單捲到那一筆（只捲清單，不動整頁）
   const list = useRef<HTMLDivElement>(null);
@@ -47,7 +62,7 @@ function Loaded({ now, today }: { now: number; today: string }) {
     if (el && box) box.scrollTo({ top: el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 8 });
   }, [selected]);
 
-  const past = !range && date < today, noRecord = past && (!RECORDS_COMPLETE_FROM || date < RECORDS_COMPLETE_FROM);
+  const past = date < today, spanText = until ? (range && date === today ? RANGES[range][0] : `${shortDate(date)} 到 ${shortDate(until)}`) : "", noRecord = past && (!RECORDS_COMPLETE_FROM || date < RECORDS_COMPLETE_FROM);
   const toggle = (c: Category) => set({ type: (cats.includes(c) ? cats.filter((x) => x !== c) : [...cats, c]).join(",") });
   const slider = (key: string) => (
     <label className={`time ${key}`}><span>時間<output>{minute === null ? "整天" : clock(minute)}</output></span>
@@ -58,30 +73,36 @@ function Loaded({ now, today }: { now: number; today: string }) {
     <div className="map-page" data-snap={snap}>
       <h1 className="sr">封路地圖</h1>
       <section className="controls" aria-label="日期與篩選">
-        <div className="date-row"><strong aria-live="polite">{until ? `${shortDate(today)} 到 ${shortDate(until)}` : longDate(date)}</strong>
-          <label className="date-input"><span className="sr">選擇日期</span><input type="date" value={range ? "" : date} min={HISTORY_START} onChange={(e) => { const v = e.target.value; if (isDate(v) && v >= HISTORY_START) setDate(v); }} /></label>
+        <div className="date-row"><strong aria-live="polite">{until ? `${shortDate(date)} 到 ${shortDate(until)}` : longDate(date)}</strong><div className="mode" role="group" aria-label="日期方式"><button type="button" className="chip" aria-pressed={!until} onClick={() => setMode(false)}>單日</button><button type="button" className="chip" aria-pressed={!!until} onClick={() => setMode(true)}>區間</button></div>
           <button type="button" className="chip filter-toggle" aria-expanded={filters} onClick={() => setFilters(!filters)}>篩選{cats.length > 0 && ` ${cats.length}`}</button></div>
+        <div className="date-pick">{until ? <>{pickDate("開始日期", date, setDate, HISTORY_START)}<span aria-hidden="true">到</span>{pickDate("結束日期", until, setUntil, date)}</> : pickDate("選擇日期", date, setDate, HISTORY_START)}</div>
         <div className="chips ranges" role="group" aria-label="接下來的封路">{(Object.keys(RANGES) as Range[]).map((r) => <button key={r} type="button" className="chip" aria-pressed={r === range} onClick={() => setRange(r)}>{RANGES[r][0]}</button>)}</div>
         <div className="chips cats" data-open={filters || undefined} role="group" aria-label="封路種類"><button type="button" className="chip" aria-pressed={!cats.length} onClick={() => set({ type: null })}>全部種類</button>{(Object.keys(CATEGORY) as Category[]).map((c) => <button key={c} type="button" className="chip" aria-pressed={cats.includes(c)} onClick={() => toggle(c)}>{CATEGORY[c]}</button>)}</div>
         {tooOld && <p className="warn">最早只能查到 {longDate(HISTORY_START)}，已改為顯示今天。</p>}
         {past && <p className="history"><b>歷史資料</b>　可能不完整</p>}
       </section>
       <div className="map-area">
-        <ClosureMap items={items} live={alerts} selected={selected} onSelect={select} focus={selected} label="封路地圖" />
+        <ClosureMap items={shown} live={alerts} selected={selected} onSelect={select} focus={selected} label="封路地圖" />
         <details className="legend" open={wide}><summary>圖例</summary><ul>{LEGEND.map(([k, t]) => <li key={k}><i className={`ln ${k}`} aria-hidden="true" />{t}</li>)}</ul></details>
-        {!range && slider("on-map")}
+        {!until && slider("on-map")}
       </div>
       <section className="panel" aria-label="封路清單">
         <SheetHandle snap={snap} setSnap={setSnap} />
         <div className="panel-scroll" ref={list}>
-          {!range && slider("in-panel")}
+          {!until && slider("in-panel")}
           {isToday && (roads || cats.includes("floodgate")) && <LiveRoads live={live} items={alerts} day={date} selected={selected} onSelect={select} roads={roads} gates={!cats.length || cats.includes("floodgate")} />}
           {data.state === "loading" && <p role="status">載入封路資料</p>}
           {data.state === "error" && <div className="warn" role="alert"><p>封路資料載入失敗，目前無法判斷有沒有封路。</p><button type="button" className="chip" onClick={data.retry}>重新載入</button></div>}
           {data.state === "ready" && <>
-            <p className="count" role="status">{items.length ? `${range ? RANGES[range][0] : ""}查到 ${items.length} 項封路${range || minute === null ? "" : `（${clock(minute)}）`}` : cats.length || (!range && minute !== null) ? "這個篩選條件下沒有查到封路" : noRecord ? "沒有這天的紀錄" : range ? `${RANGES[range][0]}沒有查到已公告的封路` : "目前沒有查到已公告的封路"}</p>
+            <p className="count" role="status">{items.length ? `${spanText}查到 ${items.length} 項封路${until || minute === null ? "" : `（${clock(minute)}）`}` : cats.length || (!until && minute !== null) ? "這個篩選條件下沒有查到封路" : noRecord ? (until ? "沒有這段期間的紀錄" : "沒有這天的紀錄") : until ? `${spanText}沒有查到已公告的封路` : "目前沒有查到已公告的封路"}</p>
             {!items.length && !noRecord && <p className="muted">沒有查到不代表沒有封路，出發前請再確認主管機關公告。</p>}
-            <ul className="items">{items.map((i) => <ClosureItem key={i.closure.id} item={i} day={range ? null : date} open={i.closure.id === selected} onToggle={() => select(i.closure.id === selected ? null : i.closure.id)} />)}</ul>
+            <ul className="items">{items.map((i) => <ClosureItem key={i.closure.id} item={i} day={until ? null : date} open={i.closure.id === selected} onToggle={() => select(i.closure.id === selected ? null : i.closure.id)} />)}</ul>
+            {hasLater && <button type="button" className="later" aria-expanded={showLater} onClick={() => setOpenSpan(showLater ? "" : span)}>{showLater ? "收起未來封路路段" : "查看未來封路路段"}</button>}
+            {showLater && <section aria-label="未來封路路段">
+              {more.state === "loading" && <p role="status">載入未來的封路</p>}
+              {more.state === "error" && <div className="warn" role="alert"><p>未來的封路載入失敗。</p><button type="button" className="chip" onClick={more.retry}>重新載入</button></div>}
+              {more.state === "ready" && <><p className="count">{shortDate(end)} 之後查到 {later.length} 項封路</p><ul className="items">{later.map((i) => <ClosureItem key={i.closure.id} item={i} day={null} open={i.closure.id === selected} onToggle={() => select(i.closure.id === selected ? null : i.closure.id)} />)}</ul></>}
+            </section>}
           </>}
           <p className="muted foot">涵蓋臺北市、新北市、桃園市。{index.state === "ready" && index.data.updatedAt && `資料更新：${longDate(isoDate(index.data.updatedAt))}`}</p>
         </div>

@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import type { DataIndex } from "./dataset.ts";
+import type { DataIndex, EventRoads } from "./dataset.ts";
 import { freshLive, LIVE, RADIO, type LiveAll } from "./live-types.ts";
 import type { Closure, SportsEvent } from "./schema.ts";
 
@@ -32,6 +32,8 @@ export async function loadEvents(pick: (month: string) => boolean): Promise<Spor
   const index = await loadIndex();
   return (await Promise.all(index.eventMonths.filter(pick).map((m) => get<SportsEvent[]>(`events/${m}.json`)))).flat();
 }
+
+export const loadEventRoads = () => get<EventRoads>("event-roads.json");
 
 export type Loaded<T> = { state: "loading" } | { state: "error"; retry: () => void } | { state: "ready"; data: T };
 export function useLoad<T>(key: string, load: () => Promise<T>): Loaded<T> {

@@ -2,10 +2,10 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { CITY_NAMES } from "../lib/config.ts";
-import { loadEvents, useLoad, useNow, useUrl } from "../lib/client.ts";
+import { loadEventRoads, loadEvents, useLoad, useNow, useUrl } from "../lib/client.ts";
 import { filterEvents, REG, SPORT, type EventFilter } from "../lib/events.ts";
 import type { SportsEvent } from "../lib/schema.ts";
-import { addDays, isDate, longDate, shortDate, today as todayOf, weekday, weekdayName } from "../lib/time.ts";
+import { addDays, datedWindow, isDate, longDate, shortDate, today as todayOf, weekday, weekdayName } from "../lib/time.ts";
 import { Actions, closureText, NONE, Notice, RegText } from "./EventBits.tsx";
 
 const CITY_KEY = "events-city";
@@ -68,14 +68,15 @@ function Loaded({ now, coming }: { now: number; coming: SportsEvent[] }) {
 /** 一次畫太多場，手機會卡 */
 const PAGE = 30;
 function List({ events, now, today }: { events: SportsEvent[]; now: number; today: string }) {
-  const [shown, setShown] = useState(PAGE);
+  const [shown, setShown] = useState(PAGE), roads = useLoad("roads", loadEventRoads);
   return <><ul className="event-list">{events.slice(0, shown).map((e) => (
     <li key={e.id} data-cancelled={e.status === "cancelled" || undefined}>
       <p className="d"><time dateTime={e.startDate}>{shortDate(e.startDate)}</time><small>{weekdayName(e.startDate)}</small><small>{e.startDate.slice(0, 4)}</small></p>
       <div><h2><Link href={`/events/${e.id}`} prefetch={false}>{e.name}</Link></h2><Notice event={e} />
         <p>{SPORT[e.sport]}　{e.venue.city ?? NONE}　{e.venue.name}</p>
         <p className="muted">{e.distances.length ? e.distances.join("、") : `距離${NONE}`}　<RegText event={e} now={now} today={today} /></p>
-        <p className="muted">封路：{closureText(e)}</p></div>
+        <p className="muted">封路：{closureText(e)}</p>
+        {roads.state === "ready" && roads.data[e.id] && <details className="event-roads"><summary>封閉路段（{roads.data[e.id]!.length} 段）</summary><ul>{roads.data[e.id]!.map((r) => <li key={r.name}>{r.name}<small>{r.windows.map(datedWindow).join("、")}</small></li>)}</ul></details>}</div>
       <div className="actions"><Actions event={e} now={now} today={today} /></div>
     </li>))}</ul>
     {events.length > shown && <button type="button" className="chip more-events" onClick={() => setShown(shown + PAGE)}>再顯示 {Math.min(PAGE, events.length - shown)} 場（還有 {events.length - shown} 場）</button>}</>;

@@ -13,7 +13,9 @@
   "10K"
  ],
  "organizer": "新北市政府/中華民國田徑協會",
- "registration": {},
+ "registration": {
+  "closed": true
+ },
  "officialUrl": "https://wanjinshi-marathon.com.tw/",
  "status": "scheduled",
  "closureStatus": "not_announced",

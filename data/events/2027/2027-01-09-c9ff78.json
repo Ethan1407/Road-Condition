@@ -17,7 +17,9 @@
   "9K"
  ],
  "organizer": "臺灣龍虎鳳越野協會",
- "registration": {},
+ "registration": {
+  "closed": true
+ },
  "officialUrl": "https://dtptrail.com/",
  "status": "scheduled",
  "closureStatus": "not_announced",

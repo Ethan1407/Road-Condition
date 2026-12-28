@@ -30,7 +30,27 @@ test("接下來一週、一個月、半年：列出路段，選日期會離開",
   await mapReady(page); await page.waitForTimeout(1500); await page.screenshot({ path: "test-results/shots/range-1440.png" });
   await page.setViewportSize({ width: 390, height: 844 }); await page.screenshot({ path: "test-results/shots/range-390.png" }); await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByRole("button", { name: "接下來半年" }).click(); await expect(page).toHaveURL(/range=half/); await expect(count(page)).toContainText("接下來半年查到");
-  await page.getByLabel("選擇日期").fill("2027-01-23"); await expect(page).not.toHaveURL(/range=/); await expect(run).toHaveCount(1);
+  await page.getByRole("button", { name: "單日" }).click(); await page.getByLabel("選擇日期").fill("2027-01-23"); await expect(page).not.toHaveURL(/range=/); await expect(run).toHaveCount(1);
+  // 快速區間從所選日期起算，換開始日跟著移動
+  await page.getByRole("button", { name: "接下來一週" }).click(); await expect(page.locator(".date-row strong")).toHaveText("1/23 到 1/29"); await expect(run).toHaveCount(1);
+  await page.getByLabel("開始日期").fill("2027-01-24"); await expect(page.locator(".date-row strong")).toHaveText("1/24 到 1/30"); await expect(run).toHaveCount(0);
+});
+test("自訂區間：開始和結束都能選，之前的不列，未來的點開才顯示", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/?date=2027-01-10");
+  await page.getByRole("button", { name: "區間", exact: true }).click(); await page.getByLabel("結束日期").fill("2027-01-20");
+  await expect(page).toHaveURL(/until=2027-01-20/); await expect(page.locator(".date-row strong")).toHaveText("1/10 到 1/20");
+  await expect(page.locator(".item", { hasText: "渣打臺北公益馬拉松" })).toHaveCount(1); await expect(page.locator(".item", { hasText: "臺北跨年晚會" })).toHaveCount(0);
+  const run = page.locator(".item", { hasText: "早安臺北" }), more = page.getByRole("button", { name: "查看未來封路路段" }); await expect(run).toHaveCount(0); await more.click(); await expect(run).toHaveCount(1); await expect(page.locator(".item", { hasText: "臺北跨年晚會" })).toHaveCount(0); await expect(page.locator(".item", { hasText: "渣打臺北公益馬拉松" })).toHaveCount(1);
+  await run.getByRole("button").first().click(); await expect(run.locator(".segments li").first()).toBeVisible();
+  await page.getByRole("button", { name: "收起未來封路路段" }).click(); await expect(run).toHaveCount(0);
+  await page.getByLabel("開始日期").fill("2027-01-25"); await expect(page.locator(".date-row strong")).toHaveText("1/25 到 1/25");
+});
+test("區間模式在各種寬度都不會超出欄位", async ({ page }) => {
+  for (const [w, h] of [[1440, 900], [900, 800], [390, 844], [320, 640]] as const) {
+    await page.setViewportSize({ width: w, height: h }); await page.goto("/?range=half"); await expect(page.locator(".count").first()).toBeVisible();
+    const out = await page.evaluate(() => { const c = document.querySelector(".controls")!.getBoundingClientRect(); return [...document.querySelectorAll(".controls *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > c.right + 1; }).map((e) => e.textContent); });
+    expect(out, String(w)).toEqual([]); await page.screenshot({ path: `test-results/shots/span-${w}.png` });
+  }
 });
 test("跨年管制跨夜：凌晨 2 點仍是第三階段，中午只剩市府路", async ({ page }) => {
   await page.goto("/?date=2027-01-01&time=02:00&id=2026-12-31-taipei-new-year");
@@ -90,7 +110,7 @@ test("點地圖上的線會打開那筆封路", async ({ page }) => {
 });
 test("地圖和活動互相連結", async ({ page }) => {
   await page.goto("/events");
-  await page.getByLabel("搜尋名稱").fill("早安臺北"); const row = page.locator(".event-list li").filter({ hasText: "早安臺北" });
+  await page.getByLabel("搜尋名稱").fill("早安臺北"); const row = page.locator(".event-list > li").filter({ hasText: "早安臺北" });
   await row.getByRole("link", { name: "看封路" }).click();
   await expect(page.locator(".item[data-open]")).toHaveCount(1);
   await page.locator(".item[data-open]").getByRole("link", { name: "看活動" }).click();
@@ -99,7 +119,7 @@ test("地圖和活動互相連結", async ({ page }) => {
 });
 test("活動：過去沒有報名鈕，縣市會記住，月曆可點", async ({ page }) => {
   await page.goto("/events?tab=past");
-  const rows = page.locator(".event-list li"); await expect(rows.first()).toContainText("活動已結束"); await expect(page.locator(".count")).toHaveText(/^\d+ 場活動$/);
+  const rows = page.locator(".event-list > li"); await expect(rows.first()).toContainText("活動已結束"); await expect(page.locator(".count")).toHaveText(/^\d+ 場活動$/);
   await expect(page.locator(".event-list").getByRole("link", { name: /^報名/ })).toHaveCount(0);
   const more = page.locator(".filter-toggle"); if (await more.isVisible()) await more.click();
   await page.getByLabel("縣市").selectOption("桃園市");
@@ -164,6 +184,12 @@ test("即時資料抓不到或過舊：明白說無法取得，一般封路照�
   await page.route("**/api/live", (r) => r.abort()); await page.reload(); await expect(box).toContainText("目前無法取得，不代表沒有封閉");
 });
 test("關於頁可以回報錯誤", async ({ page }) => { await page.goto("/about"); const a = page.getByRole("link", { name: "到 GitHub 回報" }); await expect(a).toHaveAttribute("href", /github\.com\/Ethan1407\/Road-Condition\/issues\/new\?template=report\.yml/); await expect(a).toHaveAttribute("rel", /noopener/); });
+test("過去活動列出封閉路段和時間，沒寫報名日期的顯示報名截止", async ({ page }) => {
+  await page.goto("/events?tab=past&q=" + encodeURIComponent("長榮航空")); const row = page.locator(".event-list > li").first(); await row.getByText(/封閉路段（\d+ 段）/).click();
+  await expect(row.locator(".event-roads li", { hasText: "堤頂大道（樂群一路" })).toContainText("10/25 05:30–08:30"); await page.screenshot({ path: "test-results/shots/past-roads.png" });
+  await row.getByRole("link", { name: "看封路" }).click(); await expect(page.locator(".item", { hasText: "長榮航空馬拉松" })).toHaveCount(1); await mapReady(page); await page.waitForTimeout(1500); await page.screenshot({ path: "test-results/shots/past-map.png" });
+  await page.goto("/events?reg=closed"); await expect(page.locator(".event-list > li").first()).toContainText("報名截止");
+});
 test("活動很多時先列 30 場，可以再顯示更多", async ({ page }) => {
   const many = Array.from({ length: 70 }, (_, i) => ({ id: `t-${i}`, name: `測試活動 ${i}`, sport: "running", startDate: "2026-11-01", venue: { name: "某地", city: "臺北市" }, distances: [], registration: {}, status: "scheduled", closureStatus: "not_announced", sources: [] }));
   await page.route("**/data/events/*.json", (r) => r.fulfill({ json: r.request().url().endsWith("2026-11.json") ? many : [] }));

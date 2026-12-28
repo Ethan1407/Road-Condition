@@ -15,7 +15,8 @@
  ],
  "organizer": "高雄市政府運動發展局",
  "registration": {
-  "url": "https://irunner.biji.co/2027KHM"
+  "url": "https://irunner.biji.co/2027KHM",
+  "closed": true
  },
  "status": "scheduled",
  "closureStatus": "not_announced",

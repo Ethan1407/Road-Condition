@@ -15,7 +15,8 @@
  ],
  "organizer": "屏東縣政府",
  "registration": {
-  "url": "https://bao-ming.com/eb/content/7165#33608"
+  "url": "https://bao-ming.com/eb/content/7165#33608",
+  "closed": true
  },
  "status": "scheduled",
  "closureStatus": "not_announced",

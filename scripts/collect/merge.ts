@@ -44,7 +44,7 @@ export function merge(raws: Raw[], trust: Record<string, number>, fetchedAt: str
     const event = clean({
       id: `${startDate}-${createHash("sha256").update(tidy(best.name)).digest("hex").slice(0, 6)}`, name: best.name, sport: first((r) => r.sport) ?? sportOf(best.name), startDate, endDate: end > startDate ? end : undefined, startTime: first((r) => r.startTime),
       venue: clean({ name: (city && place.startsWith(city) && place[city.length] !== "立" ? place.slice(city.length) : place) || "地點待公布", city: city as SportsEvent["venue"]["city"] }), distances: first((r) => (r.distances.length ? r.distances : undefined)) ?? [], organizer: first((r) => r.organizer),
-      registration: clean({ url: reg, opensAt: first((r) => r.opensAt), closesAt: first((r) => r.closesAt) }), officialUrl: official, status: "scheduled" as const, closureStatus: "not_announced" as const,
+      registration: clean({ url: reg, opensAt: first((r) => r.opensAt), closesAt: first((r) => r.closesAt), closed: first((r) => r.closed) }), officialUrl: official, status: "scheduled" as const, closureStatus: "not_announced" as const,
       sources: [...new Map(g.map((r) => [r.source, { name: r.source, url: r.page, fetchedAt }])).values()],
     });
     return { draft: { issues: [...new Set(issues)], event }, raws: g };

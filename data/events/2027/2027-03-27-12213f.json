@@ -10,7 +10,10 @@
  },
  "distances": [],
  "organizer": "國立臺灣大學體育室",
- "registration": {},
+ "registration": {
+  "opensAt": "2026-12-01T00:00:00+08:00",
+  "closesAt": "2026-12-24T23:59:59+08:00"
+ },
  "officialUrl": "https://pe.ntu.edu.tw/news/3677/news",
  "status": "scheduled",
  "closureStatus": "not_announced",

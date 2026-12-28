@@ -13,7 +13,8 @@
  ],
  "organizer": "臺灣環島跑者聯盟協會",
  "registration": {
-  "url": "https://bao-ming.com/eb/content/7011#32837"
+  "url": "https://bao-ming.com/eb/content/7011#32837",
+  "closed": true
  },
  "status": "scheduled",
  "closureStatus": "not_announced",

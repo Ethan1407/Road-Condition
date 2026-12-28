@@ -3,12 +3,13 @@ import { COVERED_CITY_NAMES } from "./config.ts";
 import { ms } from "./time.ts";
 
 export const SPORT = { cycling: "自行車", running: "路跑", triathlon: "鐵人", other: "其他" } as const;
-export const REG = { upcoming: "尚未開始", open: "報名中", closed: "已截止", sold_out: "已額滿", unknown: "未提供" } as const;
+export const REG = { upcoming: "尚未開始", open: "報名中", closed: "報名截止", sold_out: "已額滿", unknown: "尚未公布" } as const;
 export type RegStatus = keyof typeof REG;
 
 /** 報名狀態每次依現在時間計算，不寫死在資料裡 */
 export function regStatus(e: SportsEvent, now = Date.now()): RegStatus {
-  const { opensAt, closesAt, soldOut } = e.registration;
+  const { opensAt, closesAt, soldOut, closed } = e.registration;
+  if (closed) return "closed";
   if (closesAt && now > ms(closesAt)) return "closed";
   if (now >= ms(`${e.startDate}T23:59:59+08:00`)) return "closed";
   if (soldOut) return "sold_out";

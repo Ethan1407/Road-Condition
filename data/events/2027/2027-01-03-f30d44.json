@@ -16,7 +16,8 @@
  ],
  "organizer": "SUPERACE/社團法人臺灣體育運動競技協會",
  "registration": {
-  "url": "https://bao-ming.com/eb/content/7163#33484"
+  "url": "https://bao-ming.com/eb/content/7163#33484",
+  "closed": true
  },
  "status": "scheduled",
  "closureStatus": "not_announced",

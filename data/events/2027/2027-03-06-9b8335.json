@@ -13,7 +13,9 @@
   "21K"
  ],
  "registration": {
-  "url": "https://www.ctrun.com.tw/Activity?EventMain_ID=372"
+  "url": "https://www.ctrun.com.tw/Activity?EventMain_ID=372",
+  "opensAt": "2026-11-06T00:00:00+08:00",
+  "closesAt": "2027-01-06T23:59:59+08:00"
  },
  "status": "scheduled",
  "closureStatus": "not_announced",

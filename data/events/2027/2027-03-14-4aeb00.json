@@ -16,7 +16,8 @@
  ],
  "organizer": "高雄市鳳山慢跑協會",
  "registration": {
-  "url": "https://www.joinnow.com.tw/run-step1.php?cnt_id=153"
+  "url": "https://www.joinnow.com.tw/run-step1.php?cnt_id=153",
+  "closesAt": "2026-12-20T23:59:59+08:00"
  },
  "status": "scheduled",
  "closureStatus": "not_announced",

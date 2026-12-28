@@ -115,3 +115,6 @@ robots.txt 逐一查過；條款只做關鍵字掃描，沒有看到明文禁止
 | [ZEPRO RUN 新北場](https://www.ctrun.com.tw/Activity/?EventMain_ID=374&Article_ID=7463)、[桃園場](https://www.ctrun.com.tw/Activity/?EventMain_ID=379&Article_ID=7534)、[PIKMIN RUN 新北場](https://www.ctrun.com.tw/Activity/?EventMain_ID=371&Article_ID=7406) | 三場路線和各組時間 |
 | [扶輪公益路跑](https://lohasnet.tw/RotaryClub2027/)、[Taipei Morning Summer](https://lohasnet.tw/TaipeiMorningSummer2027/)、[臺北科技盃](https://lohasnet.tw/Technology2027/) | 三場河濱路線和各組時間 |
 | [雙溪馬拉松](https://shuangximarathon.com.tw/) | 路線、公里數和關門時間；交管待公告 |
+| [台新新光女子路跑](https://www.womenruntpe.com/info.php?location=taipei)、[微風鐵人賽](https://tstgroup.com.tw/?p=52677)、[臺北星光馬拉松](https://ironman.org.tw/index.php/171)、[鐵道馬拉松接力](https://newtaipei.travel/zh-tw/calendar/detail/4114) | 2027 年路線和時間 |
+| [台北城市路跑](https://taipeicityrun.com/traffic.html)、[NS RUN](https://www.nanshanrun.com/traffic-control.html) | 主辦單位交通管制圖 |
+| [長榮航空馬拉松](https://mypeoplevol.com/2026/local/117658)、[永慶盃](https://ctinews.com/news/items/JmxNdbG5W8)、[新北亞洲盃鐵三](https://n.yam.com/Article/20261001259564)、[石門水庫楓半馬](https://n.yam.com/Article/20261203563807) | 新聞轉載的政府管制公告 |

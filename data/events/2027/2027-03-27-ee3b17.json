@@ -15,7 +15,8 @@
  ],
  "organizer": "瑞穗鄉農會",
  "registration": {
-  "url": "https://bao-ming.com/eb/content/7172#33690"
+  "url": "https://bao-ming.com/eb/content/7172#33690",
+  "closesAt": "2027-02-12T23:59:59+08:00"
  },
  "status": "scheduled",
  "closureStatus": "not_announced",
@@ -24,6 +25,11 @@
    "name": "跑者廣場全國賽會",
    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
    "fetchedAt": "2026-12-27T19:31:53+08:00"
+  },
+  {
+   "name": "更生新聞網",
+   "url": "https://www.ksnews.com.tw/e/169069",
+   "fetchedAt": "2026-12-28T21:00:00+08:00"
   }
  ]
 }

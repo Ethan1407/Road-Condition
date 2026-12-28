@@ -16,7 +16,8 @@
  ],
  "organizer": "中華民國越野運動協會",
  "registration": {
-  "url": "https://bao-ming.com/eb/content/7188#33768"
+  "url": "https://bao-ming.com/eb/content/7188#33768",
+  "closed": true
  },
  "status": "scheduled",
  "closureStatus": "not_announced",

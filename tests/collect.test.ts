@@ -41,6 +41,7 @@ describe("賽事解析", () => {
     const h = '<h3>20270409-11 環花東國際自行車賽</h3><a href="event_txt.asp?pno=1">x</a><h3>2027春季KOM系列-建大武嶺盃</h3><a href="event_txt.asp?pno=2">x</a>';
     expect(parseCyclist(h)).toMatchObject([{ startDate: "2027-04-09", endDate: "2027-04-11" }, { startDate: "", missing: "日期" }]);
   });
+  it("只寫已截止、沒有日期時保留截止狀態", () => { expect(regPeriod("已截止", "2027-01-01")).toEqual({ closed: true }); expect(regPeriod("", "2027-01-01")).toEqual({}); });
   it("報名截止早於開始（網站打錯）不採用", () => { expect(regPeriod("8月20日 ~ 8月12日", "2026-11-01")).toEqual({}); });
   it("活動咖：名稱看首頁，日期和地點看簡章；找不到日期就不收", () => {
     const id = "42096baa-afc9-4bd7-8403-27454750e632", li = (t: string) => `<a href="x/ActivityIndex.action?showTabContent&seqno=${id}" title="${t}">`;

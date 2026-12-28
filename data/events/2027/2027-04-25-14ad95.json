@@ -9,7 +9,8 @@
  },
  "distances": [],
  "registration": {
-  "url": "https://www.eventpal.com.tw/FOAS/actions/ActivityIndex.action?showTabContent=&seqno=e7e7b9c6-a0b5-45b8-954a-fbc68dd0eb01"
+  "url": "https://www.eventpal.com.tw/FOAS/actions/ActivityIndex.action?showTabContent=&seqno=e7e7b9c6-a0b5-45b8-954a-fbc68dd0eb01",
+  "closesAt": "2027-03-25T23:59:59+08:00"
  },
  "status": "scheduled",
  "closureStatus": "not_announced",

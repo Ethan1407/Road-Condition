@@ -16,7 +16,8 @@
  ],
  "organizer": "鉑金運動行銷有限公司",
  "registration": {
-  "url": "https://bao-ming.com/eb/content/7190#33728"
+  "url": "https://bao-ming.com/eb/content/7190#33728",
+  "closed": true
  },
  "status": "scheduled",
  "closureStatus": "not_announced",

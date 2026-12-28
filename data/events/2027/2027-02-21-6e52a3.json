@@ -16,7 +16,8 @@
  ],
  "organizer": "大雅中央獅子會/大雅永興宮",
  "registration": {
-  "url": "https://lohasnet.tw/MaiXiang2027/"
+  "url": "https://lohasnet.tw/MaiXiang2027/",
+  "closed": true
  },
  "status": "scheduled",
  "closureStatus": "not_announced",

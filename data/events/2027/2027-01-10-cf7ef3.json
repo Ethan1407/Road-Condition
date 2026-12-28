@@ -13,7 +13,9 @@
  ],
  "organizer": "全統運動用品股份有限公司",
  "registration": {
-  "url": "https://www.ctrun.com.tw/Activity?EventMain_ID=366"
+  "url": "https://www.ctrun.com.tw/Activity?EventMain_ID=366",
+  "opensAt": "2026-09-29T00:00:00+08:00",
+  "closesAt": "2026-10-22T23:59:59+08:00"
  },
  "status": "scheduled",
  "closureStatus": "estimated",

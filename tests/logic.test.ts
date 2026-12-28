@@ -84,7 +84,7 @@ describe("活動", () => {
   const now = Date.parse("2026-12-27T12:00:00+08:00");
   it("報名狀態依現在時間計算", () => {
     const r = (registration: Parameters<typeof event>[0] extends infer P ? NonNullable<P> extends { registration?: infer R } ? NonNullable<R> : never : never) => regStatus(event({ registration }), now);
-    expect(r({})).toBe("unknown"); expect(r({ opensAt: "2027-01-01T00:00:00+08:00" })).toBe("upcoming");
+    expect(r({})).toBe("unknown"); expect(r({ closed: true })).toBe("closed"); expect(r({ opensAt: "2027-01-01T00:00:00+08:00" })).toBe("upcoming");
     expect(r({ closesAt: "2026-12-27T12:00:00+08:00" })).toBe("open"); expect(r({ closesAt: "2026-12-27T11:59:59+08:00" })).toBe("closed");
     expect(r({ closesAt: "2026-12-31T00:00:00+08:00", soldOut: true })).toBe("sold_out");
   });

@@ -14,7 +14,7 @@ export const dynamicParams = false;
 const find = async (params: Props["params"]) => { const { id } = await params; return publishedEvents().find((e) => e.id === id); };
 export async function generateMetadata({ params }: Props): Promise<Metadata> { return { title: (await find(params))?.name ?? "找不到活動" }; }
 
-const moment = (iso?: string) => { if (!iso) return NONE; const t = toIso(ms(iso)); return `${longDate(t.slice(0, 10))} ${clock(Number(t.slice(11, 13)) * 60 + Number(t.slice(14, 16)))}`; };
+const moment = (iso?: string, none = "尚未公布") => { if (!iso) return none; const t = toIso(ms(iso)); return `${longDate(t.slice(0, 10))} ${clock(Number(t.slice(11, 13)) * 60 + Number(t.slice(14, 16)))}`; };
 export default async function Page({ params }: Props) {
   const e = await find(params);
   if (!e) notFound();
@@ -31,8 +31,8 @@ export default async function Page({ params }: Props) {
         <dt>地點</dt><dd>{e.venue.city ?? NONE}　{e.venue.name}</dd>
         <dt>距離</dt><dd>{e.distances.length ? e.distances.join("、") : NONE}</dd>
         <dt>主辦</dt><dd>{e.organizer ?? NONE}</dd>
-        <dt>報名開始</dt><dd>{moment(e.registration.opensAt)}</dd>
-        <dt>報名截止</dt><dd>{moment(e.registration.closesAt)}</dd>
+        <dt>報名開始</dt><dd>{moment(e.registration.opensAt, e.registration.closed || e.registration.closesAt ? "主辦單位沒有寫" : undefined)}</dd>
+        <dt>報名截止</dt><dd>{moment(e.registration.closesAt, e.registration.closed ? "已截止" : undefined)}</dd>
         <dt>官方網站</dt><dd>{e.officialUrl ? <a href={e.officialUrl} target="_blank" rel="noopener noreferrer">開啟官方網站</a> : NONE}</dd>
       </dl>
       <h2>封路</h2><p>{closureText(e)}</p>

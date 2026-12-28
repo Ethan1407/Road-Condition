@@ -14,7 +14,9 @@
   "51.5K"
  ],
  "organizer": "臺東超級鐵人三項協會",
- "registration": {},
+ "registration": {
+  "closed": true
+ },
  "status": "scheduled",
  "closureStatus": "not_announced",
  "sources": [

@@ -9,7 +9,8 @@
  },
  "distances": [],
  "registration": {
-  "url": "https://www.eventpal.com.tw/FOAS/actions/ActivityIndex.action?showTabContent=&seqno=42096baa-afc9-4bd7-8403-27454750e632"
+  "url": "https://www.eventpal.com.tw/FOAS/actions/ActivityIndex.action?showTabContent=&seqno=42096baa-afc9-4bd7-8403-27454750e632",
+  "closesAt": "2027-01-14T23:59:59+08:00"
  },
  "status": "scheduled",
  "closureStatus": "not_announced",
