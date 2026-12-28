@@ -19,7 +19,7 @@ if (process.argv.includes("--pull")) {
 }
 const root = process.env.REVIEW_ROOT ?? "data", now = Date.now(), at = toIso(now), STATUS = path.join(root, "status/pbs.json"), before = readJson<PbsStatus>(STATUS), { keep, out } = keeper(root);
 try {
-  const rows = (JSON.parse(await new Fetcher().text("https://rtr.pbs.gov.tw/NMP103_PbsWS/resources/roadData/opendata")) as { result: PbsRow[] }).result; if (!rows?.length) throw new Error("抓到 0 筆，可能是格式改了");
+  const rows = (JSON.parse(await new Fetcher({ cache: null }).text("https://rtr.pbs.gov.tw/NMP103_PbsWS/resources/roadData/opendata")) as { result: PbsRow[] }).result; if (!rows?.length) throw new Error("抓到 0 筆，可能是格式改了");
   const r = pbsDrafts(rows, todayOf(now), at); r.drafts.forEach(keep);
   writeJson(STATUS, nextPbs(before, { at, count: rows.length, skipped: r.skipped, updates: out.updates }));
   if (LAUNCH_DATE) { const LOG = path.join(root, "status/live-radio.json"); try { writeJson(LOG, addLog(readJson<LogItem[]>(LOG) ?? [], readRadio({ result: rows }, now, true).items, LAUNCH_DATE)); } catch (e) { console.error(`坍方沒有記錄到：${why(e)}`); } }
