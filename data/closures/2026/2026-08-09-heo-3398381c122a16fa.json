@@ -1,0 +1,51 @@
+{
+ "id": "2026-08-09-heo-3398381c122a16fa",
+ "title": "觀山河濱公園巡防道路施工",
+ "category": "riverside",
+ "status": "confirmed",
+ "basis": "government",
+ "severity": "full",
+ "bicycleAccess": "unknown",
+ "windows": [
+  {
+   "start": "2026-08-10T01:00:00+08:00",
+   "end": "2026-08-10T20:00:00+08:00"
+  }
+ ],
+ "segments": [
+  {
+   "name": "觀山河濱公園巡防道路（蛙仔遊戲區前至高速公路橋下）",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [121.56847,25.06682],
+     [121.56861,25.06766],
+     [121.56869,25.06831],
+     [121.56892,25.07],
+     [121.56894,25.0711]
+    ]
+   },
+   "extent": "approximate",
+   "level": "riverside",
+   "direction": "both"
+  }
+ ],
+ "city": [
+  "taipei"
+ ],
+ "sources": [
+  {
+   "name": "臺北市水利處",
+   "url": "https://heo.gov.taipei/News_Content.aspx?n=1FE45A3FEA3D194E&sms=72544237BBE4C5F6&s=3398381C122A16FA",
+   "publishedAt": "2026-08-09",
+   "fetchedAt": "2026-12-27T21:49:27+08:00",
+   "readFrom": [
+    "text",
+    "image"
+   ]
+  }
+ ],
+ "verification": "verified",
+ "verifiedAt": "2026-12-28T16:12:34+08:00",
+ "notes": "遇雨順延，實際施工日可能延後。範圍依公告附圖描繪。公告封閉的是汽機車走的巡防道路，沒有說自行車能不能通行。"
+}

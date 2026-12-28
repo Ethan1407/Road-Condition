@@ -1,0 +1,56 @@
+{
+ "id": "2026-09-21-heo-3bedabe50f9724ee",
+ "title": "恆光街水防道路施工（30巷17號至61巷底）",
+ "category": "riverside",
+ "status": "confirmed",
+ "basis": "government",
+ "severity": "full",
+ "bicycleAccess": "closed",
+ "windows": [
+  {
+   "start": "2026-09-23T08:00:00+08:00",
+   "end": "2026-09-23T18:00:00+08:00"
+  }
+ ],
+ "segments": [
+  {
+   "name": "恆光街水防道路（30巷至61巷底）",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [121.5664,24.98164],
+     [121.56641,24.98163],
+     [121.56661,24.98159],
+     [121.56686,24.98157],
+     [121.56719,24.98156],
+     [121.56737,24.98159],
+     [121.56752,24.98163],
+     [121.56769,24.9817],
+     [121.56802,24.98185],
+     [121.56893,24.98234]
+    ]
+   },
+   "extent": "approximate",
+   "level": "ground",
+   "direction": "both"
+  }
+ ],
+ "city": [
+  "taipei"
+ ],
+ "sources": [
+  {
+   "name": "臺北市水利處",
+   "url": "https://heo.gov.taipei/News_Content.aspx?n=1FE45A3FEA3D194E&sms=72544237BBE4C5F6&s=3BEDABE50F9724EE",
+   "publishedAt": "2026-09-21",
+   "fetchedAt": "2026-12-27T21:49:27+08:00",
+   "readFrom": [
+    "text",
+    "image"
+   ]
+  }
+ ],
+ "verification": "verified",
+ "verifiedAt": "2026-12-28T16:12:35+08:00",
+ "notes": "遇雨順延，實際施工日可能延後。範圍依公告附圖描繪。附圖標示禁止任何車輛進入。"
+}

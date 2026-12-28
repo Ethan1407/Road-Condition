@@ -97,3 +97,4 @@ robots.txt 逐一查過；條款只做關鍵字掃描，沒有看到明文禁止
 | [臺北市交通局：仰德大道假日管制](https://dot.gov.taipei/News_Content.aspx?n=8AF5CCCCF7B8610A&sms=87415A8B9CE81B16&s=C810B2296441B1F7) | 管制日期、時間、車種、起點 |
 | [臺北馬拉松官網：路口時間表](https://www.taipeicitymarathon.com/intersectiontrafficcontrol.php) | 路線和跑者通過時間 |
 | [NOWnews：馬拉松交通管制整理](https://www.nownews.com/news/6901601) | 各行政區的封閉時段 |
+| [臺北市水利處新聞稿](https://heo.gov.taipei/News.aspx?n=1FE45A3FEA3D194E&sms=72544237BBE4C5F6) | 河濱施工附圖、疏散門關閉和開啟時間（同一場颱風會分成好幾則，標題含「開啟」） |

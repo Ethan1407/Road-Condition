@@ -1,0 +1,57 @@
+{
+ "id": "2026-10-26-heo-54702a9cc5bd930c",
+ "title": "大佳河濱中山抽水站出水口汽機車道施工",
+ "category": "riverside",
+ "status": "confirmed",
+ "basis": "government",
+ "severity": "partial",
+ "bicycleAccess": "closed",
+ "windows": [
+  {
+   "start": "2026-10-27T01:00:00+08:00",
+   "end": "2026-10-27T18:00:00+08:00"
+  }
+ ],
+ "segments": [
+  {
+   "name": "中山抽水站出水口汽機車道",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [121.5329,25.07434],
+     [121.53297,25.07436],
+     [121.53306,25.07442],
+     [121.53326,25.07465],
+     [121.53335,25.07469],
+     [121.53349,25.0747],
+     [121.53385,25.07469],
+     [121.53402,25.07469],
+     [121.53416,25.07467],
+     [121.53428,25.0746],
+     [121.53437,25.07454]
+    ]
+   },
+   "extent": "approximate",
+   "level": "riverside",
+   "direction": "both"
+  }
+ ],
+ "city": [
+  "taipei"
+ ],
+ "sources": [
+  {
+   "name": "臺北市水利處",
+   "url": "https://heo.gov.taipei/News_Content.aspx?n=1FE45A3FEA3D194E&sms=72544237BBE4C5F6&s=54702A9CC5BD930C",
+   "publishedAt": "2026-10-26",
+   "fetchedAt": "2026-12-27T21:49:27+08:00",
+   "readFrom": [
+    "text",
+    "image"
+   ]
+  }
+ ],
+ "verification": "verified",
+ "verifiedAt": "2026-12-28T16:12:35+08:00",
+ "notes": "遇雨順延，實際施工日可能延後。範圍依公告附圖描繪。公告說封閉部分車道，附圖標示自行車改道。"
+}

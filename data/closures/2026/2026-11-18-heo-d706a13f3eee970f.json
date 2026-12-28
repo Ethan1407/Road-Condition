@@ -1,0 +1,55 @@
+{
+ "id": "2026-11-18-heo-d706a13f3eee970f",
+ "title": "馬場町至中正河濱公園停車場水防道路施工",
+ "category": "riverside",
+ "status": "confirmed",
+ "basis": "government",
+ "severity": "full",
+ "bicycleAccess": "closed",
+ "windows": [
+  {
+   "start": "2026-11-22T22:00:00+08:00",
+   "end": "2026-11-23T18:00:00+08:00"
+  }
+ ],
+ "segments": [
+  {
+   "name": "馬場町 56 號燈桿至中正河濱公園停車場水防道路",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [121.50217,25.01858],
+     [121.50221,25.01861],
+     [121.50437,25.01959],
+     [121.50451,25.01968],
+     [121.50455,25.01971],
+     [121.5056,25.02043],
+     [121.50668,25.02114],
+     [121.50672,25.0211],
+     [121.50707,25.02133]
+    ]
+   },
+   "extent": "approximate",
+   "level": "riverside",
+   "direction": "both"
+  }
+ ],
+ "city": [
+  "taipei"
+ ],
+ "sources": [
+  {
+   "name": "臺北市水利處",
+   "url": "https://heo.gov.taipei/News_Content.aspx?n=1FE45A3FEA3D194E&sms=72544237BBE4C5F6&s=D706A13F3EEE970F",
+   "publishedAt": "2026-11-18",
+   "fetchedAt": "2026-12-27T21:49:27+08:00",
+   "readFrom": [
+    "text",
+    "image"
+   ]
+  }
+ ],
+ "verification": "verified",
+ "verifiedAt": "2026-12-28T16:12:36+08:00",
+ "notes": "遇雨順延，實際施工日可能延後。範圍依公告附圖描繪。新1（馬場町）疏散門禁止車輛進入，附圖標示改走新1-1（富民）和華中的疏散門。"
+}

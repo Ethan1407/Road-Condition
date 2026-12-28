@@ -1,0 +1,70 @@
+{
+ "id": "2026-07-19-heo-89898ea364501dea",
+ "title": "古亭河濱自行車道施工（溜冰場至網球場）",
+ "category": "riverside",
+ "status": "confirmed",
+ "basis": "government",
+ "severity": "full",
+ "bicycleAccess": "closed",
+ "windows": [
+  {
+   "start": "2026-07-20T00:00:00+08:00",
+   "end": "2026-07-20T19:00:00+08:00"
+  },
+  {
+   "start": "2026-07-21T00:00:00+08:00",
+   "end": "2026-07-21T19:00:00+08:00"
+  },
+  {
+   "start": "2026-07-22T00:00:00+08:00",
+   "end": "2026-07-22T19:00:00+08:00"
+  }
+ ],
+ "segments": [
+  {
+   "name": "古亭河濱自行車道（溜冰場至網球場）",
+   "geometry": {
+    "type": "MultiLineString",
+    "coordinates": [
+     [
+      [121.52234,25.0187],
+      [121.52246,25.01871],
+      [121.52267,25.01878],
+      [121.523,25.01892],
+      [121.52319,25.019]
+     ],
+     [
+      [121.52267,25.01878],
+      [121.52317,25.01836]
+     ],
+     [
+      [121.523,25.01892],
+      [121.52303,25.01884],
+      [121.52321,25.01856]
+     ]
+    ]
+   },
+   "extent": "approximate",
+   "level": "riverside",
+   "direction": "both"
+  }
+ ],
+ "city": [
+  "taipei"
+ ],
+ "sources": [
+  {
+   "name": "臺北市水利處",
+   "url": "https://heo.gov.taipei/News_Content.aspx?n=1FE45A3FEA3D194E&sms=72544237BBE4C5F6&s=89898EA364501DEA",
+   "publishedAt": "2026-07-19",
+   "fetchedAt": "2026-12-27T21:49:27+08:00",
+   "readFrom": [
+    "text",
+    "image"
+   ]
+  }
+ ],
+ "verification": "verified",
+ "verifiedAt": "2026-12-28T16:12:34+08:00",
+ "notes": "遇雨順延，實際施工日可能延後。範圍依公告附圖描繪。公告附圖有標出河濱一側的改道路線。"
+}

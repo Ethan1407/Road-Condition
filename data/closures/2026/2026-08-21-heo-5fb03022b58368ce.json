@@ -1,0 +1,81 @@
+{
+ "id": "2026-08-21-heo-5fb03022b58368ce",
+ "title": "大直橋下和基7疏散門前防汛道路施工",
+ "category": "riverside",
+ "status": "confirmed",
+ "basis": "government",
+ "severity": "full",
+ "bicycleAccess": "closed",
+ "windows": [
+  {
+   "start": "2026-08-23T22:00:00+08:00",
+   "end": "2026-08-24T18:00:00+08:00"
+  }
+ ],
+ "segments": [
+  {
+   "name": "大直橋下 U 型防汛道路",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [121.54396,25.07362],
+     [121.54399,25.07364],
+     [121.544,25.07383],
+     [121.544,25.07401],
+     [121.54405,25.07411],
+     [121.54415,25.07418],
+     [121.54445,25.07418],
+     [121.54457,25.07411],
+     [121.54463,25.07401],
+     [121.54472,25.07372]
+    ]
+   },
+   "extent": "approximate",
+   "level": "riverside",
+   "direction": "both"
+  },
+  {
+   "name": "基7疏散門至迎風足球場兩側巡防道路",
+   "geometry": {
+    "type": "MultiLineString",
+    "coordinates": [
+     [
+      [121.55211,25.07374],
+      [121.55242,25.0737],
+      [121.55264,25.07366],
+      [121.55284,25.0736],
+      [121.55307,25.07349],
+      [121.5531,25.07348]
+     ],
+     [
+      [121.55201,25.073],
+      [121.55237,25.07331],
+      [121.55263,25.0736],
+      [121.55264,25.07364]
+     ]
+    ]
+   },
+   "extent": "approximate",
+   "level": "riverside",
+   "direction": "both"
+  }
+ ],
+ "city": [
+  "taipei"
+ ],
+ "sources": [
+  {
+   "name": "臺北市水利處",
+   "url": "https://heo.gov.taipei/News_Content.aspx?n=1FE45A3FEA3D194E&sms=72544237BBE4C5F6&s=5FB03022B58368CE",
+   "publishedAt": "2026-08-21",
+   "fetchedAt": "2026-12-27T21:49:27+08:00",
+   "readFrom": [
+    "text",
+    "image"
+   ]
+  }
+ ],
+ "verification": "verified",
+ "verifiedAt": "2026-12-28T16:12:35+08:00",
+ "notes": "遇雨順延到 8/27 至 8/28。範圍依公告附圖描繪。基7疏散門也封閉，自行車依附圖改走靠河的自行車道。"
+}
