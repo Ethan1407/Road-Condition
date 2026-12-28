@@ -2,17 +2,28 @@
  "id": "2026-10-16-6e7f59",
  "name": "第十一屆新北市八個浪pakelang城市狩獵路跑",
  "sport": "running",
- "startDate": "2026-10-16",
- "endDate": "2026-10-17",
+ "startDate": "2026-10-17",
+ "startTime": "07:00",
  "venue": {
-  "name": "水漾路一段",
+  "name": "二重疏洪運動公園",
   "city": "新北市"
  },
- "distances": [],
+ "distances": [
+  "21K",
+  "10K",
+  "3K"
+ ],
+ "organizer": "新北市體育總會",
  "registration": {},
+ "officialUrl": "https://newtaipei.travel/zh-tw/calendar/detail/3940",
  "status": "scheduled",
- "closureStatus": "not_announced",
+ "closureStatus": "estimated",
  "sources": [
+  {
+   "name": "新北市觀光旅遊網：活動簡章（PDF）",
+   "url": "https://newtaipei.travel/file/4027/",
+   "fetchedAt": "2026-12-28T23:55:00+08:00"
+  },
   {
    "name": "交通部觀光署活動資料",
    "url": "https://data.gov.tw/dataset/7778",

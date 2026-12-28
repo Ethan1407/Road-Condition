@@ -1,0 +1,23 @@
+{
+ "id": "2026-08-22-14fdf6",
+ "name": "2026 伊藤潤二狂熱 城市夜行路跑（新北場）",
+ "sport": "running",
+ "startDate": "2026-08-22",
+ "venue": {
+  "name": "微風運河",
+  "city": "新北市"
+ },
+ "distances": [],
+ "organizer": "木棉花",
+ "registration": {},
+ "officialUrl": "https://www.bryte-fun.com/",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "巴哈姆特",
+   "url": "https://gnn.gamer.com.tw/detail.php?sn=306474",
+   "fetchedAt": "2026-12-28T23:55:00+08:00"
+  }
+ ]
+}

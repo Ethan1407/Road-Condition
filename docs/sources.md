@@ -128,6 +128,12 @@ robots.txt 逐一查過；條款只做關鍵字掃描，沒有看到明文禁止
 | [淡水河正念悠遊跑活動說明](https://ntcja.org/2026/12/02/1st-jogging-contest/) | 起點、方向和時間 |
 | [自由時報：大觀盃](https://news.ltn.com.tw/news/life/breakingnews/5610723) | 起點和沿途景點 |
 | [跑寶島：MIZUNO 接力賽](https://www.paobaodao.com/tw/race/mizuno-relay-marathon/) | 賽事暫緩 |
+| [八個浪路跑活動簡章](https://newtaipei.travel/file/4027/) | 路線圖和各組時間 |
+| [Garmin Run 官網：賽道路線](https://www.garmin.com.tw/event/2026/garmin-run/route.html) | 臺北站路線 |
+| [線條小狗路跑官網](https://malteserun.com/) | 新北場路線圖和時間 |
+| [跑寶島：史努比路跑](https://www.paobaodao.com/tw/race/snoopy-run-new-taipei/) | 新北場日期和地點 |
+| [BeClass：環跑台北 67K](https://www.beclass.com/rid=305282e6aa2ab2bf1ab1) | 寫明不是封路競賽 |
+| [巴哈姆特：膽大黨](https://gnn.gamer.com.tw/detail.php?sn=303436)、[伊藤潤二](https://gnn.gamer.com.tw/detail.php?sn=306474) | 日期和地點 |
 | [樂活報名網：電器盃](https://lohasnet.tw/Dianqi2026/) | 路線圖 |
 | [樂活報名網：新屋魚米之鄉](https://lohasnet.tw/XinWuMarathon2026/) | 路線示意圖 |
 | [SUPERACE 黑馬半馬](https://www.superace-sport.com/article/view/563) | 路線圖 |

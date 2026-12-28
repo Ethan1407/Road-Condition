@@ -15,9 +15,15 @@
  "registration": {
   "url": "https://www.beclass.com/rid=305282e6aa2ab2bf1ab1"
  },
+ "officialUrl": "https://www.beclass.com/rid=305282e6aa2ab2bf1ab1",
  "status": "scheduled",
- "closureStatus": "not_announced",
+ "closureStatus": "none",
  "sources": [
+  {
+   "name": "BeClass 報名頁（寫明不是封路競賽，跑者走人行道）",
+   "url": "https://www.beclass.com/rid=305282e6aa2ab2bf1ab1",
+   "fetchedAt": "2026-12-28T23:55:00+08:00"
+  },
   {
    "name": "跑者廣場全國賽會",
    "url": "http://www.taipeimarathon.org.tw/contest.aspx",

@@ -15,9 +15,15 @@
  ],
  "organizer": "Garmin",
  "registration": {},
+ "officialUrl": "https://www.garmin.com.tw/event/2026/garmin-run/route.html",
  "status": "scheduled",
  "closureStatus": "estimated",
  "sources": [
+  {
+   "name": "Garmin Run 官方網站",
+   "url": "https://www.garmin.com.tw/event/2026/garmin-run/route.html",
+   "fetchedAt": "2026-12-28T23:55:00+08:00"
+  },
   {
    "name": "EventGo",
    "url": "https://eventgo.tw/event/2d24ee40-7bc2-460e-a47a-98ab30e3fd1e",

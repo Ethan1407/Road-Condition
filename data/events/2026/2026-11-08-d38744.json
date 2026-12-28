@@ -1,0 +1,26 @@
+{
+ "id": "2026-11-08-d38744",
+ "name": "2026 線條小狗路跑（新北場）",
+ "sport": "running",
+ "startDate": "2026-11-08",
+ "startTime": "07:30",
+ "venue": {
+  "name": "新北大都會公園水漾啵啵廣場",
+  "city": "新北市"
+ },
+ "distances": [
+  "3.5K"
+ ],
+ "organizer": "樂恩仕股份有限公司",
+ "registration": {},
+ "officialUrl": "https://malteserun.com/",
+ "status": "scheduled",
+ "closureStatus": "estimated",
+ "sources": [
+  {
+   "name": "線條小狗路跑官方網站",
+   "url": "https://malteserun.com/",
+   "fetchedAt": "2026-12-28T23:55:00+08:00"
+  }
+ ]
+}
