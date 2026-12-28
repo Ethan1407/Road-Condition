@@ -1,0 +1,32 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-02-27-71dace",
+  "name": "2027 臺北長跑扶輪社長明賞超馬盃50公里挑戰賽",
+  "sport": "running",
+  "startDate": "2027-02-27",
+  "startTime": "06:00",
+  "venue": {
+   "name": "松山區臺北田徑場",
+   "city": "臺北市"
+  },
+  "distances": [
+   "50K"
+  ],
+  "organizer": "臺北長跑扶輪社/長明賞",
+  "registration": {
+   "url": "https://bao-ming.com/eb/content/7236#34258",
+   "opensAt": "2026-10-15T00:00:00+08:00",
+   "closesAt": "2026-12-31T23:59:59+08:00"
+  },
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2026-12-28T19:33:06+08:00"
+   }
+  ]
+ }
+}
