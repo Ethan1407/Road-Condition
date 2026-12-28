@@ -1,0 +1,63 @@
+{
+ "id": "2026-12-18-tyopc-2071492",
+ "title": "桃園市立美術館空橋養護（原訂日期）",
+ "category": "roadwork",
+ "status": "cancelled",
+ "basis": "government",
+ "severity": "partial",
+ "bicycleAccess": "unknown",
+ "windows": [
+  {
+   "start": "2026-12-23T09:00:00+08:00",
+   "end": "2026-12-23T16:30:00+08:00"
+  },
+  {
+   "start": "2026-12-24T09:00:00+08:00",
+   "end": "2026-12-24T16:30:00+08:00"
+  },
+  {
+   "start": "2026-12-25T09:00:00+08:00",
+   "end": "2026-12-25T16:30:00+08:00"
+  },
+  {
+   "start": "2026-12-26T09:00:00+08:00",
+   "end": "2026-12-26T16:30:00+08:00"
+  },
+  {
+   "start": "2026-12-27T09:00:00+08:00",
+   "end": "2026-12-27T16:30:00+08:00"
+  }
+ ],
+ "segments": [
+  {
+   "name": "高鐵南路二段南下慢車道（公園路至文德路）",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [121.207618,25.006193],
+     [121.205525,25.004085]
+    ]
+   },
+   "extent": "exact",
+   "level": "ground",
+   "direction": "forward"
+  }
+ ],
+ "city": [
+  "taoyuan"
+ ],
+ "sources": [
+  {
+   "name": "桃園市新工處",
+   "url": "https://opc.tycg.gov.tw/News_Content.aspx?n=9330&s=2071492",
+   "publishedAt": "2026-12-18",
+   "fetchedAt": "2026-12-27T22:01:02+08:00",
+   "readFrom": [
+    "text"
+   ]
+  }
+ ],
+ "verification": "verified",
+ "verifiedAt": "2026-12-28T15:04:55+08:00",
+ "notes": "公告改期到 2027 年 1 月 6 日至 10 日。"
+}

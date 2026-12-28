@@ -1,0 +1,51 @@
+{
+ "id": "2026-08-17-heo-3e55738ea5cce041",
+ "title": "指南路三段14巷水防道路施工",
+ "category": "riverside",
+ "status": "confirmed",
+ "basis": "government",
+ "severity": "full",
+ "bicycleAccess": "unknown",
+ "windows": [
+  {
+   "start": "2026-08-18T09:00:00+08:00",
+   "end": "2026-08-18T18:00:00+08:00"
+  }
+ ],
+ "segments": [
+  {
+   "name": "指南路三段14巷",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [121.579235,24.985227],
+     [121.579256,24.985197],
+     [121.57932,24.985047],
+     [121.579106,24.984628],
+     [121.579047,24.9844],
+     [121.578902,24.984142],
+     [121.578881,24.983938]
+    ]
+   },
+   "extent": "exact",
+   "level": "ground",
+   "direction": "both"
+  }
+ ],
+ "city": [
+  "taipei"
+ ],
+ "sources": [
+  {
+   "name": "臺北市水利處",
+   "url": "https://heo.gov.taipei/News_Content.aspx?n=1FE45A3FEA3D194E&sms=72544237BBE4C5F6&s=3E55738EA5CCE041",
+   "publishedAt": "2026-08-17",
+   "fetchedAt": "2026-12-27T21:49:27+08:00",
+   "readFrom": [
+    "text"
+   ]
+  }
+ ],
+ "verification": "verified",
+ "verifiedAt": "2026-12-28T15:04:57+08:00"
+}

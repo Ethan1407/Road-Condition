@@ -1,0 +1,52 @@
+{
+ "id": "2026-12-04-nco-9c33fa4603161cc2",
+ "title": "中興橋臺北端引道銑鋪",
+ "category": "roadwork",
+ "status": "confirmed",
+ "basis": "government",
+ "severity": "full",
+ "bicycleAccess": "unknown",
+ "windows": [
+  {
+   "start": "2026-12-05T22:00:00+08:00",
+   "end": "2026-12-06T06:00:00+08:00"
+  },
+  {
+   "start": "2026-12-06T22:00:00+08:00",
+   "end": "2026-12-07T06:00:00+08:00"
+  }
+ ],
+ "segments": [
+  {
+   "name": "中興橋臺北端引道",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [121.501005,25.044451],
+     [121.501526,25.044169],
+     [121.502631,25.043542]
+    ]
+   },
+   "extent": "approximate",
+   "level": "ground",
+   "direction": "both"
+  }
+ ],
+ "city": [
+  "taipei"
+ ],
+ "sources": [
+  {
+   "name": "臺北市新工處",
+   "url": "https://nco.gov.taipei/News_Content.aspx?n=BB8CF6F431E10630&sms=72544237BBE4C5F6&s=9C33FA4603161CC2",
+   "publishedAt": "2026-12-04",
+   "fetchedAt": "2026-12-27T21:49:27+08:00",
+   "readFrom": [
+    "text"
+   ]
+  }
+ ],
+ "verification": "verified",
+ "verifiedAt": "2026-12-28T15:04:56+08:00",
+ "notes": "22 時到隔天 1 時是交通管制，1 時到 6 時全線封閉。"
+}

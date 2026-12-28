@@ -1,0 +1,55 @@
+{
+ "id": "2026-11-11-heo-d3181804e4c2090a",
+ "title": "龍山河濱公園中興橋下機車道施工",
+ "category": "riverside",
+ "status": "confirmed",
+ "basis": "government",
+ "severity": "full",
+ "bicycleAccess": "unknown",
+ "windows": [
+  {
+   "start": "2026-11-14T22:00:00+08:00",
+   "end": "2026-11-15T18:00:00+08:00"
+  }
+ ],
+ "segments": [
+  {
+   "name": "堤外機車道（中興橋下，龍山 085 至 094 燈桿）",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [121.500303,25.043215],
+     [121.500404,25.043557],
+     [121.500592,25.044135],
+     [121.500748,25.044427],
+     [121.500839,25.044553],
+     [121.500989,25.044733],
+     [121.501193,25.044913],
+     [121.501783,25.045394],
+     [121.501896,25.045481],
+     [121.50197,25.04554]
+    ]
+   },
+   "extent": "approximate",
+   "level": "ground",
+   "direction": "both"
+  }
+ ],
+ "city": [
+  "taipei"
+ ],
+ "sources": [
+  {
+   "name": "臺北市水利處",
+   "url": "https://heo.gov.taipei/News_Content.aspx?n=1FE45A3FEA3D194E&sms=72544237BBE4C5F6&s=D3181804E4C2090A",
+   "publishedAt": "2026-11-11",
+   "fetchedAt": "2026-12-27T21:49:27+08:00",
+   "readFrom": [
+    "text"
+   ]
+  }
+ ],
+ "verification": "verified",
+ "verifiedAt": "2026-12-28T15:04:57+08:00",
+ "notes": "公告用燈桿編號標示，沒有座標，地圖畫的是中興橋下前後約 150 公尺。封的是機車道。"
+}

@@ -1,0 +1,56 @@
+{
+ "id": "2026-12-10-td-62dfafd3e943f907",
+ "title": "牯嶺街書香創意市集",
+ "category": "event",
+ "status": "confirmed",
+ "basis": "government",
+ "severity": "full",
+ "bicycleAccess": "unknown",
+ "windows": [
+  {
+   "start": "2026-12-11T20:00:00+08:00",
+   "end": "2026-12-13T22:00:00+08:00"
+  }
+ ],
+ "segments": [
+  {
+   "name": "牯嶺街（南海路至寧波西街）",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [121.51501,25.03198],
+     [121.51518,25.03175],
+     [121.51531,25.03156],
+     [121.51545,25.03137],
+     [121.5156,25.03117],
+     [121.51563,25.03114],
+     [121.51586,25.03085],
+     [121.51602,25.03059],
+     [121.51615,25.03042],
+     [121.51618,25.03039],
+     [121.51621,25.03034],
+     [121.51634,25.03017]
+    ]
+   },
+   "extent": "exact",
+   "level": "ground",
+   "direction": "both"
+  }
+ ],
+ "city": [
+  "taipei"
+ ],
+ "sources": [
+  {
+   "name": "臺北市交通警察大隊",
+   "url": "https://td.police.gov.taipei/News_Content.aspx?n=B19CFD7B4346611D&sms=72544237BBE4C5F6&s=62DFAFD3E943F907",
+   "publishedAt": "2026-12-10",
+   "fetchedAt": "2026-12-27T21:49:27+08:00",
+   "readFrom": [
+    "text"
+   ]
+  }
+ ],
+ "verification": "verified",
+ "verifiedAt": "2026-12-28T15:04:57+08:00"
+}

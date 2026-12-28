@@ -1,0 +1,52 @@
+{
+ "id": "2026-12-27-pbs-11512270131",
+ "title": "麥帥一橋施工",
+ "category": "roadwork",
+ "status": "confirmed",
+ "basis": "government",
+ "severity": "partial",
+ "bicycleAccess": "unknown",
+ "windows": [
+  {
+   "start": "2026-12-27T23:00:00+08:00",
+   "end": "2026-12-28T06:00:00+08:00"
+  }
+ ],
+ "segments": [
+  {
+   "name": "麥帥一橋下層（往內湖方向）",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [121.567797,25.051357],
+     [121.570131,25.051297],
+     [121.570394,25.051299],
+     [121.570631,25.051332],
+     [121.570804,25.051381],
+     [121.570987,25.051464],
+     [121.575717,25.053996]
+    ]
+   },
+   "extent": "approximate",
+   "level": "ground",
+   "direction": "forward"
+  }
+ ],
+ "city": [
+  "taipei"
+ ],
+ "sources": [
+  {
+   "name": "警廣即時路況（新工處東區工務所）",
+   "url": "https://data.gov.tw/dataset/15221",
+   "publishedAt": "2026-12-27",
+   "fetchedAt": "2026-12-27T19:36:08+08:00",
+   "readFrom": [
+    "text"
+   ]
+  }
+ ],
+ "verification": "verified",
+ "verifiedAt": "2026-12-28T15:04:57+08:00",
+ "notes": "封閉下層左側車道。公告沒有寫長度，地圖畫的是整座橋。"
+}

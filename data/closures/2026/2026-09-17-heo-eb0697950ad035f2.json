@@ -1,0 +1,55 @@
+{
+ "id": "2026-09-17-heo-eb0697950ad035f2",
+ "title": "道南河濱水防道路施工（道南橋下）",
+ "category": "riverside",
+ "status": "confirmed",
+ "basis": "government",
+ "severity": "full",
+ "bicycleAccess": "unknown",
+ "windows": [
+  {
+   "start": "2026-09-18T08:00:00+08:00",
+   "end": "2026-09-18T18:00:00+08:00"
+  }
+ ],
+ "segments": [
+  {
+   "name": "水防道路（木新路二段79巷12弄至43巷25號）",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [121.570937,24.984092],
+     [121.570973,24.984128],
+     [121.571081,24.984332],
+     [121.571145,24.984522],
+     [121.57122,24.984886],
+     [121.571462,24.986369],
+     [121.571521,24.986734],
+     [121.571569,24.986846],
+     [121.571735,24.987137],
+     [121.571746,24.987167],
+     [121.57154,24.987163]
+    ]
+   },
+   "extent": "approximate",
+   "level": "ground",
+   "direction": "both"
+  }
+ ],
+ "city": [
+  "taipei"
+ ],
+ "sources": [
+  {
+   "name": "臺北市水利處",
+   "url": "https://heo.gov.taipei/News_Content.aspx?n=1FE45A3FEA3D194E&sms=72544237BBE4C5F6&s=EB0697950AD035F2",
+   "publishedAt": "2026-09-17",
+   "fetchedAt": "2026-12-27T21:49:27+08:00",
+   "readFrom": [
+    "text"
+   ]
+  }
+ ],
+ "verification": "verified",
+ "verifiedAt": "2026-12-28T15:04:57+08:00"
+}

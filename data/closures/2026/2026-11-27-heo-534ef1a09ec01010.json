@@ -1,0 +1,74 @@
+{
+ "id": "2026-11-27-heo-534ef1a09ec01010",
+ "title": "吳興街260巷及284巷18弄排水改善工程",
+ "category": "roadwork",
+ "status": "confirmed",
+ "basis": "government",
+ "severity": "partial",
+ "bicycleAccess": "unknown",
+ "windows": [
+  {
+   "start": "2026-11-30T00:00:00+08:00",
+   "end": "2027-07-28T00:00:00+08:00"
+  }
+ ],
+ "segments": [
+  {
+   "name": "吳興街260巷",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [121.563945,25.026761],
+     [121.563895,25.026723],
+     [121.56372,25.026588],
+     [121.563359,25.026282],
+     [121.563321,25.026248],
+     [121.563026,25.025983],
+     [121.562988,25.025949],
+     [121.562872,25.025845],
+     [121.56268,25.025709],
+     [121.562519,25.025576],
+     [121.562713,25.025368]
+    ]
+   },
+   "extent": "approximate",
+   "level": "ground",
+   "direction": "both"
+  },
+  {
+   "name": "吳興街284巷18弄",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [121.562713,25.025368],
+     [121.562963,25.0251],
+     [121.563155,25.024894],
+     [121.563201,25.024845],
+     [121.563515,25.024514],
+     [121.563546,25.024481],
+     [121.563651,25.02446]
+    ]
+   },
+   "extent": "approximate",
+   "level": "ground",
+   "direction": "both"
+  }
+ ],
+ "city": [
+  "taipei"
+ ],
+ "sources": [
+  {
+   "name": "臺北市水利處",
+   "url": "https://heo.gov.taipei/News_Content.aspx?n=1FE45A3FEA3D194E&sms=72544237BBE4C5F6&s=534EF1A09EC01010",
+   "publishedAt": "2026-11-27",
+   "fetchedAt": "2026-12-27T21:17:19+08:00",
+   "readFrom": [
+    "text"
+   ]
+  }
+ ],
+ "verification": "verified",
+ "verifiedAt": "2026-12-28T15:04:56+08:00",
+ "notes": "分九個階段輪流封閉，沒有施工的路段照常通行。公告沒有寫各階段的日期和範圍，地圖畫的是整條巷弄。"
+}
