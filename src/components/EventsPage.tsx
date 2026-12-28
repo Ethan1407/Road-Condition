@@ -93,7 +93,7 @@ function Month({ events, now, today }: { events: SportsEvent[]; now: number; tod
     <div className="month">
       {[..."日一二三四五六"].map((w) => <span key={w} className="wd" aria-hidden="true">{w}</span>)}
       {days.map((d, i) => { const list = byDay.get(d) ?? [], style = i ? undefined : { gridColumnStart: weekday(d) + 1 }, n = <span className="n">{Number(d.slice(8))}</span>;
-        return list.length ? <button key={d} type="button" style={style} data-today={d === today || undefined} aria-pressed={d === day} aria-label={`${longDate(d)}，${list.length} 場活動`} onClick={() => set({ month, day: d === day ? null : d })}>{n}<span className="names">{list.map((e) => <span key={e.id}>{e.name}</span>)}</span><span className="dot">{list.length} 場</span></button>
+        return list.length ? <button key={d} type="button" style={style} data-today={d === today || undefined} aria-pressed={d === day} onClick={() => set({ month, day: d === day ? null : d })}><span className="sr">{longDate(d)}，</span>{n}<span className="names">{list.map((e) => <span key={e.id}>{e.name}</span>)}</span><span className="dot">{list.length} 場</span></button>
           : <span key={d} className="day" style={style} data-today={d === today || undefined}>{n}</span>; })}
     </div>
     <p className="count" role="status">{day?.startsWith(month) ? longDate(day) : `${m} 月`}：{picked.length ? `${picked.length} 場活動` : "沒有符合條件的活動"}</p>

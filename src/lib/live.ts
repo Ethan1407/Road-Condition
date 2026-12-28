@@ -17,14 +17,14 @@ export function twTime(s: string): string | null {
 }
 type Draft = Omit<LiveItem, "kind" | "point" | "end"> & { end: string; cap: string; ours: boolean };
 /** 每處封閉只留最新一則；取消、過期、測試、外縣市和汽車專用道路不收。格式看不懂就丟出錯誤，不能當成沒有封閉 */
-export function readFeed(raw: unknown, now: number): { dataAt: string; items: Draft[] } {
+export function readFeed(raw: unknown, now: number, /** 連已結束和取消的也要，記錄用 */ past = false): { dataAt: string; items: Draft[] } {
   const f = feed.parse(raw), at = ms(f.updated); if (Number.isNaN(at) || now - at > LIVE.staleMs) throw new Error("資料過舊");
   const all = f.entry === undefined ? [] : Array.isArray(f.entry) ? f.entry : [f.entry], roads = all.filter((e) => (e as { category?: { "@term"?: unknown } })?.category?.["@term"] === "道路封閉").map((e) => one.parse(e)).filter((e) => e.status === "Actual");
   const latest = new Map<string, z.infer<typeof one>>(); for (const e of roads) { const k = /_(\d+)_\d+_\d{14}$/.exec(e.id)?.[1] ?? e.id, old = latest.get(k); if (!old || ms(e.updated) > ms(old.updated)) latest.set(k, e); }
   const items = [...latest].flatMap(([k, e]): Draft[] => {
-    if (e.msgType === "Cancel") return []; const start = twTime(e.effective), end = twTime(e.expires); if (!start || !end) throw new Error("時間格式改了");
+    const cancel = e.msgType === "Cancel"; if (cancel && !past) return []; const start = twTime(e.effective), until = twTime(e.expires), end = cancel && until && ms(e.updated) < ms(until) ? toIso(ms(e.updated)) : until; if (!start || !end) throw new Error("時間格式改了");
     const text = e.summary["#text"].replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(), [where, reason] = text.split(/。?受損狀況\/管制原因[:：]/), road = /台\s*\d+\s*[甲乙丙丁]?\s*線.*$/.exec(where!)?.[0].trim(), area = where!.replace(road ?? "", "").trim();
-    if (ms(end) <= now || ms(end) <= ms(start) || FAST.test(road ?? where!)) return []; const ours = OURS.test(area); if (!ours && COUNTY.test(area)) return [];
+    if ((!past && ms(end) <= now) || ms(end) <= ms(start) || FAST.test(road ?? where!)) return []; const ours = OURS.test(area); if (!ours && COUNTY.test(area)) return [];
     return [{ id: `live-${k.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, title: `${(road ?? where!).replace(/。$/, "").slice(0, 60)} 道路封閉`, area: area.slice(0, 40), reason: (reason ?? "").trim().slice(0, 300), start, end, updatedAt: toIso(ms(e.updated)), cap: e.link["@href"].startsWith(CAP) ? e.link["@href"] : "", ours }];
   });
   return { dataAt: toIso(at), items: items.sort((a, b) => ms(a.start) - ms(b.start)) };

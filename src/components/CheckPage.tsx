@@ -159,6 +159,7 @@ function Results({ send, info, today, date, start, speedKmh, header, footer, dro
               {info.notices.map((t) => <p key={t} className="notice-line">{t}</p>)}
               {date === today && <p className="notice-line">檢查結果不包含即時的坍方、省道封閉和水門狀態，出發前請到<Link href="/">封路地圖</Link>看今天的即時狀況。</p>}
               {date < today && <p className="history"><b>歷史資料</b>　可能不完整</p>}
+              {groups.length > 0 && <h2 className="sr">檢查結果</h2>}
               {shown.length > 0 && <ol className="conflicts">{shown.map((g, i) => card(g, i + 1))}</ol>}
               {clear.length > 0 && <details className="clear"><summary>時間錯開 {clear.length} 項（預估經過時沒有封閉）</summary><ol className="conflicts">{clear.map((g) => card(g, null))}</ol></details>}
               {end !== null && <p className="muted">預估 {clockOn(end, date)} 騎完，以均速計算，沒有算休息。{index.state === "ready" && index.data.updatedAt && `封路資料更新：${longDate(isoDate(index.data.updatedAt))}`}</p>}

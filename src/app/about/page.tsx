@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { HISTORY_START } from "../../lib/config.ts";
+import { CATEGORY } from "../../lib/closures.ts";
+import { CLOSURE_CITIES, HISTORY_START } from "../../lib/config.ts";
 import { publishedIndex } from "../../lib/published.ts";
+import { SOURCE_COVERAGE } from "../../lib/source-coverage.ts";
 import { isoDate, longDate } from "../../lib/time.ts";
 export const metadata: Metadata = { title: "關於" };
 export default function Page() {
@@ -20,14 +22,19 @@ export default function Page() {
         <li>路線檢查的經過時間以均速推算，沒有算休息、紅燈和爬坡。</li>
         <li>請以主管機關公告和現場人員指揮為準。</li>
       </ul>
+      <h2>各縣市的封路來源</h2>
+      <p>寫「沒有找到」的項目，網站上看不到這類封路，請直接查詢主管機關。</p>
+      <div className="table-wrap" role="region" aria-label="各縣市的封路來源" tabIndex={0}><table><thead><tr><th scope="col">種類</th>{Object.values(CLOSURE_CITIES).map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead><tbody>{(Object.keys(CATEGORY) as (keyof typeof CATEGORY)[]).map((k) => <tr key={k}><th scope="row">{CATEGORY[k]}</th>{(Object.keys(CLOSURE_CITIES) as (keyof typeof CLOSURE_CITIES)[]).map((c) => <td key={c}>{SOURCE_COVERAGE[k][c] ?? <b>沒有找到</b>}</td>)}</tr>)}</tbody></table></div>
       <h2>資料來源與更新時間</h2>
+      <p>賽事和機關公告每天自動收集一次，經人工審核後才顯示。封路前一天還沒審核的政府公告，會標「未確認」先顯示。</p>
       {sources.length ? <table><thead><tr><th scope="col">來源</th><th scope="col">最後擷取</th></tr></thead><tbody>{[...sources].sort((a, b) => a.name.localeCompare(b.name, "zh-Hant")).map((s) => <tr key={s.name}><td>{s.name}</td><td>{longDate(isoDate(s.fetchedAt))}</td></tr>)}</tbody></table> : <p>目前還沒有已審核的資料。</p>}
       <h2>地圖與授權</h2>
       <ul>
         <li>道路線形、縣市界線與底圖資料：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap 貢獻者</a>，採 ODbL 授權。</li>
         <li>底圖服務：<a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>，樣式來自 OpenMapTiles。</li>
         <li>省道即時封閉：交通部公路局發布，取自國家災害防救科技中心<a href="https://alerts.ncdr.nat.gov.tw/" target="_blank" rel="noopener noreferrer">民生示警公開資料平台</a>。</li>
-        <li>部分施工和管制資料介接「交通部 TDX 平臺」（https://tdx.transportdata.tw）。</li>
+        <li>坍方和道路中斷通報，以及部分施工和管制資料：內政部警政署警察廣播電臺<a href="https://data.gov.tw/dataset/15221" target="_blank" rel="noopener noreferrer">即時路況</a>，採政府資料開放授權條款第 1 版。</li>
+        {sources.some((s) => /TDX/.test(s.name)) && <li>部分施工和管制資料介接「交通部 TDX 平臺」（https://tdx.transportdata.tw）。</li>}
         <li>臺北市河濱自行車道、疏散門、橋梁和運動場地位置：臺北市政府工務局水利工程處、臺北市政府體育局，採政府資料開放授權條款第 1 版。</li>
         <li>採用政府開放資料時，依<a href="https://data.gov.tw/license" target="_blank" rel="noopener noreferrer">政府資料開放授權條款第 1 版</a>標示來源。</li>
       </ul>

@@ -38,6 +38,9 @@ jobs:
           TDX_CLIENT_ID: ${{ secrets.TDX_CLIENT_ID }}
           TDX_CLIENT_SECRET: ${{ secrets.TDX_CLIENT_SECRET }}
         run: node scripts/collect-tdx.ts
+      - name: 記錄省道封閉的開始和結束時間
+        continue-on-error: true
+        run: node scripts/collect-live.ts
       - name: 更新未確認公告
         run: node scripts/sync-unverified.ts
       - name: 檢查資料格式

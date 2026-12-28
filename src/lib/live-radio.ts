@@ -19,7 +19,7 @@ const HERE = /[臺台]北市|北市|新北|桃園|中正[一二]?|大同|中山|
 /** 通報已經註明處理完。「預計 18 時恢復通行」不算 */
 export const isOver = (t: string) => [...t.matchAll(OVER)].some((m) => !NOT_YET.test((t.slice(0, m.index).split(/[，,。；;*]/).at(-1) ?? "").slice(-14)));
 /** 最新一則通報太舊或格式看不懂就丟出錯誤，不能當成沒有坍方 */
-export function readRadio(raw: unknown, now: number): { dataAt: string; items: LiveItem[] } {
+export function readRadio(raw: unknown, now: number, /** 連已排除的也要，記錄用 */ past = false): { dataAt: string; items: LiveItem[] } {
   const rows = z.object({ result: z.array(row).min(1) }).parse(raw).result, at = (s: string) => ms(`${s.slice(0, 10)}T${s.slice(11, 19)}+08:00`), newest = Math.max(...rows.map((r) => at(r.modDttm)).filter((t) => t <= now + 10 * 60_000));
   if (!Number.isFinite(newest) || now - newest > RADIO.staleMs) throw new Error("資料過舊");
   // 同一件事每次更新會換尾碼，只看最新的
@@ -29,12 +29,12 @@ export function readRadio(raw: unknown, now: number): { dataAt: string; items: L
     if (/施工|事故|阻塞|號誌/.test(r.roadtype)) return []; const body = scrub(r.comment.replace(/<[^>]*>/g, " ")).normalize("NFKC").replace(/\s+/g, " ").trim(), from = agency(r.srcdetail.replace(/熱心聽眾[\d\s]*\+?/g, "")).slice(0, 30);
     if (!from) return []; // 只有民眾回報、沒有機關確認
     const now_ = body.split(/[。；;]|\.(?!\d)/).filter((x) => !FORECAST.test(x)).join("。"), slide = SLIDE.test(now_), shut = SHUT.test(now_), kind = KINDS.find(([re]) => re.test(now_))?.[1];
-    if (!kind || (!slide && !shut) || isOver(body) || FAST.test(r.areaNm.normalize("NFKC")) || FAST.test(body.slice(0, 40))) return [];
+    if (!kind || (!slide && !shut) || (isOver(body) && !past) || FAST.test(r.areaNm.normalize("NFKC")) || FAST.test(body.slice(0, 40))) return [];
     // 有寫公里數的座標才是真的位置，其他是系統的預設值
     const p: [number, number] = [+r.x1, +r.y1], real = /在\s*[\d.]+\s*公里/.test(body) && p.every(Number.isFinite), area = r.areaNm.replace(/^\(.*?\)-?/, ""), words = `${area} ${from} ${body}`;
     if (real ? !inside(p, coverage as MultiPolygon) : ELSEWHERE.test(words.replaceAll("台", "臺")) || !HERE.test(words)) return [];
     const found = roadName({ ...r, comment: body }), name = /封路|目前|道路$|無法/.test(found) ? "" : found, start = at(`${r.happendate} ${r.happentime}`), updated = at(r.modDttm); if (Number.isNaN(start) || Number.isNaN(updated)) throw new Error("時間格式改了"); if (start > now + 10 * 60_000) return [];
-    return [{ id: `pbs-${k.toLowerCase()}`, title: `${name || area || "道路"} ${kind}`.slice(0, 60), area: (/市-/.test(area) ? area.replace("-", " ") : from).slice(0, 40), reason: body.slice(0, 300), kind: shut ? "道路不通" : "沒有寫明是否封閉", start: toIso(start), end: null, updatedAt: toIso(updated), point: real ? p : null }];
+    return [{ id: `pbs-${k.toLowerCase()}`, title: `${name || area || "道路"} ${kind}`.slice(0, 60), area: (/市-/.test(area) ? area.replace("-", " ") : from).slice(0, 40), reason: body.slice(0, 300), kind: shut ? "道路不通" : "沒有寫明是否封閉", start: toIso(start), end: isOver(body) ? toIso(updated) : null, updatedAt: toIso(updated), point: real ? p : null }];
   });
   return { dataAt: toIso(newest), items: items.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)) };
 }
