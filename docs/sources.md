@@ -89,3 +89,11 @@ robots.txt 逐一查過；條款只做關鍵字掃描，沒有看到明文禁止
 | 桃園市水門 | 桃園市 | 找不到 |
 | 桃園市災害通報一覽表（31241） | 桃園市 | 只是通報單位的電話和地址，不能用 |
 | 公路局 168 網站 | 省道 | 有機器人驗證，不使用 |
+
+### 單筆查證用的來源（2026-12-28）
+
+| 來源 | 用途 |
+|---|---|
+| [臺北市交通局：仰德大道假日管制](https://dot.gov.taipei/News_Content.aspx?n=8AF5CCCCF7B8610A&sms=87415A8B9CE81B16&s=C810B2296441B1F7) | 管制日期、時間、車種、起點 |
+| [臺北馬拉松官網：路口時間表](https://www.taipeicitymarathon.com/intersectiontrafficcontrol.php) | 路線和跑者通過時間 |
+| [NOWnews：馬拉松交通管制整理](https://www.nownews.com/news/6901601) | 各行政區的封閉時段 |
