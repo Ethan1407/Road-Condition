@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { DataIndex } from "./dataset.ts";
+import { freshLive, LIVE, type Live } from "./live-types.ts";
 import type { Closure, SportsEvent } from "./schema.ts";
 
 /** 練習模式改讀另一份資料，見 scripts/practice.ts */
@@ -46,6 +47,17 @@ export function useLoad<T>(key: string, load: () => Promise<T>): Loaded<T> {
   const retry = useCallback(() => setN((x) => x + 1), []);
   if (r.key !== full) return { state: "loading" };
   return r.failed ? { state: "error", retry } : { state: "ready", data: r.data as T };
+}
+
+/** 看「今天」時才向伺服器要即時資料，之後每 5 分鐘更新；更新期間保留上一次的結果。null 代表還沒有結果 */
+export function useLive(on: boolean, now: number): Live | null {
+  const [live, set] = useState<Live | null>(null);
+  useEffect(() => {
+    if (!on) return; let stop = false;
+    const load = () => void fetch("/api/live").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<Live>; }).then((l) => { if (!stop) set(l); }, () => { if (!stop) set((old) => old ?? { state: "unavailable" }); });
+    load(); const t = setInterval(load, LIVE.keepMs); return () => { stop = true; clearInterval(t); };
+  }, [on]);
+  return on && live ? freshLive(live, now) : null;
 }
 
 const minute = () => Math.floor(Date.now() / 60_000) * 60_000;

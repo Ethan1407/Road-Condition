@@ -1,7 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // 固定在臺北 2026-12-27（日）10:00；瀏覽器時區設成紐約，確認網站不看裝置時區
-test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date("2026-12-27T02:00:00Z")); });
+test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date("2026-12-27T02:00:00Z")); await live(page, { state: "ok", dataAt: "2026-12-27T09:52:00+08:00", items: [] }); });
+/** 測試不連到真的示警平台 */
+const live = (page: Page, body: unknown) => page.route("**/api/live", (r) => r.fulfill({ json: body }));
 const mapReady = async (page: Page) => {
   await expect(page.locator(".map[data-ready]")).toBeVisible({ timeout: 20_000 });
   expect((await page.locator(".map-box").boundingBox())!.height).toBeGreaterThan(200); // 曾因樣式衝突變成 0，地圖全白
@@ -143,4 +145,19 @@ for (const width of [360, 390, 768, 1440]) test(`寬度 ${width}：沒有橫向�
     await page.screenshot({ path: `test-results/shots/${name}-${width}.png`, fullPage: !name.startsWith("map") });
   }
   expect(errors).toEqual([]);
+});
+test("即時封閉只在看今天時出現，清單和地圖都有", async ({ page }) => {
+  await live(page, { state: "ok", dataAt: "2026-12-27T09:52:00+08:00", items: [{ id: "live-1", title: "台7線 48K+0~50K+0 道路封閉", area: "桃園市 復興區", reason: "<b>邊坡落石</b>", kind: "阻斷", start: "2026-12-26T17:00:00+08:00", end: "2026-12-27T18:00:00+08:00", updatedAt: "2026-12-27T09:40:00+08:00", point: [121.4, 24.72] }] });
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/"); const box = page.getByRole("region", { name: "即時狀況" });
+  await expect(box).toContainText("即時資料，未經人工確認"); await expect(box).toContainText("資料時間 09:52"); await expect(box).toContainText("12/26 17:00–12/27 18:00"); await expect(box).toContainText("水門：即時狀態目前無法取得");
+  await box.getByRole("button", { name: /台7線/ }).click(); await expect(page).toHaveURL(/id=live-1/); await expect(box).toContainText("<b>邊坡落石</b>"); await expect(box).toContainText("只標代表點");
+  await mapReady(page); await page.waitForTimeout(1500); await page.screenshot({ path: "test-results/shots/live-1440.png" });
+  await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(500); await page.screenshot({ path: "test-results/shots/live-390.png" }); await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByLabel("選擇日期").fill("2026-12-28"); await expect(box).toHaveCount(0); await page.goto("/"); await page.getByRole("button", { name: "接下來一週" }).click(); await expect(box).toHaveCount(0);
+});
+test("即時資料抓不到或過舊：明白說無法取得，一般封路照常顯示", async ({ page }) => {
+  const box = page.getByRole("region", { name: "即時狀況" });
+  await live(page, { state: "unavailable" }); await page.goto("/"); await expect(box).toContainText("目前無法取得，不代表沒有封閉"); await expect(box).not.toContainText("沒有發布中的封閉"); await expect(count(page)).toBeVisible();
+  await live(page, { state: "ok", dataAt: "2026-12-27T07:00:00+08:00", items: [] }); await page.reload(); await expect(box).toContainText("目前無法取得，不代表沒有封閉");
+  await page.route("**/api/live", (r) => r.abort()); await page.reload(); await expect(box).toContainText("目前無法取得，不代表沒有封閉");
 });

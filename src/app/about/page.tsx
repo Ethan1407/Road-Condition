@@ -12,6 +12,7 @@ export default function Page() {
       <h2>使用限制</h2>
       <ul>
         <li>封路資料只涵蓋臺北市、新北市、桃園市。活動涵蓋全台。</li>
+        <li>看「今天」時會顯示省道的即時封閉，資料未經人工確認。市區道路坍方和河濱水門沒有可用的即時資料。</li>
         <li>不收錄只影響汽車專用道路的封閉。</li>
         <li>沒有查到封路，不代表一定沒有。臨時管制、公告延遲或漏收都可能發生。</li>
         <li>標示「概略」的路段，是因為公告沒有寫清楚起訖點，實際範圍可能較短。</li>
@@ -25,6 +26,7 @@ export default function Page() {
       <ul>
         <li>道路線形、縣市界線與底圖資料：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap 貢獻者</a>，採 ODbL 授權。</li>
         <li>底圖服務：<a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>，樣式來自 OpenMapTiles。</li>
+        <li>省道即時封閉：交通部公路局發布，取自國家災害防救科技中心<a href="https://alerts.ncdr.nat.gov.tw/" target="_blank" rel="noopener noreferrer">民生示警公開資料平台</a>。</li>
         <li>部分施工和管制資料介接「交通部 TDX 平臺」（https://tdx.transportdata.tw）。</li>
         <li>臺北市河濱自行車道、疏散門、橋梁和運動場地位置：臺北市政府工務局水利工程處、臺北市政府體育局，採政府資料開放授權條款第 1 版。</li>
         <li>採用政府開放資料時，依<a href="https://data.gov.tw/license" target="_blank" rel="noopener noreferrer">政府資料開放授權條款第 1 版</a>標示來源。</li>

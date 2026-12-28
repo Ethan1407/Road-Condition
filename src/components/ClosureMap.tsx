@@ -4,6 +4,7 @@ import type { FeatureCollection, Position } from "geojson";
 import type { GeoJSONSource, Map as MlMap, LayerSpecification } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { ActiveClosure } from "../lib/closures.ts";
+import type { LiveItem } from "../lib/live-types.ts";
 import { animate, createMap } from "../lib/map.ts";
 
 const COLOR = { full: "#c62828", partial: "#d9730d", estimated: "#b85a00", live: "#6b3fa0" };
@@ -57,12 +58,14 @@ const LAYERS = [
   { id: "label", type: "symbol", minzoom: 12.5, filter: ["!", ["get", "area"]], layout: { "symbol-placement": "line", "symbol-spacing": 320, "text-field": ["get", "label"], "text-font": ["Noto Sans Regular"], "text-size": 13, "text-offset": [0, 1.3] }, paint: { "text-color": "#17242d", "text-halo-color": "#fff", "text-halo-width": 2 } },
 ];
 
-type Props = { items: ActiveClosure[]; selected?: string | null; onSelect?: (id: string) => void; /** 改變時把地圖移到選到的封路 */ focus?: string | null; fitAll?: boolean; embedded?: boolean; label: string };
+const NO_LIVE: LiveItem[] = [];
+const toPoints = (live: LiveItem[], selected: string | null): FeatureCollection => ({ type: "FeatureCollection", features: live.flatMap((i) => (i.point ? [{ type: "Feature" as const, geometry: { type: "Point" as const, coordinates: i.point }, properties: { id: i.id, selected: i.id === selected } }] : [])) });
+type Props = { items: ActiveClosure[]; /** 即時封閉的代表點 */ live?: LiveItem[]; selected?: string | null; onSelect?: (id: string) => void; /** 改變時把地圖移到選到的封路 */ focus?: string | null; fitAll?: boolean; embedded?: boolean; label: string };
 
-export function ClosureMap({ items, selected = null, onSelect, focus = null, fitAll = false, embedded = false, label }: Props) {
-  const box = useRef<HTMLDivElement>(null), map = useRef<MlMap | null>(null), latest = useRef({ items, selected, onSelect });
+export function ClosureMap({ items, live = NO_LIVE, selected = null, onSelect, focus = null, fitAll = false, embedded = false, label }: Props) {
+  const box = useRef<HTMLDivElement>(null), map = useRef<MlMap | null>(null), latest = useRef({ items, live, selected, onSelect });
   const [ready, setReady] = useState(false), [problem, setProblem] = useState<string | null>(null);
-  useEffect(() => { latest.current = { items, selected, onSelect }; });
+  useEffect(() => { latest.current = { items, live, selected, onSelect }; });
 
   useEffect(() => {
     let dead = false, m: MlMap | undefined;
@@ -77,8 +80,12 @@ export function ClosureMap({ items, selected = null, onSelect, focus = null, fit
         for (const l of LAYERS) m.addLayer({ ...l, source: "closures" } as unknown as LayerSpecification);
         m.addSource("dots", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         m.addLayer({ id: "dots", type: "circle", source: "dots", maxzoom: 13, paint: { "circle-radius": ["case", ["get", "selected"], 10, 7], "circle-color": ["get", "color"], "circle-stroke-width": 3, "circle-stroke-color": ["case", ["get", "unverified"], "#8d9aa2", "#fff"] } });
+        // 即時封閉：紫色圓點加文字，不只靠顏色
+        m.addSource("live", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+        m.addLayer({ id: "live", type: "circle", source: "live", paint: { "circle-radius": ["case", ["get", "selected"], 12, 9], "circle-color": COLOR.live, "circle-stroke-width": 3, "circle-stroke-color": "#fff" } });
+        m.addLayer({ id: "live-label", type: "symbol", source: "live", layout: { "text-field": "即時封閉", "text-font": ["Noto Sans Regular"], "text-size": 13, "text-offset": [0, 1.5], "text-allow-overlap": true }, paint: { "text-color": COLOR.live, "text-halo-color": "#fff", "text-halo-width": 2 } });
         const hits = (p: { x: number; y: number }) => {
-          const near = (r: number) => m!.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], { layers: ["dots", "solid", "estimated-bg", "area"] });
+          const near = (r: number) => m!.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], { layers: ["live", "dots", "solid", "estimated-bg", "area"] });
           // 先找手指附近的線，沒有線才算點到區域
           const lines = near(14).filter((f) => !f.properties.area);
           return [...new Set((lines.length ? lines : near(1)).map((f) => String(f.properties.id)))];
@@ -97,11 +104,14 @@ export function ClosureMap({ items, selected = null, onSelect, focus = null, fit
     if (!ready) return;
     (map.current?.getSource("closures") as GeoJSONSource | undefined)?.setData(toGeoJson(items, selected));
     (map.current?.getSource("dots") as GeoJSONSource | undefined)?.setData(toDots(items, selected));
-  }, [ready, items, selected]);
+    (map.current?.getSource("live") as GeoJSONSource | undefined)?.setData(toPoints(live, selected));
+  }, [ready, items, live, selected]);
 
-  const target = focus ?? (fitAll ? items.map((i) => i.closure.id).join() : null), has = !!boundsOf(focus ? items.filter((i) => i.closure.id === focus) : items);
+  const target = focus ?? (fitAll ? items.map((i) => i.closure.id).join() : null), spot = live.find((i) => i.id === focus)?.point ?? null, has = !!spot || !!boundsOf(focus ? items.filter((i) => i.closure.id === focus) : items);
   useEffect(() => {
     if (!ready || !target || !has) return;
+    const at = latest.current.live.find((i) => i.id === focus)?.point;
+    if (at) { map.current?.easeTo({ center: at, zoom: 12, animate: animate() }); return; }
     const now = latest.current.items, b = boundsOf(focus ? now.filter((i) => i.closure.id === focus) : now);
     const m = map.current;
     if (b && m) m.fitBounds(b, { padding: paddingFor(m.getContainer(), embedded), maxZoom: 15.5, animate: animate() });
