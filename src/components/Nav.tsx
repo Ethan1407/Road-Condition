@@ -11,7 +11,7 @@ export function Nav() {
     <header className="top">
       <Link href="/" className="brand">{SITE_NAME}</Link>
       <nav aria-label="主要分頁">
-        {[...TABS, ...LOCAL].map(([href, label]) => <Link key={href} href={href} aria-current={(href === "/" ? path === "/" : path.startsWith(href)) ? "page" : undefined}data-local={href === "/review" || undefined}>{label}</Link>)}
+        {[...TABS, ...LOCAL].map(([href, label]) => <Link key={href} href={href} prefetch={false} aria-current={(href === "/" ? path === "/" : path.startsWith(href)) ? "page" : undefined}data-local={href === "/review" || undefined}>{label}</Link>)}
       </nav>
     </header>
   );

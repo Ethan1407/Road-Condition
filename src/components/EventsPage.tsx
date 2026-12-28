@@ -11,20 +11,21 @@ import { Actions, closureText, NONE, Notice, RegText } from "./EventBits.tsx";
 const CITY_KEY = "events-city";
 const store = { get: () => { try { return localStorage.getItem(CITY_KEY); } catch { return null; } }, set: (v: string) => { try { if (v) localStorage.setItem(CITY_KEY, v); else localStorage.removeItem(CITY_KEY); } catch { /* 無痕模式可能禁止儲存 */ } } };
 
-export function EventsPage() {
+export function EventsPage({ coming, first }: { coming: SportsEvent[]; first: SportsEvent[] }) {
   const now = useNow();
-  return now === null ? <EventsSkeleton /> : <Loaded now={now} />;
+  return now === null ? <EventsSkeleton first={first} /> : <Loaded now={now} coming={coming} />;
 }
-export const EventsSkeleton = () => <div className="page"><h1>活動行事曆</h1><p className="muted">載入中</p></div>;
+/** 程式載入前先看得到的內容：最近幾場活動。載入後換成依今天日期篩選的完整清單 */
+export const EventsSkeleton = ({ first }: { first: SportsEvent[] }) => <div className="page events"><h1>活動行事曆</h1><p className="muted" role="status">載入完整清單</p><ul className="event-list">{first.slice(0, 8).map((e) => <li key={e.id}><p className="d"><time dateTime={e.startDate}>{shortDate(e.startDate)}</time><small>{weekdayName(e.startDate)}</small><small>{e.startDate.slice(0, 4)}</small></p><div><h2><a href={`/events/${e.id}`}>{e.name}</a></h2><p>{SPORT[e.sport]}　{e.venue.city ?? NONE}　{e.venue.name}</p></div></li>)}</ul></div>;
 
-function Loaded({ now }: { now: number }) {
+function Loaded({ now, coming }: { now: number; coming: SportsEvent[] }) {
   const { params, set } = useUrl(), today = todayOf(now), p = (k: string) => params.get(k) ?? "";
   const tab = p("tab") === "past" ? "past" : "upcoming", view = p("view") === "month" ? "month" : "list";
   const from = isDate(p("from")) ? p("from") : "", to = isDate(p("to")) ? p("to") : "";
   const f: EventFilter = { tab, from, to, sport: Object.hasOwn(SPORT, p("sport")) ? p("sport") : "", city: (CITY_NAMES as readonly string[]).includes(p("city")) ? p("city") : "", reg: Object.hasOwn(REG, p("reg")) ? p("reg") : "", q: p("q") };
   const month = today.slice(0, 7);
-  // 即將舉行只需要這個月以後的檔案；上個月開始、跨月的活動也要算進來
-  const data = useLoad(tab + month, () => loadEvents((m) => (tab === "past" ? m <= month : m >= addDays(month + "-01", -1).slice(0, 7))));
+  // 過去活動要看時才下載
+  const history = useLoad(tab + month, () => (tab === "past" ? loadEvents((m) => m <= month) : Promise.resolve([]))), data = tab === "past" ? history : { state: "ready" as const, data: coming };
   const events = data.state === "ready" ? filterEvents(data.data, f, today, now) : [];
   const [open, setOpen] = useState(false);
 
@@ -59,21 +60,25 @@ function Loaded({ now }: { now: number }) {
       {data.state === "error" && <div className="warn" role="alert"><p>活動資料載入失敗。</p><button type="button" className="chip" onClick={data.retry}>重新載入</button></div>}
       {data.state === "ready" && (view === "month" ? <Month key={tab} events={events} now={now} today={today} /> : <>
         <p className="count" role="status">{events.length ? `${events.length} 場活動` : "沒有符合條件的活動"}</p>
-        <List events={events} now={now} today={today} /></>)}
+        <List key={JSON.stringify(f)} events={events} now={now} today={today} /></>)}
     </div>
   );
 }
 
+/** 一次畫太多場，手機會卡 */
+const PAGE = 30;
 function List({ events, now, today }: { events: SportsEvent[]; now: number; today: string }) {
-  return <ul className="event-list">{events.map((e) => (
+  const [shown, setShown] = useState(PAGE);
+  return <><ul className="event-list">{events.slice(0, shown).map((e) => (
     <li key={e.id} data-cancelled={e.status === "cancelled" || undefined}>
       <p className="d"><time dateTime={e.startDate}>{shortDate(e.startDate)}</time><small>{weekdayName(e.startDate)}</small><small>{e.startDate.slice(0, 4)}</small></p>
-      <div><h2><Link href={`/events/${e.id}`}>{e.name}</Link></h2><Notice event={e} />
+      <div><h2><Link href={`/events/${e.id}`} prefetch={false}>{e.name}</Link></h2><Notice event={e} />
         <p>{SPORT[e.sport]}　{e.venue.city ?? NONE}　{e.venue.name}</p>
         <p className="muted">{e.distances.length ? e.distances.join("、") : `距離${NONE}`}　<RegText event={e} now={now} today={today} /></p>
         <p className="muted">封路：{closureText(e)}</p></div>
       <div className="actions"><Actions event={e} now={now} today={today} /></div>
-    </li>))}</ul>;
+    </li>))}</ul>
+    {events.length > shown && <button type="button" className="chip more-events" onClick={() => setShown(shown + PAGE)}>再顯示 {Math.min(PAGE, events.length - shown)} 場（還有 {events.length - shown} 場）</button>}</>;
 }
 
 function Month({ events, now, today }: { events: SportsEvent[]; now: number; today: string }) {
@@ -97,6 +102,6 @@ function Month({ events, now, today }: { events: SportsEvent[]; now: number; tod
           : <span key={d} className="day" style={style} data-today={d === today || undefined}>{n}</span>; })}
     </div>
     <p className="count" role="status">{day?.startsWith(month) ? longDate(day) : `${m} 月`}：{picked.length ? `${picked.length} 場活動` : "沒有符合條件的活動"}</p>
-    <List events={picked} now={now} today={today} />
+    <List key={month + day} events={picked} now={now} today={today} />
   </>;
 }

@@ -3,5 +3,6 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "e2e", fullyParallel: true, workers: 3, timeout: 30_000, reporter: "list",
   use: { baseURL: "http://localhost:3105", channel: "msedge", locale: "zh-TW", timezoneId: "America/New_York", launchOptions: { args: ["--enable-unsafe-swiftshader"] } },
+  projects: [{ name: "site", testIgnore: /speed/ }, { name: "speed", testMatch: /speed/, dependencies: ["site"] }],
   webServer: { command: "npx next start -p 3105", url: "http://localhost:3105/about", reuseExistingServer: false },
 });

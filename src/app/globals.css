@@ -121,3 +121,4 @@ body:has(.check-page){height:100dvh;overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .table-wrap{overflow-x:auto}.table-wrap table{min-width:560px}.table-wrap th{white-space:nowrap}.table-wrap td b{color:var(--full,#b3261e)}
+.event-list h2 a{display:inline-block;padding:4px 0}.more-events{margin:16px 0}

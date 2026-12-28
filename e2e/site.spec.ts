@@ -164,3 +164,9 @@ test("即時資料抓不到或過舊：明白說無法取得，一般封路照�
   await page.route("**/api/live", (r) => r.abort()); await page.reload(); await expect(box).toContainText("目前無法取得，不代表沒有封閉");
 });
 test("關於頁可以回報錯誤", async ({ page }) => { await page.goto("/about"); const a = page.getByRole("link", { name: "到 GitHub 回報" }); await expect(a).toHaveAttribute("href", /github\.com\/Ethan1407\/Road-Condition\/issues\/new\?template=report\.yml/); await expect(a).toHaveAttribute("rel", /noopener/); });
+test("活動很多時先列 30 場，可以再顯示更多", async ({ page }) => {
+  const many = Array.from({ length: 70 }, (_, i) => ({ id: `t-${i}`, name: `測試活動 ${i}`, sport: "running", startDate: "2026-11-01", venue: { name: "某地", city: "臺北市" }, distances: [], registration: {}, status: "scheduled", closureStatus: "not_announced", sources: [] }));
+  await page.route("**/data/events/*.json", (r) => r.fulfill({ json: r.request().url().endsWith("2026-11.json") ? many : [] }));
+  await page.goto("/events?tab=past"); const rows = page.locator(".event-list > li"); await expect(rows).toHaveCount(30); await expect(page.locator(".count")).toHaveText("70 場活動");
+  await page.getByRole("button", { name: "再顯示 30 場（還有 40 場）" }).click(); await expect(rows).toHaveCount(60); await page.getByRole("button", { name: "再顯示 10 場（還有 10 場）" }).click(); await expect(rows).toHaveCount(70); await expect(page.getByRole("button", { name: /再顯示/ })).toHaveCount(0);
+});
