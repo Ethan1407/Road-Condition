@@ -157,7 +157,7 @@ function Results({ send, info, today, date, start, speedKmh, header, footer, dro
               {!allOutside && info.outside.map((o) => <p key={o.fromM} className="notice-line">{span(o)}在雙北桃園以外，沒有封路資料。</p>)}
               {info.gaps.map((g) => <p key={g.atM} className="notice-line">第 {km(g.atM)} 公里處軌跡中斷，直線距離約 {g.meters < 1000 ? `${Math.round(g.meters)} 公尺` : `${km(g.meters)} 公里`}，這段沒有檢查，也沒有算進里程和時間。</p>)}
               {info.notices.map((t) => <p key={t} className="notice-line">{t}</p>)}
-              {date === today && <p className="notice-line">檢查結果不包含省道和水門的即時封閉，出發前請到<Link href="/">封路地圖</Link>看今天的即時狀況。</p>}
+              {date === today && <p className="notice-line">檢查結果不包含即時的坍方、省道封閉和水門狀態，出發前請到<Link href="/">封路地圖</Link>看今天的即時狀況。</p>}
               {date < today && <p className="history"><b>歷史資料</b>　可能不完整</p>}
               {shown.length > 0 && <ol className="conflicts">{shown.map((g, i) => card(g, i + 1))}</ol>}
               {clear.length > 0 && <details className="clear"><summary>時間錯開 {clear.length} 項（預估經過時沒有封閉）</summary><ol className="conflicts">{clear.map((g) => card(g, null))}</ol></details>}

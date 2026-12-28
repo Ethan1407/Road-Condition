@@ -15,7 +15,7 @@ export function twTime(s: string): string | null {
   const m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})\s*(上午|下午)?\s*(\d{1,2}):(\d{2}):(\d{2})$/.exec(s.trim()); if (!m) return null; const p = (x: string | number) => String(x).padStart(2, "0"), h = m[4] ? (+m[5]! % 12) + (m[4] === "下午" ? 12 : 0) : +m[5]!;
   const t = ms(`${m[1]}-${p(m[2]!)}-${p(m[3]!)}T${p(h)}:${m[6]}:${m[7]}+08:00`); return Number.isNaN(t) ? null : toIso(t);
 }
-type Draft = Omit<LiveItem, "kind" | "point"> & { cap: string; ours: boolean };
+type Draft = Omit<LiveItem, "kind" | "point" | "end"> & { end: string; cap: string; ours: boolean };
 /** 每處封閉只留最新一則；取消、過期、測試、外縣市和汽車專用道路不收。格式看不懂就丟出錯誤，不能當成沒有封閉 */
 export function readFeed(raw: unknown, now: number): { dataAt: string; items: Draft[] } {
   const f = feed.parse(raw), at = ms(f.updated); if (Number.isNaN(at) || now - at > LIVE.staleMs) throw new Error("資料過舊");
@@ -36,9 +36,14 @@ export function readCap(xml: string): { point: [number, number] | null; kind: st
 }
 
 type Get = (url: string) => Promise<string>;
+/** 不管多少人看，成功後 5 分鐘、失敗後 1 分鐘內都用同一份結果 */
+export function shared(load: () => Promise<Live>, clock: () => number = Date.now) {
+  let last: { until: number; value: Promise<Live> } | null = null;
+  return (): Promise<Live> => { if (!last || clock() >= last.until) { const mine = { until: clock() + LIVE.keepMs, value: load() }; last = mine; void mine.value.then((l) => { if (l.state !== "ok") mine.until = clock() + LIVE.retryMs; }); } return last.value; };
+}
 /** 平均每 5 分鐘最多向來源要一次清單；示警檔不會變，抓過就留著 */
 export function liveSource(get: Get, clock: () => number = Date.now, wait: (ms: number) => Promise<unknown> = (n) => new Promise((r) => setTimeout(r, n))) {
-  const caps = new Map<string, ReturnType<typeof readCap>>(); let last: { until: number; value: Promise<Live> } | null = null;
+  const caps = new Map<string, ReturnType<typeof readCap>>();
   const load = async (): Promise<Live> => {
     try {
       // 來源偶爾會回不完整的內容，隔 3 秒再試一次
@@ -49,5 +54,5 @@ export function liveSource(get: Get, clock: () => number = Date.now, wait: (ms: 
       return { state: "ok", dataAt, items: items.flatMap(({ cap, ours, ...i }) => { const c = caps.get(cap), near = !!c?.point && inside(c.point, coverage as MultiPolygon); return ours || near ? [{ ...i, kind: c?.kind ?? "", point: near ? c!.point : null }] : []; }) };
     } catch { return { state: "unavailable" }; }
   };
-  return (): Promise<Live> => { if (!last || clock() >= last.until) { const mine = { until: clock() + LIVE.keepMs, value: load() }; last = mine; void mine.value.then((l) => { if (l.state !== "ok") mine.until = clock() + LIVE.retryMs; }); } return last.value; };
+  return shared(load, clock);
 }

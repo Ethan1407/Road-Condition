@@ -33,7 +33,7 @@ function Loaded({ now, today }: { now: number; today: string }) {
 
   const items = useMemo(() => (data.state === "ready" ? (until ? activeBetween(data.data, now, until, cats) : activeOn(data.data, date, minute, cats)) : []), [data, date, minute, cats, until, now]);
   const isToday = !range && date === today, roads = !cats.length || cats.includes("mountain"), live = useLive(isToday, now);
-  const alerts = useMemo(() => (isToday && roads && live?.state === "ok" ? liveOn(live.items, date, minute === null ? null : atMinutes(date, minute), now) : []), [isToday, roads, live, date, minute, now]);
+  const alerts = useMemo(() => (isToday && roads && live ? liveOn([live.roads, live.radio].flatMap((l) => (l.state === "ok" ? l.items : [])), date, minute === null ? null : atMinutes(date, minute), now) : []), [isToday, roads, live, date, minute, now]);
   const eventId = params.get("event"), selected = params.get("id") ?? (eventId ? (items.find((i) => i.closure.eventId === eventId)?.closure.id ?? null) : null);
   const select = (id: string | null) => { set({ id, event: null }); if (id) setSnap((s) => (s === "peek" ? "half" : s)); };
   const setDate = (d: string) => set({ date: d === today ? null : d, range: null, id: null, event: null });

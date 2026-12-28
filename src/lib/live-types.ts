@@ -1,10 +1,14 @@
 // 即時封閉的格式與判斷，瀏覽器和伺服器共用。
 import { dayRange, ms } from "./time.ts";
 
-export type LiveItem = { id: string; title: string; area: string; reason: string; /** 例如「預警性封閉」 */ kind: string; start: string; end: string; updatedAt: string; /** 公告給的代表點，不是整段範圍 */ point: [number, number] | null };
+export type LiveItem = { id: string; title: string; area: string; reason: string; /** 例如「預警性封閉」 */ kind: string; start: string; /** 警廣沒有預計結束時間 */ end: string | null; updatedAt: string; /** 公告給的代表點，不是整段範圍 */ point: [number, number] | null };
+/** roads：省道封閉示警；radio：警廣通報的坍方和道路中斷 */
+export type LiveAll = { roads: Live; radio: Live };
 export type Live = { state: "ok"; /** 來源產生資料的時間 */ dataAt: string; items: LiveItem[] } | { state: "unavailable" };
 export const LIVE = { feed: "https://alerts.ncdr.nat.gov.tw/JSONAtomFeed.ashx", site: "https://alerts.ncdr.nat.gov.tw/", name: "交通部公路局（災防中心民生示警平台）", keepMs: 5 * 60_000, staleMs: 60 * 60_000, retryMs: 60_000, gapMs: 3000, details: 2 } as const;
+/** 警廣沒有提供產生時間，用最新一則通報判斷；半夜常有 4 小時沒有新通報，所以放寬到 6 小時 */
+export const RADIO = { feed: "https://rtr.pbs.gov.tw/NMP103_PbsWS/resources/roadData/opendata", site: "https://data.gov.tw/dataset/15221", name: "警察廣播電臺即時路況", staleMs: 6 * 3600_000 } as const;
 /** 瀏覽器端再檢查一次：網頁開著很久時，舊資料不能當成現況 */
-export const freshLive = (l: Live, now: number): Live => (l.state === "ok" && now - ms(l.dataAt) > LIVE.staleMs + LIVE.keepMs ? { state: "unavailable" } : l);
+export const freshLive = (l: Live, now: number, staleMs: number = LIVE.staleMs): Live => (l.state === "ok" && now - ms(l.dataAt) > staleMs + LIVE.keepMs ? { state: "unavailable" } : l);
 /** 今天（或今天某一刻）有效的封閉 */
-export function liveOn(l: LiveItem[], day: string, t: number | null, now: number): LiveItem[] { const [s, e] = dayRange(day); return l.filter((i) => ms(i.end) > now && (t === null ? ms(i.start) < e && ms(i.end) > s : ms(i.start) <= t && ms(i.end) > t)); }
+export function liveOn(l: LiveItem[], day: string, t: number | null, now: number): LiveItem[] { const [s, e] = dayRange(day); return l.filter((i) => { const end = i.end === null ? Infinity : ms(i.end); return end > now && (t === null ? ms(i.start) < e && end > s : ms(i.start) <= t && end > t); }); }

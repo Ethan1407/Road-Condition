@@ -59,7 +59,7 @@ const LAYERS = [
 ];
 
 const NO_LIVE: LiveItem[] = [];
-const toPoints = (live: LiveItem[], selected: string | null): FeatureCollection => ({ type: "FeatureCollection", features: live.flatMap((i) => (i.point ? [{ type: "Feature" as const, geometry: { type: "Point" as const, coordinates: i.point }, properties: { id: i.id, selected: i.id === selected } }] : [])) });
+const toPoints = (live: LiveItem[], selected: string | null): FeatureCollection => ({ type: "FeatureCollection", features: live.flatMap((i) => (i.point ? [{ type: "Feature" as const, geometry: { type: "Point" as const, coordinates: i.point }, properties: { id: i.id, label: i.end ? "即時封閉" : "即時通報", selected: i.id === selected } }] : [])) });
 type Props = { items: ActiveClosure[]; /** 即時封閉的代表點 */ live?: LiveItem[]; selected?: string | null; onSelect?: (id: string) => void; /** 改變時把地圖移到選到的封路 */ focus?: string | null; fitAll?: boolean; embedded?: boolean; label: string };
 
 export function ClosureMap({ items, live = NO_LIVE, selected = null, onSelect, focus = null, fitAll = false, embedded = false, label }: Props) {
@@ -83,7 +83,7 @@ export function ClosureMap({ items, live = NO_LIVE, selected = null, onSelect, f
         // 即時封閉：紫色圓點加文字，不只靠顏色
         m.addSource("live", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         m.addLayer({ id: "live", type: "circle", source: "live", paint: { "circle-radius": ["case", ["get", "selected"], 12, 9], "circle-color": COLOR.live, "circle-stroke-width": 3, "circle-stroke-color": "#fff" } });
-        m.addLayer({ id: "live-label", type: "symbol", source: "live", layout: { "text-field": "即時封閉", "text-font": ["Noto Sans Regular"], "text-size": 13, "text-offset": [0, 1.5], "text-allow-overlap": true }, paint: { "text-color": COLOR.live, "text-halo-color": "#fff", "text-halo-width": 2 } });
+        m.addLayer({ id: "live-label", type: "symbol", source: "live", layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Regular"], "text-size": 13, "text-offset": [0, 1.5], "text-allow-overlap": true }, paint: { "text-color": COLOR.live, "text-halo-color": "#fff", "text-halo-width": 2 } });
         const hits = (p: { x: number; y: number }) => {
           const near = (r: number) => m!.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], { layers: ["live", "dots", "solid", "estimated-bg", "area"] });
           // 先找手指附近的線，沒有線才算點到區域
