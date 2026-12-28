@@ -106,5 +106,6 @@ describe("機關公告", () => {
   it("片段有長度上限，並去掉電話", () => { const s = gist("標題", "12/5封閉，洽02-2345-6789。".repeat(80)); expect(s.length).toBeLessThanOrEqual(500); expect(s).not.toContain("2345"); });
   it("內文取自結構化欄位", () => { expect(articleBody('{"articleBody" : "\\r\\n<p>甲&nbsp;乙</p>"}')).toBe("甲 乙"); expect(articleBody("<p>x</p>")).toBe(""); });
   it("線索排除完工、招標等新聞", () => { expect(["樂群三路交通管制", "金龍路路面更新完成 管制解除", "颱風撤離工程招標 封閉"].map((t) => isLead(n(t)))).toEqual([true, false, false]); });
+  it("花季公告標題沒有寫管制也要當線索", () => { expect(["陽明山花季請搭乘大眾運具上山賞花踏青", "陽明山花季登場 交通措施報您知！"].map((t) => isLead(n(t)))).toEqual([true, true]); });
   it("新北列表：解開編碼網址，去掉機關名", () => { expect(parseNtpc('<a href="home.jsp&#x3f;id&#x3d;1&amp;dataserno&#x3d;ab">115-12-05 成蘆橋分隔島拆除工程 新北市政府工務局</a>', "https://www.publicwork.ntpc.gov.tw/")).toEqual([{ title: "成蘆橋分隔島拆除工程", url: "https://www.publicwork.ntpc.gov.tw/home.jsp?id=1&dataserno=ab", date: "2026-12-05" }]); });
 });

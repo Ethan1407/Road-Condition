@@ -51,7 +51,7 @@ export const NOTICE_SOURCES: NoticeSource[] = [
 ];
 /** 疏散門陸續開啟是解除，不是封閉 */
 export const isReopen = (n: Notice) => /開啟|恢復通行|開放通行/.test(n.title) && !/封閉|關閉|封路/.test(n.title.replace(/維持封閉/, ""));
-const HIT = /管制|交管|交通疏導|交通資訊|交通措施|改道|封閉|封路|銑鋪|禁止通行|升旗|路跑|馬拉松|繞圈/, NOT = /完工|完成|金質獎|採訪通知|動土|說明會|招標|澄清|查獲|停車格|解除/;
+const HIT = /管制|陽明山花季|交管|交通疏導|交通資訊|交通措施|改道|封閉|封路|銑鋪|禁止通行|升旗|路跑|馬拉松|繞圈/, NOT = /完工|完成|金質獎|採訪通知|動土|說明會|招標|澄清|查獲|停車格|解除/;
 export const isLead = (n: Notice) => HIT.test(n.title) && !NOT.test(n.title);
 
 /** 內文放在網頁給搜尋引擎看的結構化欄位裡 */
