@@ -1,0 +1,24 @@
+{
+ "id": "2027-10-29-e7148f",
+ "name": "2027 花蓮太平洋盃自行車挑戰",
+ "sport": "cycling",
+ "startDate": "2027-10-29",
+ "endDate": "2027-10-31",
+ "venue": {
+  "name": "地點待公布",
+  "city": "花蓮縣"
+ },
+ "distances": [],
+ "organizer": "中華民國自行車騎士協會",
+ "registration": {},
+ "officialUrl": "https://www.cyclist.org.tw/event_txt.asp?pno=1383",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "中華民國自行車騎士協會",
+   "url": "https://www.cyclist.org.tw/eventnew.asp",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}

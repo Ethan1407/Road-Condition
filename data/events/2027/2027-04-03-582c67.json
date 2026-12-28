@@ -1,0 +1,31 @@
+{
+ "id": "2027-04-03-582c67",
+ "name": "2027 宜蘭中山香香節",
+ "sport": "other",
+ "startDate": "2027-04-03",
+ "startTime": "06:30",
+ "venue": {
+  "name": "冬山鄉順安國小中山分校",
+  "city": "宜蘭縣"
+ },
+ "distances": [
+  "21K",
+  "12K",
+  "6K",
+  "2.5K"
+ ],
+ "organizer": "宜蘭縣冬山鄉中山社區發展協會",
+ "registration": {
+  "url": "https://bao-ming.com/eb/content/7192#34100",
+  "closesAt": "2027-02-17T23:59:59+08:00"
+ },
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "跑者廣場全國賽會",
+   "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}

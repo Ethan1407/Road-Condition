@@ -1,0 +1,32 @@
+{
+ "id": "2027-02-21-bc2ba7",
+ "name": "ASICS RUN 2027 亞瑟士路跑賽",
+ "sport": "running",
+ "startDate": "2027-02-21",
+ "startTime": "06:00",
+ "venue": {
+  "name": "宜蘭市運動公園",
+  "city": "宜蘭縣"
+ },
+ "distances": [
+  "21KM",
+  "10KM"
+ ],
+ "organizer": "中華民國路跑協會",
+ "registration": {},
+ "officialUrl": "http://asicsrun.com.tw/",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "中華民國路跑協會",
+   "url": "https://www.sportsnet.org.tw/schedule.php?schedule_year=2027",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  },
+  {
+   "name": "跑者廣場全國賽會",
+   "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}

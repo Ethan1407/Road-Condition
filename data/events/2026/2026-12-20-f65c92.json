@@ -1,0 +1,31 @@
+{
+ "id": "2026-12-20-f65c92",
+ "name": "2026臺北馬拉松 TAIPEI MARATHON",
+ "sport": "running",
+ "startDate": "2026-12-20",
+ "venue": {
+  "name": "政府-臺北體育園區",
+  "city": "臺北市"
+ },
+ "distances": [
+  "42.195KM",
+  "21.0975KM"
+ ],
+ "organizer": "中華民國路跑協會",
+ "registration": {},
+ "officialUrl": "http://www.taipeicitymarathon.com/",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "中華民國路跑協會",
+   "url": "https://www.sportsnet.org.tw/schedule.php?schedule_year=2026",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  },
+  {
+   "name": "交通部觀光署活動資料",
+   "url": "https://data.gov.tw/dataset/7778",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}

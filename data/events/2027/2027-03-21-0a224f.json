@@ -1,0 +1,27 @@
+{
+ "id": "2027-03-21-0a224f",
+ "name": "2027 柚花追香半程馬拉松-麻豆場",
+ "sport": "running",
+ "startDate": "2027-03-21",
+ "startTime": "06:00",
+ "venue": {
+  "name": "麻豆區安業國小",
+  "city": "臺南市"
+ },
+ "distances": [
+  "21K",
+  "12K",
+  "6K"
+ ],
+ "organizer": "麻豆區農會",
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "跑者廣場全國賽會",
+   "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}

@@ -41,7 +41,7 @@ export function EventsReview({ list, act, busy, onDirty, dirty }: { list: Review
       <label>時間<select value={time} onChange={(e) => setTime(e.target.value)}><option value="next">還沒結束</option><option value="past">已經結束</option><option value="all">全部</option></select></label>
     </div>
     <div className="ev-bar" role="group" aria-label="批次處理">
-      <span>已選 {chosen.length} 場</span>
+      <span>已選 {chosen.length} 場{chosen.length > 0 && "，還沒存檔，請按核准或退回"}</span>
       <button type="button" className="button" disabled={busy || dirty || !chosen.length || stuck.length > 0} onClick={() => void run({ action: "event-approve", items }, `已核准 ${items.length} 場活動`)}>核准選取的活動</button>
       <input aria-label="退回原因" placeholder="退回原因（可不填）" value={reason} onChange={(e) => setReason(e.target.value)} />
       <button type="button" className="chip" disabled={busy || dirty || !chosen.length} onClick={() => { if (window.confirm(`要退回選取的 ${items.length} 場嗎？之後可以復原。`)) void run({ action: "event-reject", items, reason }, `已退回 ${items.length} 場活動`); }}>退回</button>

@@ -1,0 +1,23 @@
+{
+ "id": "2027-04-25-14ad95",
+ "name": "2027 阿里山雲端馬拉松",
+ "sport": "running",
+ "startDate": "2027-04-25",
+ "venue": {
+  "name": "阿里山國家森林遊樂區外停車廣場",
+  "city": "嘉義縣"
+ },
+ "distances": [],
+ "registration": {
+  "url": "https://www.eventpal.com.tw/FOAS/actions/ActivityIndex.action?showTabContent=&seqno=e7e7b9c6-a0b5-45b8-954a-fbc68dd0eb01"
+ },
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "活動咖 EventPal",
+   "url": "https://www.eventpal.com.tw/FOAS/actions/ActivityIndex.action?showTabContent=&seqno=e7e7b9c6-a0b5-45b8-954a-fbc68dd0eb01",
+   "fetchedAt": "2026-12-27T21:18:16+08:00"
+  }
+ ]
+}

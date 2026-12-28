@@ -1,0 +1,26 @@
+{
+ "id": "2027-04-17-804b2d",
+ "name": "2027 全國視障公益路跑賽",
+ "sport": "running",
+ "startDate": "2027-04-17",
+ "venue": {
+  "name": "神岡區潭雅神綠園道神岡和平場站",
+  "city": "臺中市"
+ },
+ "distances": [
+  "21K",
+  "10K",
+  "5K"
+ ],
+ "organizer": "臺中市政府運動局/臺中市政府社會局",
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "跑者廣場全國賽會",
+   "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}

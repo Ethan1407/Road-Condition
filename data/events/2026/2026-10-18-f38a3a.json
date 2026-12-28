@@ -1,0 +1,26 @@
+{
+ "id": "2026-10-18-f38a3a",
+ "name": "高雄市第十一屆舒跑杯路跑競賽",
+ "sport": "running",
+ "startDate": "2026-10-18",
+ "venue": {
+  "name": "高雄夢時代廣場",
+  "city": "高雄市"
+ },
+ "distances": [
+  "9.7KM",
+  "3KM"
+ ],
+ "organizer": "中華民國路跑協會",
+ "registration": {},
+ "officialUrl": "http://www.sportsnet.org.tw/20261018_web/",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "中華民國路跑協會",
+   "url": "https://www.sportsnet.org.tw/schedule.php?schedule_year=2026",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}

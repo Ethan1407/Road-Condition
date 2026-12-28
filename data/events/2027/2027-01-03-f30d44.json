@@ -1,0 +1,30 @@
+{
+ "id": "2027-01-03-f30d44",
+ "name": "2027 SUPERACE 野馬越野系列賽冬嶺野馬",
+ "sport": "running",
+ "startDate": "2027-01-03",
+ "startTime": "08:00",
+ "venue": {
+  "name": "大溪區福安國民小學",
+  "city": "桃園市"
+ },
+ "distances": [
+  "35K",
+  "23K",
+  "12K",
+  "5K"
+ ],
+ "organizer": "SUPERACE/社團法人臺灣體育運動競技協會",
+ "registration": {
+  "url": "https://bao-ming.com/eb/content/7163#33484"
+ },
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "跑者廣場全國賽會",
+   "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}

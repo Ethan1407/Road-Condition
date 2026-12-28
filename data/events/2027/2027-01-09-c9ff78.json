@@ -1,0 +1,31 @@
+{
+ "id": "2027-01-09-c9ff78",
+ "name": "第九屆龍虎鳳越野",
+ "sport": "running",
+ "startDate": "2027-01-09",
+ "startTime": "04:00",
+ "venue": {
+  "name": "南庒鄉裕見生活露營區",
+  "city": "苗栗縣"
+ },
+ "distances": [
+  "100K",
+  "74K",
+  "43K",
+  "26K",
+  "16K",
+  "9K"
+ ],
+ "organizer": "臺灣龍虎鳳越野協會",
+ "registration": {},
+ "officialUrl": "https://dtptrail.com/",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "跑者廣場全國賽會",
+   "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}

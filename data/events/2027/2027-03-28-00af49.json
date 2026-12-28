@@ -1,0 +1,25 @@
+{
+ "id": "2027-03-28-00af49",
+ "name": "PIKMIN : RUN FESTIVAL in Taiwan 2027 新北場",
+ "sport": "running",
+ "startDate": "2027-03-28",
+ "venue": {
+  "name": "蘆洲區微風運河廣場",
+  "city": "新北市"
+ },
+ "distances": [
+  "3.5K"
+ ],
+ "registration": {
+  "url": "https://www.ctrun.com.tw/Activity?EventMain_ID=371"
+ },
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "全統運動報名網",
+   "url": "https://www.ctrun.com.tw/",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}

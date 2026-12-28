@@ -1,0 +1,22 @@
+{
+ "id": "2026-10-16-6e7f59",
+ "name": "第十一屆新北市八個浪pakelang城市狩獵路跑",
+ "sport": "running",
+ "startDate": "2026-10-16",
+ "endDate": "2026-10-17",
+ "venue": {
+  "name": "水漾路一段",
+  "city": "新北市"
+ },
+ "distances": [],
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "交通部觀光署活動資料",
+   "url": "https://data.gov.tw/dataset/7778",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}

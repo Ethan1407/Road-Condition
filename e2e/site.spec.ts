@@ -90,7 +90,7 @@ test("點地圖上的線會打開那筆封路", async ({ page }) => {
 });
 test("地圖和活動互相連結", async ({ page }) => {
   await page.goto("/events");
-  const row = page.locator(".event-list li").filter({ hasText: "臺北" }).first();
+  await page.getByLabel("搜尋名稱").fill("早安臺北"); const row = page.locator(".event-list li").filter({ hasText: "早安臺北" });
   await row.getByRole("link", { name: "看封路" }).click();
   await expect(page.locator(".item[data-open]")).toHaveCount(1);
   await page.locator(".item[data-open]").getByRole("link", { name: "看活動" }).click();
@@ -99,15 +99,15 @@ test("地圖和活動互相連結", async ({ page }) => {
 });
 test("活動：過去沒有報名鈕，縣市會記住，月曆可點", async ({ page }) => {
   await page.goto("/events?tab=past");
-  await expect(page.locator(".event-list li")).toHaveCount(4);
+  const rows = page.locator(".event-list li"); await expect(rows.first()).toContainText("活動已結束"); await expect(page.locator(".count")).toHaveText(/^\d+ 場活動$/);
   await expect(page.locator(".event-list").getByRole("link", { name: /^報名/ })).toHaveCount(0);
   const more = page.locator(".filter-toggle"); if (await more.isVisible()) await more.click();
   await page.getByLabel("縣市").selectOption("桃園市");
-  await expect(page.locator(".event-list li")).toHaveCount(1);
+  await expect(rows.filter({ hasText: "大溪落羽松馬拉松" })).toHaveCount(1); await expect(rows.filter({ hasNotText: "桃園市" })).toHaveCount(0);
   await page.goto("/events"); await expect(page).toHaveURL(/city=/);
   await page.goto("/events?tab=past&view=month&month=2026-11");
-  await page.getByRole("button", { name: /2026\/11\/22/ }).click();
-  await expect(page.locator(".event-list li")).toHaveCount(1);
+  await page.getByRole("button", { name: /2026\/11\/22/ }).click(); await expect(page.locator(".count")).toContainText("2026/11/22");
+  await expect(rows.filter({ hasNotText: "11/22" })).toHaveCount(0); await expect(rows.filter({ hasText: "大溪落羽松馬拉松" })).toHaveCount(1);
 });
 test(".ics 可下載，不存在的活動回 404", async ({ request }) => {
   const r = await request.get("/data/ics/2027-good-morning-taipei.ics");

@@ -1,0 +1,31 @@
+{
+ "id": "2027-04-11-666361",
+ "name": "SKY HUNTER 奇岩連峰越野挑戰賽",
+ "sport": "running",
+ "startDate": "2027-04-11",
+ "startTime": "07:00",
+ "venue": {
+  "name": "北投區國立陽明交通大學陽明校區",
+  "city": "臺北市"
+ },
+ "distances": [
+  "30K",
+  "13K",
+  "6K",
+  "3K"
+ ],
+ "organizer": "中華⺠國越野跑協會",
+ "registration": {
+  "url": "https://bao-ming.com/eb/content/7251#34676",
+  "closesAt": "2027-03-02T23:59:59+08:00"
+ },
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "跑者廣場全國賽會",
+   "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}

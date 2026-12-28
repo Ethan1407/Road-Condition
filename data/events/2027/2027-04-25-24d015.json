@@ -1,0 +1,33 @@
+{
+ "id": "2027-04-25-24d015",
+ "name": "2027 The North Face 100 谷關越野挑戰賽",
+ "sport": "running",
+ "startDate": "2027-04-25",
+ "startTime": "04:00",
+ "venue": {
+  "name": "和平區運動公園",
+  "city": "臺中市"
+ },
+ "distances": [
+  "60K",
+  "40K",
+  "25K",
+  "13K",
+  "3人接力"
+ ],
+ "organizer": "LAVA Sports 台灣鐵人三項公司",
+ "registration": {
+  "url": "https://bao-ming.com/eb/content/7183#34112",
+  "opensAt": "2026-09-30T00:00:00+08:00",
+  "closesAt": "2027-01-31T23:59:59+08:00"
+ },
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "跑者廣場全國賽會",
+   "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "id": "2027-03-28-84b0ae",
+ "name": "2027年第十二屆匠愛家園公益路跑",
+ "sport": "running",
+ "startDate": "2027-03-28",
+ "startTime": "06:00",
+ "venue": {
+  "name": "岡山區匠愛家園",
+  "city": "高雄市"
+ },
+ "distances": [
+  "10.5KM挑戰組",
+  "21KM半馬組",
+  "3KM健走組"
+ ],
+ "organizer": "社團法人高雄市匠愛家園關懷協會",
+ "registration": {
+  "url": "https://www.joinnow.com.tw/run-step1.php?cnt_id=151"
+ },
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "Joinnow 一起報名",
+   "url": "https://www.joinnow.com.tw/",
+   "fetchedAt": "2026-12-28T12:10:25+08:00"
+  },
+  {
+   "name": "跑者廣場全國賽會",
+   "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+   "fetchedAt": "2026-12-28T12:10:25+08:00"
+  }
+ ]
+}

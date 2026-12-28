@@ -1,0 +1,25 @@
+{
+ "id": "2027-04-11-302c1c",
+ "name": "2027 IRONMAN Penghu 澎湖國際鐵人三項賽",
+ "sport": "triathlon",
+ "startDate": "2027-04-11",
+ "venue": {
+  "name": "馬公市嵵裡國小",
+  "city": "澎湖縣"
+ },
+ "distances": [
+  "3.8K+180K+42.2K"
+ ],
+ "organizer": "LAVA 鐵人公司",
+ "registration": {},
+ "officialUrl": "https://www.taiwantriathlon.com/pages/im2027",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "跑者廣場全國賽會",
+   "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}

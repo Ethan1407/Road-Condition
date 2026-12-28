@@ -1,0 +1,21 @@
+{
+ "id": "2026-10-18-e4d17d",
+ "name": "「徐行縱谷」八通關古道自行車挑戰及玉里小鎮自行車大富翁闖關活動",
+ "sport": "cycling",
+ "startDate": "2026-10-18",
+ "venue": {
+  "name": "玉里鎮",
+  "city": "花蓮縣"
+ },
+ "distances": [],
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "交通部觀光署活動資料",
+   "url": "https://data.gov.tw/dataset/7778",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}

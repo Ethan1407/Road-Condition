@@ -1,0 +1,30 @@
+{
+ "id": "2027-02-14-e64341",
+ "name": "2027 臺南保生盃全國馬拉松",
+ "sport": "running",
+ "startDate": "2027-02-14",
+ "venue": {
+  "name": "歸仁區大武路一段",
+  "city": "臺南市"
+ },
+ "distances": [
+  "42.195K",
+  "21K",
+  "9.5K",
+  "5K",
+  "3K"
+ ],
+ "organizer": "有藝思國際娛樂有限公司",
+ "registration": {
+  "url": "https://irunner.biji.co/BaoSheng2027"
+ },
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "跑者廣場全國賽會",
+   "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}

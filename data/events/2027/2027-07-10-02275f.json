@@ -1,0 +1,23 @@
+{
+ "id": "2027-07-10-02275f",
+ "name": "2027 桃園航空城繞圈賽",
+ "sport": "cycling",
+ "startDate": "2027-07-10",
+ "venue": {
+  "name": "地點待公布",
+  "city": "桃園市"
+ },
+ "distances": [],
+ "organizer": "中華民國自行車騎士協會",
+ "registration": {},
+ "officialUrl": "https://www.cyclist.org.tw/event_txt.asp?pno=1381",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "中華民國自行車騎士協會",
+   "url": "https://www.cyclist.org.tw/eventnew.asp",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}

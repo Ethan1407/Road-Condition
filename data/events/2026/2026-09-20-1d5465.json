@@ -1,0 +1,23 @@
+{
+ "id": "2026-09-20-1d5465",
+ "name": "2026澎湖跳島101K自行車(101K Hopping Bike)活動",
+ "sport": "cycling",
+ "startDate": "2026-09-20",
+ "venue": {
+  "name": "澎湖遊客中心",
+  "city": "澎湖縣"
+ },
+ "distances": [],
+ "organizer": "交通部觀光署",
+ "registration": {},
+ "officialUrl": "https://www.penghu-nsa.gov.tw/",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "交通部觀光署活動資料",
+   "url": "https://data.gov.tw/dataset/7778",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}

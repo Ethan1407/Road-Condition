@@ -1,0 +1,30 @@
+{
+ "id": "2027-02-28-f90576",
+ "name": "第十屆奮起雲擁_大華公路159甲經典百K馬拉松挑戰賽",
+ "sport": "running",
+ "startDate": "2027-02-28",
+ "startTime": "04:00",
+ "venue": {
+  "name": "蘭潭音樂噴泉",
+  "city": "嘉義市"
+ },
+ "distances": [
+  "100K",
+  "76K",
+  "50K",
+  "42.195K"
+ ],
+ "organizer": "嘉義市諸羅山長跑協會",
+ "registration": {
+  "url": "https://www.focusline.com.tw/270228JK/?promo=running.biji"
+ },
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "跑者廣場全國賽會",
+   "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}

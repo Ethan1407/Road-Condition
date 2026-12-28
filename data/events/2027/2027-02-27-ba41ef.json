@@ -1,0 +1,32 @@
+{
+ "id": "2027-02-27-ba41ef",
+ "name": "2027 浪漫台三~戀戀大湖草莓文化嘉年華馬拉松",
+ "sport": "running",
+ "startDate": "2027-02-27",
+ "startTime": "07:00",
+ "venue": {
+  "name": "大湖鄉酒莊對面廣場",
+  "city": "苗栗縣"
+ },
+ "distances": [
+  "42.195K",
+  "21K",
+  "11K",
+  "5K"
+ ],
+ "organizer": "大湖地區農會/臺灣鐵人運動協會",
+ "registration": {
+  "opensAt": "2026-10-01T00:00:00+08:00",
+  "closesAt": "2026-12-31T23:59:59+08:00"
+ },
+ "officialUrl": "https://ironman.org.tw/index.php/167",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "跑者廣場全國賽會",
+   "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}

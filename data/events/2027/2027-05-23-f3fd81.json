@@ -1,0 +1,32 @@
+{
+ "id": "2027-05-23-f3fd81",
+ "name": "2027 中興新村半程馬拉松",
+ "sport": "running",
+ "startDate": "2027-05-23",
+ "startTime": "06:00",
+ "venue": {
+  "name": "南投市中興會堂",
+  "city": "南投縣"
+ },
+ "distances": [
+  "21K",
+  "10K",
+  "5K",
+  "3K"
+ ],
+ "organizer": "雲林縣三鐵運動協會",
+ "registration": {
+  "url": "https://lohasnet.tw/ChungHsingVillage2027/",
+  "opensAt": "2026-12-15T00:00:00+08:00",
+  "closesAt": "2027-03-31T23:59:59+08:00"
+ },
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "跑者廣場全國賽會",
+   "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}

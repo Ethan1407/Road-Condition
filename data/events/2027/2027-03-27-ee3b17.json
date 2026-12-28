@@ -1,0 +1,29 @@
+{
+ "id": "2027-03-27-ee3b17",
+ "name": "2027 柚花追香半程馬拉松-瑞穗星光夜跑",
+ "sport": "running",
+ "startDate": "2027-03-27",
+ "startTime": "15:30",
+ "venue": {
+  "name": "瑞穗鄉瑞穗國小",
+  "city": "花蓮縣"
+ },
+ "distances": [
+  "21K",
+  "12K",
+  "6K"
+ ],
+ "organizer": "瑞穗鄉農會",
+ "registration": {
+  "url": "https://bao-ming.com/eb/content/7172#33690"
+ },
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "跑者廣場全國賽會",
+   "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}

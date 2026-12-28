@@ -1,0 +1,27 @@
+{
+ "id": "2027-03-06-9b8335",
+ "name": "第三屆2027嘉基愛+1 八福公益路跑 BLESS RUN",
+ "sport": "running",
+ "startDate": "2027-03-06",
+ "venue": {
+  "name": "表演藝術中心(嘉義縣民雄鄉建國路二段265號)",
+  "city": "嘉義縣"
+ },
+ "distances": [
+  "5K",
+  "11K",
+  "21K"
+ ],
+ "registration": {
+  "url": "https://www.ctrun.com.tw/Activity?EventMain_ID=372"
+ },
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "全統運動報名網",
+   "url": "https://www.ctrun.com.tw/",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}

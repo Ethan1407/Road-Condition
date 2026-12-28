@@ -1,0 +1,31 @@
+{
+ "id": "2027-04-25-d67e34",
+ "name": "2027 年新竹縣第十一屆「戀戀桐花」全國馬拉松",
+ "sport": "running",
+ "startDate": "2027-04-25",
+ "startTime": "06:15",
+ "venue": {
+  "name": "橫山鄉愛情森林公園",
+  "city": "新竹縣"
+ },
+ "distances": [
+  "42.195K",
+  "21K",
+  "8.5K"
+ ],
+ "organizer": "中華民國陸上運動競技協會",
+ "registration": {
+  "url": "https://lohasnet.tw/HsinchuTungRun2027/",
+  "opensAt": "2026-12-01T00:00:00+08:00",
+  "closesAt": "2027-01-31T23:59:59+08:00"
+ },
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "跑者廣場全國賽會",
+   "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}

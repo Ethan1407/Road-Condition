@@ -1,0 +1,30 @@
+{
+ "id": "2027-03-13-6d8d61",
+ "name": "2027 第16屆南橫(霧鹿峽谷)超級馬拉松",
+ "sport": "running",
+ "startDate": "2027-03-13",
+ "startTime": "05:00",
+ "venue": {
+  "name": "關山鎮天后宮",
+  "city": "臺東縣"
+ },
+ "distances": [
+  "100K",
+  "60K",
+  "45K",
+  "22K"
+ ],
+ "organizer": "關山鎮公所/南橫超級馬拉松俱樂部",
+ "registration": {
+  "url": "https://bao-ming.com/eb/content/7159#33422"
+ },
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "跑者廣場全國賽會",
+   "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+   "fetchedAt": "2026-12-27T19:31:53+08:00"
+  }
+ ]
+}
