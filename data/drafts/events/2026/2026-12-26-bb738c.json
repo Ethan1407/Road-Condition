@@ -2,7 +2,7 @@
  "issues": [],
  "event": {
   "id": "2026-12-26-bb738c",
-  "name": "2026高雄捷運蜜柑站長耶誕公益主題路跑",
+  "name": "2026 高雄捷運蜜柑站長耶誕公益主題路跑",
   "sport": "running",
   "startDate": "2026-12-26",
   "startTime": "07:00",
@@ -11,26 +11,21 @@
    "city": "高雄市"
   },
   "distances": [
-   "10KM挑戰組",
-   "2KM健行寵物組",
-   "4KM歡樂組"
+   "10K",
+   "4K",
+   "2K"
   ],
   "organizer": "高雄捷運股份有限公司",
   "registration": {
-   "url": "https://www.joinnow.com.tw/run-step1.php?cnt_id=152"
+   "url": "https://www.joinnow.com.tw/2026Mikanrun#b9-1"
   },
   "status": "scheduled",
   "closureStatus": "not_announced",
   "sources": [
    {
-    "name": "Joinnow 一起報名",
-    "url": "https://www.joinnow.com.tw/",
-    "fetchedAt": "2026-12-27T19:31:53+08:00"
-   },
-   {
     "name": "跑者廣場全國賽會",
     "url": "http://www.taipeimarathon.org.tw/contest.aspx",
-    "fetchedAt": "2026-12-27T19:31:53+08:00"
+    "fetchedAt": "2026-12-28T10:54:27+08:00"
    }
   ]
  }
