@@ -14,12 +14,17 @@
  ],
  "registration": {},
  "status": "scheduled",
- "closureStatus": "not_announced",
+ "closureStatus": "estimated",
  "sources": [
   {
-   "name": "跑寶島",
-   "url": "https://www.paobaodao.com/tw/race/run-for-honor-marathon/",
-   "fetchedAt": "2026-12-28T21:40:00+08:00"
+   "name": "自由時報",
+   "url": "https://news.ltn.com.tw/news/life/breakingnews/5610723",
+   "fetchedAt": "2026-12-28T23:30:00+08:00"
+  },
+  {
+   "name": "ETtoday",
+   "url": "https://www.ettoday.net/news/20261018/3256952.htm",
+   "fetchedAt": "2026-12-28T23:30:00+08:00"
   }
  ]
 }

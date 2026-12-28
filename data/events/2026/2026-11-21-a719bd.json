@@ -16,8 +16,18 @@
  "organizer": "鸚鵡與葡萄股份有限公司",
  "registration": {},
  "status": "scheduled",
- "closureStatus": "not_announced",
+ "closureStatus": "estimated",
  "sources": [
+  {
+   "name": "活動網頁",
+   "url": "https://taipei-wine-marathon-visual-2026.chienhuaihsu.chatgpt.site/",
+   "fetchedAt": "2026-12-28T23:30:00+08:00"
+  },
+  {
+   "name": "動一動：賽事介紹",
+   "url": "https://www.don1don.com/archives/241681/",
+   "fetchedAt": "2026-12-28T23:30:00+08:00"
+  },
   {
    "name": "EventGo",
    "url": "https://eventgo.tw/event/6658c219-56f3-4e56-ae89-e99c4059d530",

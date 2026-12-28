@@ -228,3 +228,6 @@ test("活動很多時先列 30 場，可以再顯示更多", async ({ page }) =>
   await page.goto("/events?tab=past"); const rows = page.locator(".event-list > li"); await expect(rows).toHaveCount(30); await expect(page.locator(".count")).toHaveText("70 場活動");
   await page.getByRole("button", { name: "再顯示 30 場（還有 40 場）" }).click(); await expect(rows).toHaveCount(60); await page.getByRole("button", { name: "再顯示 10 場（還有 10 場）" }).click(); await expect(rows).toHaveCount(70); await expect(page.getByRole("button", { name: /再顯示/ })).toHaveCount(0);
 });
+test("延期、還沒有新日期的活動：不寫活動已結束", async ({ page }) => {
+  await page.goto("/events/2026-11-08-49042c"); await expect(page.locator("main")).toContainText("原訂日期沒有舉行"); await expect(page.locator("main")).not.toContainText("活動已結束");
+});

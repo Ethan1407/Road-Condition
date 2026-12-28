@@ -12,9 +12,14 @@
  ],
  "organizer": "中華民國體育運動總會、臺灣美津濃股份有限公司",
  "registration": {},
- "status": "scheduled",
- "closureStatus": "not_announced",
+ "status": "postponed",
+ "closureStatus": "none",
  "sources": [
+  {
+   "name": "跑寶島：主辦宣布暫緩，新日期未公布",
+   "url": "https://www.paobaodao.com/tw/race/mizuno-relay-marathon/",
+   "fetchedAt": "2026-12-28T23:30:00+08:00"
+  },
   {
    "name": "馬拉松世界",
    "url": "https://www.marathonsworld.com/artapp/racedetail.php?rid=24333",

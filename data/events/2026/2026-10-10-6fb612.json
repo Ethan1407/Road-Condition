@@ -3,15 +3,20 @@
  "name": "2026 盲人環臺公益路跑熱身賽",
  "sport": "running",
  "startDate": "2026-10-10",
+ "startTime": "08:00",
  "venue": {
   "name": "溪山實驗國民小學",
   "city": "臺北市"
  },
- "distances": [],
+ "distances": [
+  "17K",
+  "6K"
+ ],
  "organizer": "台灣盲人環台為公益而跑協會",
  "registration": {},
+ "officialUrl": "https://www.17run.org.tw/",
  "status": "scheduled",
- "closureStatus": "not_announced",
+ "closureStatus": "estimated",
  "sources": [
   {
    "name": "EventGo",

@@ -13,8 +13,18 @@
  ],
  "registration": {},
  "status": "scheduled",
- "closureStatus": "not_announced",
+ "closureStatus": "estimated",
  "sources": [
+  {
+   "name": "聯合新聞網",
+   "url": "https://udn.com/news/story/7005/9962618",
+   "fetchedAt": "2026-12-28T23:30:00+08:00"
+  },
+  {
+   "name": "LTSports",
+   "url": "https://www.ltsports.com.tw/article/185014",
+   "fetchedAt": "2026-12-28T23:30:00+08:00"
+  },
   {
    "name": "EventGo",
    "url": "https://eventgo.tw/event/38705866-289b-4160-9c0c-a39e3f898053",

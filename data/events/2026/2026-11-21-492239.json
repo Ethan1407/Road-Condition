@@ -14,6 +14,11 @@
  "closureStatus": "not_announced",
  "sources": [
   {
+   "name": "活動報導",
+   "url": "https://taiwanreports.com/archives/1028406",
+   "fetchedAt": "2026-12-28T23:30:00+08:00"
+  },
+  {
    "name": "全統運動報名網",
    "url": "https://www.ctrun.com.tw/album",
    "fetchedAt": "2026-12-28T21:40:00+08:00"

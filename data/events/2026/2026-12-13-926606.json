@@ -3,6 +3,7 @@
  "name": "2026 國家地理雜誌野生動物路跑",
  "sport": "running",
  "startDate": "2026-12-13",
+ "startTime": "07:30",
  "venue": {
   "name": "二重疏洪運動公園",
   "city": "新北市"
@@ -14,9 +15,15 @@
  ],
  "organizer": "大石國際文化有限公司",
  "registration": {},
+ "officialUrl": "https://www.natgeomedia.com/event/2026/tw_runforwildlife/rule.html",
  "status": "scheduled",
- "closureStatus": "not_announced",
+ "closureStatus": "estimated",
  "sources": [
+  {
+   "name": "國家地理野生動物路跑官方網站",
+   "url": "https://www.natgeomedia.com/event/2026/tw_runforwildlife/rule.html",
+   "fetchedAt": "2026-12-28T23:30:00+08:00"
+  },
   {
    "name": "EventGo",
    "url": "https://eventgo.tw/event/1d98ccc7-9d01-4bd9-97af-69c2931beb09",

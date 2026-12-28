@@ -3,6 +3,7 @@
  "name": "2026 板橋馬拉松",
  "sport": "running",
  "startDate": "2026-11-08",
+ "startTime": "06:15",
  "venue": {
   "name": "浮洲橋下堤外自行車道",
   "city": "新北市"
@@ -14,9 +15,20 @@
   "5K"
  ],
  "registration": {},
+ "officialUrl": "https://lohasnet.tw/Banqiao2026/",
  "status": "scheduled",
- "closureStatus": "not_announced",
+ "closureStatus": "estimated",
  "sources": [
+  {
+   "name": "樂活報名網：活動資訊",
+   "url": "https://lohasnet.tw/Banqiao2026/",
+   "fetchedAt": "2026-12-28T23:30:00+08:00"
+  },
+  {
+   "name": "主辦單位的路線地圖",
+   "url": "https://www.google.com/maps/d/viewer?mid=1UB6AGHPdg2jfr_YjaLtsOucgL1XyI0o",
+   "fetchedAt": "2026-12-28T23:30:00+08:00"
+  },
   {
    "name": "EventGo",
    "url": "https://eventgo.tw/event/26cc4685-cb97-478f-8e25-ef3f3081f0ef",

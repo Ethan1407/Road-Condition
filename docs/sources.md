@@ -119,6 +119,15 @@ robots.txt 逐一查過；條款只做關鍵字掃描，沒有看到明文禁止
 | [台北城市路跑](https://taipeicityrun.com/traffic.html)、[NS RUN](https://www.nanshanrun.com/traffic-control.html) | 主辦單位交通管制圖 |
 | [長榮航空馬拉松](https://mypeoplevol.com/2026/local/117658)、[永慶盃](https://ctinews.com/news/items/JmxNdbG5W8)、[新北亞洲盃鐵三](https://n.yam.com/Article/20261001259564)、[石門水庫楓半馬](https://n.yam.com/Article/20261203563807) | 新聞轉載的政府管制公告 |
 | [全統運動報名網：各場路線圖](https://www.ctrun.com.tw/album) | 2026 下半年 12 場路線和時間 |
+| [樂活報名網：板橋馬拉松](https://lohasnet.tw/Banqiao2026/) | 板橋馬拉松時間；路線取自主辦的 Google 地圖 |
+| [國家地理野生動物路跑官網](https://www.natgeomedia.com/event/2026/tw_runforwildlife/rule.html) | 路線和時間 |
+| [Let's Run 空英1919 官網](https://www.letsrun.tw/2026/index.html) | 路線圖和時間 |
+| [葡萄酒馬拉松活動網頁](https://taipei-wine-marathon-visual-2026.chienhuaihsu.chatgpt.site/) | 路線和時間（非主辦網域） |
+| [聯合新聞網：好野吧調酒路跑](https://udn.com/news/story/7005/9962618) | 路線文字 |
+| [EventGo：盲人環臺熱身賽](https://eventgo.tw/event/4413b347-a214-4985-a7de-e4e631e111e3) | 路線文字、路線圖和時間 |
+| [淡水河正念悠遊跑活動說明](https://ntcja.org/2026/12/02/1st-jogging-contest/) | 起點、方向和時間 |
+| [自由時報：大觀盃](https://news.ltn.com.tw/news/life/breakingnews/5610723) | 起點和沿途景點 |
+| [跑寶島：MIZUNO 接力賽](https://www.paobaodao.com/tw/race/mizuno-relay-marathon/) | 賽事暫緩 |
 | [樂活報名網：電器盃](https://lohasnet.tw/Dianqi2026/) | 路線圖 |
 | [樂活報名網：新屋魚米之鄉](https://lohasnet.tw/XinWuMarathon2026/) | 路線示意圖 |
 | [SUPERACE 黑馬半馬](https://www.superace-sport.com/article/view/563) | 路線圖 |
