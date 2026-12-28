@@ -1,5 +1,5 @@
 {
- "at": "2026-12-28T12:10:25+08:00",
+ "at": "2026-12-28T14:15:42+08:00",
  "sources": [
   {
    "id": "taipeimarathon",
@@ -73,6 +73,12 @@
    "url": "https://www.cyclist.org.tw/event_txt.asp?pno=1380"
   }
  ],
- "updates": [],
+ "updates": [
+  {
+   "id": "2027-05-15-be3494",
+   "name": "2027 第二屆冬山河馬拉松",
+   "text": "跑者廣場全國賽會的日期是 2027-05-29"
+  }
+ ],
  "gone": []
 }
