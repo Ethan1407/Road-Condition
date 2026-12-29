@@ -13,13 +13,14 @@
  ],
  "organizer": "台灣紐巴倫股份有限公司",
  "registration": {},
+ "officialUrl": "https://nb10krun.com/station.html",
  "status": "scheduled",
  "closureStatus": "estimated",
  "sources": [
   {
-   "name": "EventGo",
-   "url": "https://eventgo.tw/event/35299f97-bd59-446a-aef4-0c19ad17b6b2",
-   "fetchedAt": "2026-12-28T21:40:00+08:00"
+   "name": "NB 10K 官方網站：賽道路線",
+   "url": "https://nb10krun.com/station.html",
+   "fetchedAt": "2026-12-29T09:30:00+08:00"
   }
  ]
 }

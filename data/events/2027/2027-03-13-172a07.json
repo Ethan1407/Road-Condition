@@ -1,0 +1,32 @@
+{
+ "id": "2027-03-13-172a07",
+ "name": "2027 兔兔超人 3K 公益路跑",
+ "sport": "running",
+ "startDate": "2027-03-13",
+ "previousDates": [
+  {
+   "startDate": "2026-11-07",
+   "changedAt": "2026-12-29T09:30:00+08:00"
+  }
+ ],
+ "venue": {
+  "name": "美堤河濱公園16號水門",
+  "city": "臺北市"
+ },
+ "distances": [
+  "3K"
+ ],
+ "organizer": "台灣好地方協會",
+ "registration": {
+  "closesAt": "2027-01-31T23:59:59+08:00"
+ },
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "跑寶島：原訂 2026/11/7，改到 2027/3/13",
+   "url": "https://www.paobaodao.com/tw/race/rabbit-superman-charity-run/",
+   "fetchedAt": "2026-12-29T09:30:00+08:00"
+  }
+ ]
+}

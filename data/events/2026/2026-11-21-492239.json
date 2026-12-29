@@ -3,12 +3,18 @@
  "name": "返璞歸真 活力人生公益路跑",
  "sport": "running",
  "startDate": "2026-11-21",
+ "previousDates": [
+  {
+   "startDate": "2026-10-24",
+   "changedAt": "2026-12-29T08:30:00+08:00"
+  }
+ ],
  "venue": {
   "name": "淡水漁人碼頭",
   "city": "新北市"
  },
  "distances": [],
- "organizer": "全統運動用品股份有限公司",
+ "organizer": "返璞歸真氣功協會",
  "registration": {},
  "status": "scheduled",
  "closureStatus": "not_announced",

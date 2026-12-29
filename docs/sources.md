@@ -132,6 +132,9 @@ robots.txt 逐一查過；條款只做關鍵字掃描，沒有看到明文禁止
 | [Garmin Run 官網：賽道路線](https://www.garmin.com.tw/event/2026/garmin-run/route.html) | 臺北站路線 |
 | [線條小狗路跑官網](https://malteserun.com/) | 新北場路線圖和時間 |
 | [跑寶島：史努比路跑](https://www.paobaodao.com/tw/race/snoopy-run-new-taipei/) | 新北場日期和地點 |
+| [民報：史努比路跑](https://www.peoplenews.tw/articles/sports-recreation/44309) | 新北場路線文字 |
+| [NOWnews：咒術迴戰](https://www.nownews.com/news/6858848)、[福音戰士](https://www.nownews.com/news/6860215) | 日期和地點 |
+| [RaceShot：萬聖親子路跑](https://raceshot.app/events/260469) | 起跑時間和主辦 |
 | [BeClass：環跑台北 67K](https://www.beclass.com/rid=305282e6aa2ab2bf1ab1) | 寫明不是封路競賽 |
 | [巴哈姆特：膽大黨](https://gnn.gamer.com.tw/detail.php?sn=303436)、[伊藤潤二](https://gnn.gamer.com.tw/detail.php?sn=306474) | 日期和地點 |
 | [樂活報名網：電器盃](https://lohasnet.tw/Dianqi2026/) | 路線圖 |
@@ -140,4 +143,6 @@ robots.txt 逐一查過；條款只做關鍵字掃描，沒有看到明文禁止
 | [寶礦力路跑](https://psr2026.pocari.com.tw/) | 路線文字 |
 | [自由時報：榮耀九三](https://news.ltn.com.tw/news/life/breakingnews/5576734) | 警方公布的路線 |
 | [PChome 轉載公共運輸處](https://news.pchome.com.tw/public/taipei/20261211/index-79697600081215126016.html) | 大佳園區 12/12 管制 |
-| [EventGo](https://eventgo.tw/) | 活動日期、地點和路線文字（人工查詢，沒有排程） |
+| [EventGo](https://eventgo.tw/) | 活動日期、地點和路線文字（網站點名拒絕 Claude，2026-12-29 起不再讀取） |
+| [NB 10K 官方網站](https://nb10krun.com/station.html) | 路線文字和起跑時間 |
+| [跑寶島：兔兔超人](https://www.paobaodao.com/tw/race/rabbit-superman-charity-run/) | 改期 |

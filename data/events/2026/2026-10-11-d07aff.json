@@ -20,6 +20,11 @@
  "closureStatus": "estimated",
  "sources": [
   {
+   "name": "跑寶島",
+   "url": "https://www.paobaodao.com/tw/race/luzhu-taoyuan-airport-mrt-marathon/",
+   "fetchedAt": "2026-12-29T09:30:00+08:00"
+  },
+  {
    "name": "EventGo",
    "url": "https://eventgo.tw/event/958bd960-1c53-49c1-8374-81622369b905",
    "fetchedAt": "2026-12-28T21:40:00+08:00"

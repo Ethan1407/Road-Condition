@@ -19,6 +19,11 @@
  "closureStatus": "estimated",
  "sources": [
   {
+   "name": "跑寶島",
+   "url": "https://www.paobaodao.com/tw/race/luzhou-marathon/",
+   "fetchedAt": "2026-12-29T09:30:00+08:00"
+  },
+  {
    "name": "EventGo",
    "url": "https://eventgo.tw/event/700fb89c-1701-4153-a5e9-f51f101ed25e",
    "fetchedAt": "2026-12-28T21:40:00+08:00"

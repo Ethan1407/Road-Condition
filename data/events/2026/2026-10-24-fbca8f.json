@@ -1,0 +1,23 @@
+{
+ "id": "2026-10-24-fbca8f",
+ "name": "2026 新世紀福音戰士路跑",
+ "sport": "running",
+ "startDate": "2026-10-24",
+ "venue": {
+  "name": "馬場町紀念公園",
+  "city": "臺北市"
+ },
+ "distances": [
+  "2K"
+ ],
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "NOWnews",
+   "url": "https://www.nownews.com/news/6860215",
+   "fetchedAt": "2026-12-29T08:30:00+08:00"
+  }
+ ]
+}

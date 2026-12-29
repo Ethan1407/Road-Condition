@@ -11,14 +11,15 @@
  "distances": [
   "3K"
  ],
+ "organizer": "台灣好地方協會",
  "registration": {},
- "status": "scheduled",
- "closureStatus": "not_announced",
+ "status": "postponed",
+ "closureStatus": "none",
  "sources": [
   {
-   "name": "EventGo",
-   "url": "https://eventgo.tw/event/2cf218b5-f86b-418c-a25d-f55039c5431e",
-   "fetchedAt": "2026-12-28T21:40:00+08:00"
+   "name": "跑寶島：原訂 2026/11/7，改到 2027/3/13",
+   "url": "https://www.paobaodao.com/tw/race/rabbit-superman-charity-run/",
+   "fetchedAt": "2026-12-29T09:30:00+08:00"
   }
  ]
 }

@@ -3,15 +3,24 @@
  "name": "2026 萌鬼出沒萬聖親子公益路跑",
  "sport": "running",
  "startDate": "2026-10-10",
+ "startTime": "18:00",
  "venue": {
   "name": "桃園風禾公園",
   "city": "桃園市"
  },
- "distances": [],
+ "distances": [
+  "3K"
+ ],
+ "organizer": "桃園市桃園國際青年商會",
  "registration": {},
  "status": "scheduled",
  "closureStatus": "not_announced",
  "sources": [
+  {
+   "name": "運動拍檔 RaceShot",
+   "url": "https://raceshot.app/events/260469",
+   "fetchedAt": "2026-12-29T08:30:00+08:00"
+  },
   {
    "name": "EventGo",
    "url": "https://eventgo.tw/event/b9283e75-bddc-489a-b6d1-38ecae6d53af",

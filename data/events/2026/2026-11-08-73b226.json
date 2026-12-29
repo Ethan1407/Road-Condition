@@ -1,0 +1,28 @@
+{
+ "id": "2026-11-08-73b226",
+ "name": "2026 咒術迴戰 懷玉．玉折 最強路跑（新北場）",
+ "sport": "running",
+ "startDate": "2026-11-08",
+ "venue": {
+  "name": "微風運河廣場",
+  "city": "新北市"
+ },
+ "distances": [
+  "3K"
+ ],
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "NOWnews",
+   "url": "https://www.nownews.com/news/6858848",
+   "fetchedAt": "2026-12-29T08:30:00+08:00"
+  },
+  {
+   "name": "巴哈姆特",
+   "url": "https://gnn.gamer.com.tw/detail.php?sn=308477",
+   "fetchedAt": "2026-12-29T08:30:00+08:00"
+  }
+ ]
+}

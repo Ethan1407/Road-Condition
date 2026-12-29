@@ -17,9 +17,9 @@
  "closureStatus": "estimated",
  "sources": [
   {
-   "name": "Yahoo 新聞：各場路線",
-   "url": "https://tw.news.yahoo.com/2026%E5%8F%B2%E5%8A%AA%E6%AF%94%E8%B7%AF%E8%B7%91%E4%BB%8A%E9%96%8B%E6%94%BE%E5%A0%B1%E5%90%8D-%E5%8C%97%E4%B8%AD%E5%8D%97%E6%99%82%E9%96%93%E5%9C%B0%E9%BB%9E-%E7%B6%93%E5%85%B8%E7%89%A9%E8%B3%87%E5%8C%85-%E6%AC%A1%E7%9C%8B-091707656.html",
-   "fetchedAt": "2026-12-28T23:55:00+08:00"
+   "name": "民報：各場路線",
+   "url": "https://www.peoplenews.tw/articles/sports-recreation/44309",
+   "fetchedAt": "2026-12-29T08:30:00+08:00"
   },
   {
    "name": "跑寶島",
