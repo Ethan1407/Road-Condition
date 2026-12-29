@@ -10,10 +10,18 @@
  "distances": [
   "2K"
  ],
- "registration": {},
- "status": "scheduled",
- "closureStatus": "not_announced",
+ "organizer": "展通虹策略整合行銷",
+ "registration": {
+  "closesAt": "2026-09-11T23:59:59+08:00"
+ },
+ "status": "cancelled",
+ "closureStatus": "none",
  "sources": [
+  {
+   "name": "跑寶島：主辦 10/22 公告因颱風取消",
+   "url": "https://www.paobaodao.com/tw/race/evangelion-run-taipei/",
+   "fetchedAt": "2026-12-29T10:20:00+08:00"
+  },
   {
    "name": "NOWnews",
    "url": "https://www.nownews.com/news/6860215",
