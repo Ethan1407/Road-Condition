@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T11:43:58+08:00",
+ "at": "2026-12-30T09:53:47+08:00",
  "sources": [
   {
    "id": "heo",
@@ -122,17 +122,11 @@
   }
  ],
  "skipped": {
-  "已結束": 9,
+  "已結束": 8,
   "汽車專用道路": 1
  },
  "updates": [],
  "leads": [
-  {
-   "title": "因應115年12月28日至29日內湖區碧山路施工工程 公車配合改道措施",
-   "url": "https://dot.gov.taipei/News_Content.aspx?n=C41A7FC0570A20B3&sms=72544237BBE4C5F6&s=F99BCDAC83528682",
-   "date": "2026-12-28",
-   "from": "臺北市交通局"
-  },
   {
    "title": "急凍!陽明山區可能降雪, 北市警加強交通管制疏導,以維交通順暢",
    "url": "https://td.police.gov.taipei/News_Content.aspx?n=B19CFD7B4346611D&sms=72544237BBE4C5F6&s=FBECAF6EDC5E1855",
@@ -198,12 +192,6 @@
    "url": "https://www.typd.gov.tw/zhongli/index.php?catid=348&cid=5&id=131297&action=view",
    "date": "2026-12-15",
    "from": "桃園市中壢警分局"
-  },
-  {
-   "title": "新北交通智慧大腦正式啟用 AI助攻交通疏導 市民通勤更順暢",
-   "url": "https://www.traffic.ntpc.gov.tw/home.jsp?id=54fa46e9e522dde4&act=be4f48068b2b0031&dataserno=cbfd3772a7547fd5f2f8cee456261b00",
-   "date": "2026-12-08",
-   "from": "新北市交通局"
   },
   {
    "title": "成蘆橋分隔島拆除工程 分階段封閉匝道 12/7起夜間施工至明年1/15",
@@ -285,6 +273,11 @@
     "id": "2027-01-10-cf7ef3",
     "name": "2027 咖波歡樂跑跑派對 新北場",
     "date": "2027-01-10"
+   },
+   {
+    "id": "2027-01-13-4b6472",
+    "name": "最強市民飆5K-新北市5000公尺挑戰賽 一月場",
+    "date": "2027-01-13"
    }
   ]
  }
