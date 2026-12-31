@@ -1,0 +1,32 @@
+{
+ "issues": [
+  "交通部觀光署活動資料的日期是 2026-12-06，和這裡不同，請確認"
+ ],
+ "event": {
+  "id": "2026-12-05-e1e0a0",
+  "name": "2027桃園半程馬拉松 石門水庫楓半馬",
+  "sport": "running",
+  "startDate": "2026-12-05",
+  "startTime": "06:00",
+  "venue": {
+   "name": "大溪區石門水庫南苑停車場",
+   "city": "桃園市"
+  },
+  "distances": [
+   "21.0975K",
+   "10K",
+   "5K"
+  ],
+  "organizer": "桃園市政府體育局",
+  "registration": {},
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2027-01-01T00:27:10+08:00"
+   }
+  ]
+ }
+}

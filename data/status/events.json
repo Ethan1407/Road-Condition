@@ -1,26 +1,26 @@
 {
- "at": "2026-12-31T09:44:29+08:00",
+ "at": "2027-01-01T00:27:10+08:00",
  "sources": [
   {
    "id": "taipeimarathon",
    "name": "跑者廣場全國賽會",
    "enabled": true,
    "ok": true,
-   "count": 122
+   "count": 125
   },
   {
    "id": "sportsnet",
    "name": "中華民國路跑協會",
    "enabled": true,
    "ok": true,
-   "count": 25
+   "count": 10
   },
   {
    "id": "ctrun",
    "name": "全統運動報名網",
    "enabled": true,
    "ok": true,
-   "count": 18
+   "count": 19
   },
   {
    "id": "joinnow",
@@ -65,8 +65,8 @@
    "count": 39
   }
  ],
- "found": 199,
- "onlyOne": 171,
+ "found": 196,
+ "onlyOne": 169,
  "undated": [
   {
    "name": "2027春季KOM系列-建大武嶺盃",
@@ -88,11 +88,6 @@
    "id": "2027-02-27-71dace",
    "name": "2027 臺北長跑扶輪社長明賞超馬盃50公里挑戰賽",
    "text": "跑者廣場全國賽會的日期是 2027-02-27"
-  },
-  {
-   "id": "2027-05-15-be3494",
-   "name": "2027 第二屆冬山河馬拉松",
-   "text": "跑者廣場全國賽會的日期是 2027-05-29"
   }
  ],
  "gone": []
