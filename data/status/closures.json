@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T09:44:50+08:00",
+ "at": "2026-12-31T23:40:44+08:00",
  "sources": [
   {
    "id": "heo",
@@ -119,14 +119,180 @@
    "enabled": true,
    "ok": true,
    "count": 20
+  },
+  {
+   "id": "tccon",
+   "name": "臺中市建設局",
+   "enabled": true,
+   "ok": true,
+   "count": 30
+  },
+  {
+   "id": "tctraffic",
+   "name": "臺中市交通局",
+   "enabled": true,
+   "ok": true,
+   "count": 3
+  },
+  {
+   "id": "tcpolice",
+   "name": "臺中市交通警察大隊",
+   "enabled": true,
+   "ok": true,
+   "count": 15
+  },
+  {
+   "id": "yilan",
+   "name": "宜蘭縣政府",
+   "enabled": true,
+   "ok": true,
+   "count": 60
+  },
+  {
+   "id": "sunmoon",
+   "name": "日月潭國家風景區管理處",
+   "enabled": true,
+   "ok": true,
+   "count": 15
+  },
+  {
+   "id": "hlpolice",
+   "name": "花蓮縣警察局",
+   "enabled": true,
+   "ok": true,
+   "count": 36
+  },
+  {
+   "id": "tntraffic",
+   "name": "臺南市交通局",
+   "enabled": true,
+   "ok": true,
+   "count": 9
+  },
+  {
+   "id": "khtraffic",
+   "name": "高雄市交通局",
+   "enabled": true,
+   "ok": true,
+   "count": 11
+  },
+  {
+   "id": "taitung",
+   "name": "臺東縣政府",
+   "enabled": true,
+   "ok": true,
+   "count": 60
+  },
+  {
+   "id": "hctraffic",
+   "name": "新竹市交通處",
+   "enabled": true,
+   "ok": true,
+   "count": 15
+  },
+  {
+   "id": "hsinchu",
+   "name": "新竹縣政府",
+   "enabled": true,
+   "ok": true,
+   "count": 60
+  },
+  {
+   "id": "pingtung",
+   "name": "屏東縣政府",
+   "enabled": true,
+   "ok": true,
+   "count": 60
+  },
+  {
+   "id": "miaoli",
+   "name": "苗栗縣交通安全網",
+   "enabled": true,
+   "ok": true,
+   "count": 60
+  },
+  {
+   "id": "chpolice",
+   "name": "彰化縣警察局",
+   "enabled": true,
+   "ok": true,
+   "count": 10
+  },
+  {
+   "id": "phpolice",
+   "name": "澎湖縣警察局",
+   "enabled": true,
+   "ok": true,
+   "count": 15
+  },
+  {
+   "id": "kinmen",
+   "name": "金門縣政府",
+   "enabled": true,
+   "ok": true,
+   "count": 60
   }
  ],
  "skipped": {
-  "已結束": 7,
-  "汽車專用道路": 1
+  "汽車專用道路": 1,
+  "已結束": 7
  },
  "updates": [],
  "leads": [
+  {
+   "title": "花東地區鐵路雙軌電氣化計畫CB02標光復至瑞穗土建及軌道工程管制資訊",
+   "url": "https://www.hlpb.gov.tw/system-contents/4700?node=16&level=",
+   "date": "2026-12-31",
+   "from": "花蓮縣警察局"
+  },
+  {
+   "title": "116年北濱外環道維修清洗作業交通管制公告",
+   "url": "https://www.hlpb.gov.tw/system-contents/4699?node=16&level=",
+   "date": "2026-12-31",
+   "from": "花蓮縣警察局"
+  },
+  {
+   "title": "公告臺南市安南區安中路一段557巷(梅花一路至安中路一 段557巷19弄),辦理「歲末關懷物資發放、愛心園遊會、 公益表演及義剪推拿服務」活動交通管制",
+   "url": "https://traffic.tainan.gov.tw/Announcement/trafficcontrol?pageIndex=1&PageType=1&id=24ae76b6-fba9-41cc-a4d7-53a44f78f35a",
+   "date": "2026-12-31",
+   "from": "臺南市交通局"
+  },
+  {
+   "title": "公告本市龍崎區「116年元旦二寮觀日出」交通疏導周邊道路管制。",
+   "url": "https://traffic.tainan.gov.tw/Announcement/trafficcontrol?pageIndex=1&PageType=1&id=bde5f019-2275-4ab3-8c7a-304b10c4ca6c",
+   "date": "2026-12-31",
+   "from": "臺南市交通局"
+  },
+  {
+   "title": "元旦連假出遊注意!臺東警鎖定市區及觀光熱點加強交管 提醒檢查車況、收聽警廣",
+   "url": "https://www.taitung.gov.tw/News_Content.aspx?n=13370&s=151429",
+   "date": "2026-12-31",
+   "from": "臺東縣政府"
+  },
+  {
+   "title": "公告臺南市安平區安港路(世平一街以南)及漁濱路(觀夕平台廁所至安檢所)道路交通管制",
+   "url": "https://traffic.tainan.gov.tw/Announcement/trafficcontrol?pageIndex=1&PageType=1&id=b188382a-ae1d-46b8-9648-725139c92662",
+   "date": "2026-12-30",
+   "from": "臺南市交通局"
+  },
+  {
+   "title": "圭賢、彭佳慧等超強卡司齊聚臺東!跨年估湧10萬人 東警提醒搭乘大眾運輸、留意交管資訊",
+   "url": "https://www.taitung.gov.tw/News_Content.aspx?n=13370&s=151404",
+   "date": "2026-12-30",
+   "from": "臺東縣政府"
+  },
+  {
+   "title": "大武警部署116年元旦連假交通疏導勤務 守護用路人平安出遊",
+   "url": "https://www.taitung.gov.tw/News_Content.aspx?n=13370&s=151405",
+   "date": "2026-12-30",
+   "from": "臺東縣政府"
+  },
+  {
+   "title": "台20線155K+200(向陽路段)進行邊坡施工作業,實施雙向交通機動管制",
+   "url": "https://www.taitung.gov.tw/News_Content.aspx?n=13370&s=151401",
+   "date": "2026-12-30",
+   "from": "臺東縣政府"
+  },
   {
    "title": "2027跨年夜貓空交管 警籲多利用大眾運輸",
    "url": "https://td.police.gov.taipei/News_Content.aspx?n=B19CFD7B4346611D&sms=72544237BBE4C5F6&s=CB98A003F55885DC",
@@ -138,6 +304,60 @@
    "url": "https://td.police.gov.taipei/News_Content.aspx?n=B19CFD7B4346611D&sms=72544237BBE4C5F6&s=4D926881C9BEE5EF",
    "date": "2026-12-30",
    "from": "臺北市交通警察大隊"
+  },
+  {
+   "title": "大里美群橋封橋改道順延!12/31維持原橋通行 新管制時間另行公告",
+   "url": "https://www.construction.taichung.gov.tw/3439813/post",
+   "date": "2026-12-29",
+   "from": "臺中市建設局"
+  },
+  {
+   "title": "公告本市左鎮區「116年元旦二寮觀日出」交通疏導周邊道路管制。",
+   "url": "https://traffic.tainan.gov.tw/Announcement/trafficcontrol?pageIndex=1&PageType=1&id=52a89bbd-ea86-4d9d-83e0-45a51b9645f2",
+   "date": "2026-12-29",
+   "from": "臺南市交通局"
+  },
+  {
+   "title": "本府警察局歸仁分局「116年元旦二寮觀日出」交通疏導勤務周邊道路管制公告及改道行駛路線圖",
+   "url": "https://traffic.tainan.gov.tw/Announcement/trafficcontrol?pageIndex=1&PageType=1&id=6f107d13-09ad-43a9-8614-f0798b2a4715",
+   "date": "2026-12-29",
+   "from": "臺南市交通局"
+  },
+  {
+   "title": "臺東跨年倒數2天 交通管制、停車資訊及觀賞須知一次掌握縣長吳秀華邀您東漂跨年",
+   "url": "https://www.taitung.gov.tw/News_Content.aspx?n=13370&s=151375",
+   "date": "2026-12-29",
+   "from": "臺東縣政府"
+  },
+  {
+   "title": "鄭朝方邀鄉親迎2027元旦升旗 「美好新竹・星耀未來」限量竹縣氣味隨行洗沐娃包組搶先看",
+   "url": "https://www.hsinchu.gov.tw/News_Content.aspx?n=153&s=358976",
+   "date": "2026-12-29",
+   "from": "新竹縣政府"
+  },
+  {
+   "title": "元旦連續假期 彰警加強交通疏導措施",
+   "url": "https://www.chpb.gov.tw/Announcement/C002100?ID=8c693bd9-9aae-4ead-9514-79a9a0ceb4a3&PageIndex=1&PageType=1",
+   "date": "2026-12-29",
+   "from": "彰化縣警察局"
+  },
+  {
+   "title": "馬公分局四組 116 3 迎接2027澎湖跨年晚會 馬公分局啟動周邊交管維安",
+   "url": "https://www.phpb.gov.tw/home.jsp?id=331&act=view&dataserno=11512290015",
+   "date": "2026-12-29",
+   "from": "澎湖縣警察局"
+  },
+  {
+   "title": "2027台中最強跨年夜|交通疏導資訊看這裡!",
+   "url": "https://www.police.taichung.gov.tw/traffic/home.jsp?id=10&parentpath=0,1&mcustomize=news_view.jsp&dataserno=202612280014&t=News&mserno=201710280072",
+   "date": "2026-12-28",
+   "from": "臺中市交通警察大隊"
+  },
+  {
+   "title": "「2027高雄跨年晚會」時代大道周邊道路實施交通管制 跨年不開車,搭捷運是最佳選擇",
+   "url": "https://www.tbkc.gov.tw/Message/Bulletin/News?id=5b7d1e38-8f39-4fc8-b9a8-4a67a5b810b7",
+   "date": "2026-12-28",
+   "from": "高雄市交通局"
   },
   {
    "title": "急凍!陽明山區可能降雪, 北市警加強交通管制疏導,以維交通順暢",
@@ -152,16 +372,22 @@
    "from": "臺北市交通警察大隊"
   },
   {
+   "title": "「2027大新竹跨年晚會」竹縣府前登場 四階段交通管制、接駁車資訊一次看",
+   "url": "https://www.hsinchu.gov.tw/News_Content.aspx?n=153&s=358891",
+   "date": "2026-12-24",
+   "from": "新竹縣政府"
+  },
+  {
    "title": "龍潭警分局因應115年行憲紀念日連續假期交通疏導措施",
    "url": "https://www.typd.gov.tw/longtan/index.php?catid=444&cid=5&id=131315&action=view",
    "date": "2026-12-24",
    "from": "桃園市龍潭警分局"
   },
   {
-   "title": "中華民國116年元旦總統府升旗典禮(含預演) 活動交通管制、疏導措施",
-   "url": "https://td.police.gov.taipei/News_Content.aspx?n=B19CFD7B4346611D&sms=72544237BBE4C5F6&s=5823FFF45DF707BB",
+   "title": "公告臺南市中西區海安路二段(中正路至民生路),辦理「2026台南海安聖誕節-聖誕燈下的海安交換所」活動交通管制。",
+   "url": "https://traffic.tainan.gov.tw/Announcement/trafficcontrol?pageIndex=1&PageType=1&id=60c2113f-b893-47e6-9ccb-190f7259b7f3",
    "date": "2026-12-23",
-   "from": "臺北市交通警察大隊"
+   "from": "臺南市交通局"
   },
   {
    "title": "行憲紀念日連假大溪迎人潮 老街徒步區、交通疏導全上路",
@@ -170,10 +396,40 @@
    "from": "桃園市大溪警分局"
   },
   {
+   "title": "公告臺南市龍崎區南屏路,辦理「2027龍崎光節」活動交通管制。",
+   "url": "https://traffic.tainan.gov.tw/Announcement/trafficcontrol?pageIndex=1&PageType=1&id=528b6230-844f-41cf-9d13-562f47676d1e",
+   "date": "2026-12-22",
+   "from": "臺南市交通局"
+  },
+  {
+   "title": "行憲紀念日連假車潮多 高市籲多用公共運輸、留意交通管制資訊",
+   "url": "https://www.tbkc.gov.tw/Message/Bulletin/News?id=1a999486-154f-4ed0-8fa8-06baeaee9271",
+   "date": "2026-12-22",
+   "from": "高雄市交通局"
+  },
+  {
+   "title": "行憲紀念日連續假期 彰警加強交通疏導措施",
+   "url": "https://www.chpb.gov.tw/Announcement/C002100?ID=4a12ecc7-3dd2-498e-8f69-9e707fb5d8aa&PageIndex=1&PageType=1",
+   "date": "2026-12-22",
+   "from": "彰化縣警察局"
+  },
+  {
    "title": "因應「中華民國116年元旦總統府升旗典禮」活動交通管制,公車配合調整措施",
    "url": "https://dot.gov.taipei/News_Content.aspx?n=C41A7FC0570A20B3&sms=72544237BBE4C5F6&s=78C22882D7529FE3",
    "date": "2026-12-22",
    "from": "臺北市交通局"
+  },
+  {
+   "title": "2026/12/25至12/27及2027/1/1至1/3 實施交通管制公告",
+   "url": "https://www.sunmoonlake.gov.tw/news/News?A=13&Id=1533&P=1",
+   "date": "2026-12-21",
+   "from": "日月潭國家風景區管理處"
+  },
+  {
+   "title": "115年行憲紀念日、116年元旦連續假期-臺9線及臺9丁線蘇花路廊(蘇澳至崇德)道路管制措施",
+   "url": "https://www.hlpb.gov.tw/system-contents/4694?node=16&level=",
+   "date": "2026-12-21",
+   "from": "花蓮縣警察局"
   },
   {
    "title": "板橋南雅南路自來水管爆裂封路搶修 8條公車路線改道",
@@ -194,10 +450,22 @@
    "from": "臺北市交通局"
   },
   {
+   "title": "台74線西行6k~4K路面改善工程,請依現場替代道路指示牌面改道行駛。",
+   "url": "https://www.traffic.taichung.gov.tw/news/index-1.asp?Parser=9,4,617,,,,22033",
+   "date": "2026-12-17",
+   "from": "臺中市交通局"
+  },
+  {
    "title": "2026桃園落羽松秘境馬拉松賽熱情開跑 中壢警分局強化交通疏導與安全維護",
    "url": "https://www.typd.gov.tw/zhongli/index.php?catid=348&cid=5&id=131297&action=view",
    "date": "2026-12-15",
    "from": "桃園市中壢警分局"
+  },
+  {
+   "title": "為配合金門縣金湖鎮中山路(伯玉路至環島南路三段)道路整建工程公車改道案,本處原藍1、35路、36路公車原定115年12月11日止,配合施工需求,延期至116年3月29日止,詳見公告事項",
+   "url": "https://www.kinmen.gov.tw/News_Content.aspx?n=1BC6B0D9638A6EE2&sms=A2C62D68901B977C&s=4D77580D835C81B2",
+   "date": "2026-12-10",
+   "from": "金門縣政府"
   },
   {
    "title": "成蘆橋分隔島拆除工程 分階段封閉匝道 12/7起夜間施工至明年1/15",
@@ -212,6 +480,12 @@
    "from": "臺北市交通局"
   },
   {
+   "title": "《2026 AAA》世運大道實施交通管制 「走路、搭捷運」便利又省時、追星不塞車!",
+   "url": "https://www.tbkc.gov.tw/Message/Bulletin/News?id=2d34c6c3-586d-4f5a-a5a6-ff7f413a98d7",
+   "date": "2026-12-02",
+   "from": "高雄市交通局"
+  },
+  {
    "title": "成蘆橋五股端、林口區仁愛路一段12/4起道路銑鋪 部分車道封閉 請用路人配合交通管制",
    "url": "https://www.publicwork.ntpc.gov.tw/home.jsp?id=d127e0ce0f4f407b&act=be4f48068b2b0031&dataserno=bd4414e121475d3aff6d8945ea05b5b1",
    "date": "2026-12-02",
@@ -224,10 +498,40 @@
    "from": "桃園市楊梅警分局"
   },
   {
+   "title": "「2026-2027屏東四重溪溫泉季系列活動」期間周邊道路交通管制公告",
+   "url": "https://www.hlpb.gov.tw/system-contents/4665?node=16&level=",
+   "date": "2026-11-26",
+   "from": "花蓮縣警察局"
+  },
+  {
+   "title": "台9線蘇花改115年度第4季聯防救災例行演練道路管制封閉",
+   "url": "https://www.hlpb.gov.tw/system-contents/4653?node=16&level=",
+   "date": "2026-11-19",
+   "from": "花蓮縣警察局"
+  },
+  {
    "title": "11公頃花海盛宴登場!大溪警超前部署交通管制賞花攻略一次看",
    "url": "https://www.typd.gov.tw/daxi/index.php?catid=384&cid=5&id=131202&action=view",
    "date": "2026-11-12",
    "from": "桃園市大溪警分局"
+  },
+  {
+   "title": "臺9線253.5公里處瑞北高架橋墩柱施工交通管制資料",
+   "url": "https://www.hlpb.gov.tw/system-contents/4645?node=16&level=",
+   "date": "2026-11-04",
+   "from": "花蓮縣警察局"
+  },
+  {
+   "title": "臺14甲線合歡山地區週休二日交通管制事項",
+   "url": "https://www.hlpb.gov.tw/system-contents/4642?node=16&level=",
+   "date": "2026-11-04",
+   "from": "花蓮縣警察局"
+  },
+  {
+   "title": "路樹倒塌阻斷雙向交通 頭份警即時封路排除障礙恢復通行",
+   "url": "https://www.miaoli.gov.tw/News_Content2.aspx?n=285&s=1008010",
+   "date": "2026-11-03",
+   "from": "苗栗縣交通安全網"
   }
  ],
  "official": {
@@ -251,12 +555,37 @@
     "diffs": [
      "時間不同：公告是 1 月 1 日 07:50 到 1 月 1 日 09:10，已核准的是 1 月 1 日 07:30 到 1 月 1 日 09:10"
     ]
+   },
+   {
+    "event": "2027金門馬拉松 KINMEN MARATHON",
+    "date": "2027-01-16",
+    "title": "116年1月16日至17日2027金門馬拉松活動期間部分公車行駛路線將進行調整改道、停駛,詳見公告事項",
+    "url": "https://www.kinmen.gov.tw/News_Content.aspx?n=1BC6B0D9638A6EE2&sms=A2C62D68901B977C&s=29C01884C364F323",
+    "from": "金門縣政府",
+    "diffs": [
+     "有官方公告，但還沒有封路資料"
+    ]
+   },
+   {
+    "event": "2027金門馬拉松 KINMEN MARATHON",
+    "date": "2027-01-16",
+    "title": "公告本府辦理「 2027 金 門 馬 拉 松 」活動會場週邊及賽事道路交通管制事宜 。",
+    "url": "https://www.kinmen.gov.tw/News_Content.aspx?n=1BC6B0D9638A6EE2&sms=A2C62D68901B977C&s=371034D226A49CA6",
+    "from": "金門縣政府",
+    "diffs": [
+     "有官方公告，但還沒有封路資料"
+    ]
    }
   ],
   "waiting": [
    {
     "id": "2027-01-01-b2162d",
     "name": "2027 14th 長堤曙光元旦馬拉松",
+    "date": "2027-01-01"
+   },
+   {
+    "id": "2027-01-01-f95020",
+    "name": "2027 屏東風域曙光路跑",
     "date": "2027-01-01"
    },
    {
@@ -270,8 +599,38 @@
     "date": "2027-01-03"
    },
    {
+    "id": "2027-01-09-c9ff78",
+    "name": "第九屆龍虎鳳越野",
+    "date": "2027-01-09"
+   },
+   {
+    "id": "2027-01-10-0186f0",
+    "name": "2027 宜蘭四季絕代雙礁馬拉松",
+    "date": "2027-01-10"
+   },
+   {
+    "id": "2027-01-10-2fef99",
+    "name": "2027 南投縣仁愛鄉原住民三鐵挑戰賽",
+    "date": "2027-01-10"
+   },
+   {
+    "id": "2027-01-10-3247df",
+    "name": "2027 富邦人壽高雄馬拉松",
+    "date": "2027-01-10"
+   },
+   {
     "id": "2027-01-10-43f89c",
     "name": "2027渣打臺北公益馬拉松",
+    "date": "2027-01-10"
+   },
+   {
+    "id": "2027-01-10-9f8632",
+    "name": "2027 DINOTAENG Run 呆萌町主題路跑 臺中場",
+    "date": "2027-01-10"
+   },
+   {
+    "id": "2027-01-10-b05843",
+    "name": "2027 矽品半程馬拉松-迎風前行 科技領航",
     "date": "2027-01-10"
    },
    {
@@ -290,5 +649,6 @@
     "date": "2027-01-13"
    }
   ]
- }
+ },
+ "okAt": "2026-12-31T23:40:44+08:00"
 }

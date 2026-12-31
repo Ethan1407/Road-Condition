@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bodyOf, lastDate, NOTICE_SOURCES, parseTyPolice, parseTyTraffic } from "../scripts/collect/notices.ts";
+import { bodyOf, lastDate, NOTICE_SOURCES, parseList, parseTyPolice, parseTyTraffic } from "../scripts/collect/notices.ts";
 import { datesIn, diffs, findEvent, nameHit, roadsIn, updateDraft, waiting } from "../scripts/collect/official.ts";
 import { draftSchema } from "../src/lib/draft.ts";
 import { ms } from "../src/lib/time.ts";
@@ -41,4 +41,16 @@ describe("桃園來源", () => {
   it("警分局列表：取完整標題，不帶摘要", () => { expect(parseTyPolice('<a href="index.php?catid=384&cid=5&id=131276&action=view"  title="石門水庫路跑12月6日登場 大溪警部署交管籲提前改道" ><div>石門水庫...<span>&nbsp;/&nbsp;更新日期：2026-12-04</span></div><p>王姓男子</p></a>', "https://www.typd.gov.tw/daxi/index.php")).toEqual([{ title: "石門水庫路跑12月6日登場 大溪警部署交管籲提前改道", url: "https://www.typd.gov.tw/daxi/index.php?catid=384&cid=5&id=131276&action=view", date: "2026-12-04" }]); });
   it("各機關內文", () => { expect(bodyOf("<p>標題 發布單位:新建工程處 自1月5日封閉。 相關圖片 圖</p>")).toBe("自1月5日封閉。"); expect(bodyOf("<p>推薦此新聞 中正東路封閉。 | 相關檔案 a.pdf</p>")).toBe("中正東路封閉。"); expect(bodyOf("<p>標題 / 更新日期:2026-11-20 路線:甲路&rarr;乙路。 回上頁 選單</p>")).toBe("路線:甲路→乙路。"); });
   it("「12 月 23 日起」沒有結束日，不能當成已結束", () => { expect(lastDate("115年12月23日起實施管制", "2026-12-18")).toBeUndefined(); expect(lastDate("12月20日至24日夜間銑鋪", "2026-12-18")).toBe("2026-12-24"); });
+});
+
+describe("其他縣市通用的列表", () => {
+  const page = "https://example.gov.tw/news/list?x=1", L = (h: string) => parseList(h, page);
+  it("日期在前、在後或在連結文字裡都讀得到", () => {
+    expect(L(`<tr><td>115-12-31</td><td><a href="/a?id=1">北濱外環道維修作業交通管制公告</a></td></tr><tr><td>115-12-21</td><td><a href="/a?id=2">蘇花路廊道路管制措施</a></td></tr>`)).toEqual([{ title: "北濱外環道維修作業交通管制公告", url: "https://example.gov.tw/a?id=1", date: "2026-12-31" }, { title: "蘇花路廊道路管制措施", url: "https://example.gov.tw/a?id=2", date: "2026-12-21" }]);
+    expect(L(`<div class="row" role="row"><a href="?id=1&amp;p=1"><span>New</span> 公告安港路道路交通管制</a><div>115/12/30</div></div><div class="row" role="row"><a href="?id=2">公告延平路道路交通管制</a><div>115/12/29</div></div>`).map((n) => [n.title, n.date, n.url])).toEqual([["公告安港路道路交通管制", "2026-12-30", "https://example.gov.tw/news/list?id=1&p=1"], ["公告延平路道路交通管制", "2026-12-29", "https://example.gov.tw/news/list?id=2"]]);
+    expect(L(`<a href="/n/1">12 文心路夜間施工封閉車道 2026-12-14</a>`)).toMatchObject([{ title: "文心路夜間施工封閉車道", date: "2026-12-14" }]);
+  });
+  it("標題裡的活動日期不當成發布日期", () => { expect(L(`<tr><td>115-12-24</td><td><a href="/a">116年1月16日金門馬拉松道路交通管制</a></td></tr>`)[0]!.date).toBe("2026-12-24"); });
+  it("沒有日期的選單連結不算公告", () => { expect(L(`<li><a href="/menu">交通管制專區說明頁</a></li><li><a href="javascript:void(0)">關閉選單關閉 115-12-01</a></li>`)).toEqual([]); });
+  it("內文從標題後面讀到附件前，不留承辦人", () => { const b = bodyOf(`<title>延平路道路交通管制公告</title><h1>延平路道路交通管制公告</h1><p>承辦人：王先生 12月12日6時至9時，延平路管制車輛通行。</p>相關附件 a.pdf`, "延平路道路交通管制公告"); expect(b).toContain("延平路管制車輛通行"); expect(b).not.toContain("王先生"); expect(b).not.toContain("a.pdf"); });
 });

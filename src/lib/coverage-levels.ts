@@ -3,7 +3,7 @@
 import type { Category } from "./closures.ts";
 import { COUNTIES, COUNTY_CODES, type CountyCode } from "./counties.ts";
 
-export type LocalSource = { id: string; name: string; /** 這個來源會談到哪些種類 */ kinds: readonly Category[]; /** 從 GitHub 連不上，只有在使用者的電腦執行時才會更新，不算進等級 */ manual?: boolean };
+export type LocalSource = { id: string; name: string; /** 這個來源會談到哪些種類 */ kinds: readonly Category[]; /** 從 GitHub 連不上，只有在使用者的電腦執行時才會更新，不算進等級 */ manual?: boolean; /** 縣市政府的綜合新聞，不是專門的交管公告，只能算部分收集 */ general?: boolean };
 const RACE = ["race", "event"] as const, WORK = ["roadwork"] as const;
 export const LOCAL_SOURCES: Partial<Record<CountyCode, readonly LocalSource[]>> = {
   taipei: [
@@ -16,6 +16,21 @@ export const LOCAL_SOURCES: Partial<Record<CountyCode, readonly LocalSource[]>> 
     ...(["daxi", "taoyuan", "zhongli", "pingzhen", "bade", "yangmei", "guishan", "dayuan", "longtan"] as const).map((d, i) => ({ id: `ty${d}`, name: `${["大溪", "桃園", "中壢", "平鎮", "八德", "楊梅", "龜山", "大園", "龍潭"][i]!}警分局`, kinds: RACE })),
     { id: "tytraffic", name: "交通局", kinds: RACE, manual: true }, { id: "tytpd", name: "交警大隊（最新消息）", kinds: RACE, manual: true }, { id: "tytpdinfo", name: "交警大隊（交通訊息）", kinds: RACE, manual: true },
   ],
+  // 種類只寫 2026-12-31 查證時真的在該網站看過的公告，不是機關可能會管的範圍
+  taichung: [{ id: "tccon", name: "建設局", kinds: WORK }, { id: "tctraffic", name: "交通局", kinds: WORK }, { id: "tcpolice", name: "交通警察大隊", kinds: ["event"] }],
+  yilan: [{ id: "yilan", name: "縣政府新聞", kinds: ["race", "event", "roadwork"], general: true }],
+  nantou: [{ id: "sunmoon", name: "日月潭國家風景區管理處", kinds: ["event"], general: true }],
+  hualien: [{ id: "hlpolice", name: "縣警察局", kinds: ["roadwork", "mountain"] }],
+  tainan: [{ id: "tntraffic", name: "交通局", kinds: ["race", "event", "roadwork"] }],
+  kaohsiung: [{ id: "khtraffic", name: "交通局", kinds: ["event"] }],
+  taitung: [{ id: "taitung", name: "縣政府新聞", kinds: ["event", "roadwork", "mountain"], general: true }],
+  hsinchu_city: [{ id: "hctraffic", name: "交通處", kinds: RACE }],
+  hsinchu: [{ id: "hsinchu", name: "縣政府新聞", kinds: ["event"], general: true }],
+  pingtung: [{ id: "pingtung", name: "縣政府新聞", kinds: ["race"], general: true }],
+  miaoli: [{ id: "miaoli", name: "交通安全網", kinds: ["event"], general: true }],
+  changhua: [{ id: "chpolice", name: "縣警察局", kinds: ["event"], general: true }],
+  penghu: [{ id: "phpolice", name: "縣警察局", kinds: ["event"], general: true }],
+  kinmen: [{ id: "kinmen", name: "縣政府公告", kinds: ["race", "roadwork"], general: true }],
 };
 /** 全台都有的來源 */
 export const NATIONAL_SOURCES = ["公路局省道封閉示警", "警察廣播電臺通報", "全台賽事行事曆"] as const;
@@ -26,7 +41,7 @@ export const LEVEL_TEXT: Record<Level, string> = { full: "每天檢查地方公�
 const NEED: Category[] = ["race", "roadwork", "event"];
 export function levelOf(c: CountyCode): Level {
   const on = (LOCAL_SOURCES[c] ?? []).filter((s) => !s.manual); if (!on.length) return "basic";
-  return NEED.every((k) => on.some((s) => s.kinds.includes(k))) ? "full" : "partial";
+  return NEED.every((k) => on.some((s) => !s.general && s.kinds.includes(k))) ? "full" : "partial";
 }
 export const sourcesFor = (c: CountyCode, k: Category): string[] => [...new Set((LOCAL_SOURCES[c] ?? []).filter((s) => s.kinds.includes(k)).map((s) => s.name))];
 /** 查不到封路時要接著說的話。等級越低說得越保守 */

@@ -30,7 +30,7 @@ const sources = await Promise.all(NOTICE_SOURCES.filter((s) => (LOCAL ? s.local 
     const used = new Set<string>();
     for (const n of hits) {
       const e = findEvent(n, events, today); if (!e) continue; used.add(n.url); found.add(e.id);
-      const c = closures.find((x) => x.eventId === e.id && !closures.some((y) => y.supersedes?.includes(x.id))), body = bodyOf(await f.text(n.url)), d = s.bus ? [] : diffs(n, body, e, c);
+      const c = closures.find((x) => x.eventId === e.id && !closures.some((y) => y.supersedes?.includes(x.id))), body = bodyOf(await f.text(n.url), n.title), d = s.bus ? [] : diffs(n, body, e, c);
       checks.push({ event: e.name, date: e.startDate, title: n.title, url: n.url, from: s.name, diffs: s.bus ? ["公車改道公告，供參考"] : d });
       const x = d.length ? updateDraft(n, body, s, e, d, today, at, { approvedEvent: mine.some((m) => m.id === e.id), closure: c }) : null; if (x) keep(x);
     }
