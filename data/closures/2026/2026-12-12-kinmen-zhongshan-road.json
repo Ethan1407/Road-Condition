@@ -1,0 +1,54 @@
+{
+ "id": "2026-12-12-kinmen-zhongshan-road",
+ "title": "金湖鎮中山路道路整建封閉",
+ "category": "roadwork",
+ "status": "confirmed",
+ "basis": "government",
+ "severity": "full",
+ "bicycleAccess": "unknown",
+ "windows": [
+  {
+   "start": "2026-12-12T00:00:00+08:00",
+   "end": "2027-03-29T23:59:59+08:00"
+  }
+ ],
+ "segments": [
+  {
+   "name": "中山路（伯玉路至環島南路三段）",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [118.365,24.44604],
+     [118.36522,24.44323],
+     [118.36522,24.44235],
+     [118.36488,24.44105],
+     [118.36419,24.43893],
+     [118.36419,24.43863],
+     [118.36442,24.43836],
+     [118.36443,24.43819],
+     [118.36437,24.43808]
+    ]
+   },
+   "extent": "approximate",
+   "level": "ground",
+   "direction": "both"
+  }
+ ],
+ "city": [
+  "kinmen"
+ ],
+ "sources": [
+  {
+   "name": "金門縣政府公告（公車改道）",
+   "url": "https://www.kinmen.gov.tw/News_Content.aspx?n=1BC6B0D9638A6EE2&sms=A2C62D68901B977C&s=4D77580D835C81B2",
+   "publishedAt": "2026-12-10",
+   "fetchedAt": "2026-12-31T23:50:00+08:00",
+   "readFrom": [
+    "text"
+   ]
+  }
+ ],
+ "verification": "verified",
+ "verifiedAt": "2026-12-31T23:50:00+08:00",
+ "notes": "公告寫施工提前完成會立即開放。沒有說明自行車能否通過。"
+}

@@ -1,0 +1,145 @@
+{
+ "id": "2027-01-01-sun-moon-lake",
+ "title": "日月潭水社、伊達邵 元旦連假行人徒步區",
+ "category": "event",
+ "status": "confirmed",
+ "basis": "government",
+ "severity": "full",
+ "bicycleAccess": "closed",
+ "windows": [
+  {
+   "start": "2027-01-01T09:00:00+08:00",
+   "end": "2027-01-01T17:00:00+08:00"
+  },
+  {
+   "start": "2027-01-02T09:00:00+08:00",
+   "end": "2027-01-02T17:00:00+08:00"
+  },
+  {
+   "start": "2027-01-03T09:00:00+08:00",
+   "end": "2027-01-03T17:00:00+08:00"
+  }
+ ],
+ "segments": [
+  {
+   "name": "名勝街",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [120.91212,23.86549],
+     [120.91128,23.86471],
+     [120.91106,23.86462],
+     [120.91075,23.86463]
+    ]
+   },
+   "extent": "approximate",
+   "level": "ground",
+   "direction": "both"
+  },
+  {
+   "name": "義勇街",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [120.93027,23.84901],
+     [120.93083,23.84834],
+     [120.93125,23.84779],
+     [120.93135,23.84783],
+     [120.93218,23.84685]
+    ]
+   },
+   "extent": "approximate",
+   "level": "ground",
+   "direction": "both"
+  },
+  {
+   "name": "水沙連街",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [120.92988,23.84874],
+     [120.93059,23.84923]
+    ]
+   },
+   "extent": "approximate",
+   "level": "ground",
+   "direction": "both"
+  },
+  {
+   "name": "日月街",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [120.93111,23.8487],
+     [120.93164,23.84803],
+     [120.93194,23.84825],
+     [120.93179,23.84814],
+     [120.93207,23.84786],
+     [120.93254,23.84729]
+    ]
+   },
+   "extent": "approximate",
+   "level": "ground",
+   "direction": "both"
+  },
+  {
+   "name": "文化街",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [120.92988,23.84874],
+     [120.93086,23.84755],
+     [120.93092,23.84758],
+     [120.93183,23.84647]
+    ]
+   },
+   "extent": "approximate",
+   "level": "ground",
+   "direction": "both"
+  },
+  {
+   "name": "德化街",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [120.93064,23.84856],
+     [120.92932,23.84771]
+    ]
+   },
+   "extent": "approximate",
+   "level": "ground",
+   "direction": "both"
+  },
+  {
+   "name": "瑪蓋旦街（義勇街至日月街）",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [120.93125,23.84779],
+     [120.93135,23.84783],
+     [120.93194,23.84825]
+    ]
+   },
+   "extent": "approximate",
+   "level": "ground",
+   "direction": "both"
+  }
+ ],
+ "city": [
+  "nantou"
+ ],
+ "sources": [
+  {
+   "name": "日月潭國家風景區管理處",
+   "url": "https://www.sunmoonlake.gov.tw/News/Articles?a=13&id=1533",
+   "publishedAt": "2026-12-21",
+   "fetchedAt": "2026-12-31T23:50:00+08:00",
+   "readFrom": [
+    "text"
+   ]
+  }
+ ],
+ "verification": "verified",
+ "verifiedAt": "2026-12-31T23:50:00+08:00",
+ "notes": "每天 09:00 到 17:00，可能提前或延後。住戶、公務車、持通行證等車輛除外。台21線在九龍口到水社壩之間禁止路邊停車，但沒有封閉。"
+}

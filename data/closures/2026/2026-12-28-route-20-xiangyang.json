@@ -1,0 +1,102 @@
+{
+ "id": "2026-12-28-route-20-xiangyang",
+ "title": "台20線南橫 向陽、栗園路段施工管制",
+ "category": "roadwork",
+ "status": "confirmed",
+ "basis": "government",
+ "severity": "partial",
+ "bicycleAccess": "unknown",
+ "windows": [],
+ "segments": [
+  {
+   "name": "台20線 155.2K 前後（向陽路段）",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [120.98381,23.24028],
+     [120.98369,23.23938],
+     [120.98419,23.23833],
+     [120.98414,23.23801],
+     [120.98397,23.23769],
+     [120.98404,23.23755],
+     [120.98422,23.23759],
+     [120.98444,23.23788],
+     [120.98447,23.23803]
+    ]
+   },
+   "extent": "approximate",
+   "level": "ground",
+   "direction": "both",
+   "daily": {
+    "from": "2027-01-04",
+    "until": "2027-01-31",
+    "closed": [
+     {
+      "start": "08:00",
+      "end": "17:00"
+     }
+    ]
+   }
+  },
+  {
+   "name": "台20線 161.1K 前後（栗園路段）",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [121.0082,23.22688],
+     [121.0087,23.22637],
+     [121.00942,23.22519],
+     [121.00941,23.22493],
+     [121.00918,23.22446],
+     [121.00939,23.2242],
+     [121.00943,23.22392],
+     [121.00952,23.22381]
+    ]
+   },
+   "extent": "approximate",
+   "level": "ground",
+   "direction": "both",
+   "daily": {
+    "from": "2026-12-28",
+    "until": "2027-01-31",
+    "except": [
+     "2027-01-01",
+     "2027-01-02",
+     "2027-01-03"
+    ],
+    "closed": [
+     {
+      "start": "08:00",
+      "end": "17:00"
+     }
+    ]
+   }
+  }
+ ],
+ "city": [
+  "taitung"
+ ],
+ "sources": [
+  {
+   "name": "臺東縣政府（公路局關山工務段）155K+200",
+   "url": "https://www.taitung.gov.tw/News_Content.aspx?n=13370&s=151401",
+   "publishedAt": "2026-12-30",
+   "fetchedAt": "2026-12-31T23:50:00+08:00",
+   "readFrom": [
+    "text"
+   ]
+  },
+  {
+   "name": "臺東縣政府（公路局關山工務段）161K+100",
+   "url": "https://www.taitung.gov.tw/News_Content.aspx?n=13370&s=151311",
+   "publishedAt": "2026-12-24",
+   "fetchedAt": "2026-12-31T23:50:00+08:00",
+   "readFrom": [
+    "text"
+   ]
+  }
+ ],
+ "verification": "verified",
+ "verifiedAt": "2026-12-31T23:50:00+08:00",
+ "notes": "每天 08:00 到 17:00 單線雙向輪流通行，連續假期不管制。位置依公路里程推算，可能差幾百公尺。"
+}

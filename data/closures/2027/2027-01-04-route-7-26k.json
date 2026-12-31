@@ -1,0 +1,82 @@
+{
+ "id": "2027-01-04-route-7-26k",
+ "title": "台7線北橫 26.2K、29K 邊坡修復管制",
+ "category": "roadwork",
+ "status": "confirmed",
+ "basis": "government",
+ "severity": "partial",
+ "bicycleAccess": "unknown",
+ "windows": [],
+ "daily": {
+  "from": "2027-01-04",
+  "until": "2027-01-29",
+  "weekdays": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "closed": [
+   {
+    "start": "09:00",
+    "end": "17:00"
+   }
+  ]
+ },
+ "segments": [
+  {
+   "name": "台7線 26K+200 前後",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [121.3587,24.76998],
+     [121.35839,24.76989],
+     [121.3582,24.76975],
+     [121.35805,24.76944],
+     [121.35725,24.7689],
+     [121.35712,24.76874],
+     [121.35641,24.76844]
+    ]
+   },
+   "extent": "approximate",
+   "level": "ground",
+   "direction": "both"
+  },
+  {
+   "name": "台7線 29K 前後",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [121.34807,24.75907],
+     [121.3485,24.75905],
+     [121.34867,24.75892],
+     [121.34876,24.75815],
+     [121.34865,24.75761],
+     [121.34842,24.75741],
+     [121.34822,24.75698]
+    ]
+   },
+   "extent": "approximate",
+   "level": "ground",
+   "direction": "both"
+  }
+ ],
+ "city": [
+  "taoyuan"
+ ],
+ "sources": [
+  {
+   "name": "桃園電子報（公路局復興工務段）",
+   "url": "https://news.pchome.com.tw/society/tyenews/20261231/index-79870550871046343002.html",
+   "publishedAt": "2026-12-31",
+   "fetchedAt": "2026-12-31T23:50:00+08:00",
+   "readFrom": [
+    "text"
+   ]
+  }
+ ],
+ "verification": "verified",
+ "verifiedAt": "2026-12-31T23:50:00+08:00",
+ "notes": "平日 09:00 到 17:00 視施工狀況暫停通行再放行；下雨、週末和連續假期不施工。位置依公路里程推算，可能差幾百公尺。"
+}

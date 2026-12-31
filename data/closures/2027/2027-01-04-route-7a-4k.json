@@ -1,0 +1,60 @@
+{
+ "id": "2027-01-04-route-7a-4k",
+ "title": "台7甲線 4K 棲蘭路段施工管制",
+ "category": "roadwork",
+ "status": "confirmed",
+ "basis": "government",
+ "severity": "partial",
+ "bicycleAccess": "unknown",
+ "windows": [],
+ "daily": {
+  "from": "2027-01-04",
+  "until": "2027-01-31",
+  "weekdays": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "closed": [
+   {
+    "start": "09:00",
+    "end": "17:00"
+   }
+  ]
+ },
+ "segments": [
+  {
+   "name": "台7甲線 4K+065 至 4K+120 前後",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [121.48864,24.5784],
+     [121.4878,24.57847],
+     [121.48572,24.57884]
+    ]
+   },
+   "extent": "approximate",
+   "level": "ground",
+   "direction": "both"
+  }
+ ],
+ "city": [
+  "yilan"
+ ],
+ "sources": [
+  {
+   "name": "報新聞（公路局獨立山工務段新聞稿）",
+   "url": "https://www.contentplatform.info/articles/647370/%E5%8F%B07%E7%94%B2%E7%B7%9A%E6%A3%B2%E8%98%AD%E8%B7%AF%E6%AE%B5%E5%85%A9%E8%99%95%E9%82%8A%E5%9D%A1%E6%96%BD%E5%B7%A5%E3%80%801%E6%9C%884%E6%97%A5%E8%B5%B7%E6%A9%9F%E5%8B%95%E7%AE%A1%E5%88%B6/",
+   "publishedAt": "2026-12-31",
+   "fetchedAt": "2026-12-31T23:50:00+08:00",
+   "readFrom": [
+    "text"
+   ]
+  }
+ ],
+ "verification": "verified",
+ "verifiedAt": "2026-12-31T23:50:00+08:00",
+ "notes": "平日 09:00 到 17:00 視施工狀況暫停通行再放行，假日不施工。"
+}
