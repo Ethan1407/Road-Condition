@@ -1,0 +1,25 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-10-03-ee4375",
+  "name": "2027 L’Étape環法自行車挑戰賽-紐崔萊 • 日月潭站",
+  "sport": "cycling",
+  "startDate": "2027-10-03",
+  "venue": {
+   "name": "中山路599號",
+   "city": "南投縣"
+  },
+  "distances": [],
+  "organizer": "交通部觀光署日月潭國家風景區管理處",
+  "registration": {},
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "交通部觀光署活動資料",
+    "url": "https://data.gov.tw/dataset/7778",
+    "fetchedAt": "2026-12-31T09:44:29+08:00"
+   }
+  ]
+ }
+}
