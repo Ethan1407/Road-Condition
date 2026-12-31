@@ -1,4 +1,7 @@
 export const SITE_NAME = "避封港";
+export const SITE_HOST = "road-condition.vercel.app";
+/** Umami 瀏覽統計的網站 ID（會出現在網頁裡，不是金鑰）。null 就完全不載入 */
+export const UMAMI_WEBSITE_ID: string | null = null;
 /** 最早可查的日期（開始製作前半年） */
 export const HISTORY_START = "2026-06-26";
 /** 底圖網址集中在這裡，方便換成其他免費底圖 */

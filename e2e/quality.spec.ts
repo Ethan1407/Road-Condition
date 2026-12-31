@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { SITE_HOST, UMAMI_WEBSITE_ID } from "../src/lib/config.ts";
 
 const quiet = { state: "ok", dataAt: "2026-12-27T09:50:00+08:00", items: [{ id: "pbs-9", title: "台9甲線 坍方", area: "新店分局", reason: "坍方", kind: "沒有寫明是否封閉", start: "2026-12-27T08:00:00+08:00", end: null, updatedAt: "2026-12-27T08:10:00+08:00", point: null }] };
 test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date("2026-12-27T02:00:00Z")); await page.route("**/api/live", (r) => r.fulfill({ json: { roads: { state: "unavailable" }, radio: quiet } })); });
@@ -16,4 +17,17 @@ test("安全標頭：GPX 就算程式出錯也送不到其他網站", async ({ p
   const h = (await page.goto("/check"))!.headers(); expect(h["content-security-policy"]).toContain("connect-src 'self' https://tiles.openfreemap.org;"); expect(h["x-content-type-options"]).toBe("nosniff"); expect(h["x-powered-by"]).toBeUndefined();
   expect(await page.evaluate(() => fetch("https://example.com/", { method: "POST", body: "x", mode: "no-cors" }).then(() => "送出", () => "擋下"))).toBe("擋下");
   await page.goto("/"); await expect(page.locator(".map[data-ready]")).toBeVisible({ timeout: 20_000 });
+});
+test("瀏覽統計：路線檢查頁不載入，本機不載入", async ({ page }) => {
+  const hits: string[] = []; page.on("request", (r) => { if (r.url().includes("umami.is")) hits.push(r.url()); });
+  await page.route("https://cloud.umami.is/**", (r) => r.fulfill({ contentType: "text/javascript", body: "" }));
+  await page.goto("/about"); await page.waitForTimeout(500); expect(hits).toEqual([]);
+  // 用正式網址開本機的網頁
+  await page.route(`https://${SITE_HOST}/**`, async (r) => { const u = new URL(r.request().url()); await r.fulfill({ response: await r.fetch({ url: `http://localhost:3105${u.pathname}${u.search}` }) }).catch(() => { /* 換頁時中斷的請求 */ }); });
+  const site = `https://${SITE_HOST}`, script = page.locator("script[data-website-id]");
+  await page.goto(`${site}/check`); await page.waitForTimeout(500); await expect(script).toHaveCount(0);
+  await page.goto(`${site}/about`); await expect(script).toHaveCount(UMAMI_WEBSITE_ID ? 1 : 0);
+  if (UMAMI_WEBSITE_ID) { await expect(script).toHaveAttribute("data-exclude-search", "true"); await expect.poll(() => hits.length).toBe(1); }
+  await page.getByRole("link", { name: "路線檢查" }).click(); await page.waitForURL("**/check"); await expect(script).toHaveCount(0);
+  expect(await page.evaluate(() => fetch("https://gateway.umami.is/", { method: "POST", body: "x", mode: "no-cors" }).then(() => "送出", () => "擋下"))).toBe("擋下");
 });
