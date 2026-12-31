@@ -20,5 +20,14 @@
    "url": "https://data.gov.tw/dataset/7778",
    "fetchedAt": "2026-12-27T19:31:53+08:00"
   }
- ]
+ ],
+ "pastEdition": {
+  "year": 2026,
+  "text": "分全馬 42.195K、半馬 21.2K 和健跑組 9.7K",
+  "source": {
+   "name": "跑寶島",
+   "url": "https://www.paobaodao.com/tw/race/tianzhong-marathon/",
+   "fetchedAt": "2027-01-01T01:00:00+08:00"
+  }
+ }
 }

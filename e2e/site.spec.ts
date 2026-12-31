@@ -292,6 +292,10 @@ test("關於頁寫出活動資料的完整度，也可以補充資料", async ({
   await page.goto("/about"); const h = page.getByRole("heading", { name: "活動資料的完整度" }); await expect(h).toBeVisible(); await expect(page.locator("#completeness ~ ul").first()).toContainText(/有起跑時間：\d+ 場，還缺 \d+ 場/);
   await expect(page.getByRole("link", { name: "到 GitHub 補充" })).toHaveAttribute("href", /template=event\.yml/);
 });
+test("今年還沒公布起跑時間的活動，另外寫出往年的時間和來源", async ({ page }) => {
+  await page.goto("/events/2027-11-14-df34db"); const p = page.locator(".notice-line", { hasText: "2026 年這場活動" }); await expect(p).toContainText("06:15"); await expect(p).toContainText("只供參考"); await expect(p.getByRole("link")).toHaveAttribute("href", /^https/);
+  await expect(page.locator("dt:text-is('起跑') + dd")).not.toContainText("06:15"); // 往年的時間不能寫成今年的
+});
 test("今年還沒公告的活動，寫出往年曾封閉的路段和來源", async ({ page }) => {
   await page.goto("/events/2027-09-12-8936b4"); const p = page.locator(".notice-line", { hasText: "往年曾封閉" }); await expect(p).toContainText("今年尚未公告"); await expect(p).toContainText("2026 年"); await expect(p.getByRole("link")).toHaveAttribute("href", /^https/);
   await page.goto("/?date=2027-09-12"); await expect(page.locator("[data-count], .list, main").first()).toBeVisible(); await expect(page.getByText("往年曾封閉")).toHaveCount(0);

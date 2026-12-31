@@ -17,7 +17,7 @@
  "registration": {
   "closesAt": "2027-01-22T23:59:59+08:00"
  },
- "officialUrl": "https://cycling.org.tw/2026/11/25/",
+ "officialUrl": "https://cycling.org.tw/2026/11/25/116%e5%b9%b4%e5%85%a8%e5%9c%8b%e4%b8%ad%e7%ad%89%e5%ad%b8%e6%a0%a1%e6%9a%a8%e5%9c%8b%e5%b0%8f%e8%87%aa%e7%94%b1%e8%bb%8a%e5%85%ac%e8%b7%af%e9%8c%a6%e6%a8%99%e8%b3%bd-%e5%b1%8f%e6%9d%b1%e8%b3%bd/",
  "status": "scheduled",
  "closureStatus": "not_announced",
  "sources": [
@@ -35,6 +35,11 @@
    "name": "競賽規程（彰化縣教育處轉發）",
    "url": "https://newboe.chc.edu.tw/posts_show/86789",
    "fetchedAt": "2027-01-01T00:01:59+08:00"
+  },
+  {
+   "name": "自由車協會競賽規程",
+   "url": "https://cycling.org.tw/wp-content/uploads/2026/11/116%E5%B9%B4%E5%85%A8%E5%9C%8B%E4%B8%AD%E7%AD%89%E5%AD%B8%E6%A0%A1%E6%9A%A8%E5%9C%8B%E5%B0%8F%E8%87%AA%E7%94%B1%E8%BB%8A%E9%8C%A6%E6%A8%99%E8%B3%BD%E7%AB%B6%E8%B3%BD%E8%A6%8F%E7%A8%8B1223.pdf",
+   "fetchedAt": "2027-01-01T01:00:00+08:00"
   }
  ]
 }

@@ -23,5 +23,14 @@
    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
    "fetchedAt": "2026-12-27T19:31:53+08:00"
   }
- ]
+ ],
+ "pastEdition": {
+  "year": 2025,
+  "text": "06:00 起跑，地點是墾丁大灣",
+  "source": {
+   "name": "聯合新聞網（搜尋摘要）",
+   "url": "https://udn.com/news/story/7005/9143060",
+   "fetchedAt": "2027-01-01T01:00:00+08:00"
+  }
+ }
 }

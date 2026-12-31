@@ -8,7 +8,8 @@
   "city": "臺北市"
  },
  "distances": [
-  "接力"
+  "21K接力",
+  "10.5K接力"
  ],
  "registration": {
   "closesAt": "2027-01-22T23:59:59+08:00",
@@ -27,6 +28,12 @@
    "name": "開賣DAY",
    "url": "https://kaimaiday.com/events/e-3689d69a2d86",
    "fetchedAt": "2026-12-28T20:00:00+08:00"
+  },
+  {
+   "name": "活動簡章（搜尋摘要）",
+   "url": "https://irunner.biji.co/2027EMBA",
+   "fetchedAt": "2027-01-01T01:00:00+08:00"
   }
- ]
+ ],
+ "organizer": "臺灣大學 EMBA 學生會、臺灣大學體育室"
 }

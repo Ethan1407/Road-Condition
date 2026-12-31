@@ -18,7 +18,8 @@
  ],
  "organizer": "臺灣龍虎鳳越野協會",
  "registration": {
-  "closed": true
+  "closed": true,
+  "url": "https://www.beclass.com/rid=31528f46aefb9de4a3d2"
  },
  "officialUrl": "https://dtptrail.com/",
  "status": "scheduled",
@@ -28,6 +29,11 @@
    "name": "跑者廣場全國賽會",
    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
    "fetchedAt": "2026-12-27T19:31:53+08:00"
+  },
+  {
+   "name": "BeClass 追加報名頁",
+   "url": "https://www.beclass.com/rid=31528f46aefb9de4a3d2",
+   "fetchedAt": "2027-01-01T01:00:00+08:00"
   }
  ]
 }

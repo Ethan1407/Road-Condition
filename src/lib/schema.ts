@@ -85,6 +85,8 @@ export const eventSchema = z.strictObject({
   closureStatus: z.enum(["announced", "estimated", "not_announced", "none"]),
   /** 往年同一場賽事的管制，只當參考：不畫在地圖上，也不算進路線檢查的結果 */
   pastClosures: z.array(z.strictObject({ year: z.number().int().min(2015).max(2100), text: z.string().min(1).max(400), source })).min(1).optional(),
+  /** 今年還沒公布的欄位，往年同一場的時間、距離或地點。只當參考，不算今年的資料 */
+  pastEdition: z.strictObject({ year: z.number().int().min(2015).max(2100), text: z.string().min(1).max(200), source }).optional(),
   sources: z.array(source).min(1),
 }).refine((e) => !e.endDate || e.endDate >= e.startDate, { message: "結束日必須晚於開始日", path: ["endDate"] });
 

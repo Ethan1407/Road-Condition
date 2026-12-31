@@ -24,5 +24,14 @@
    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
    "fetchedAt": "2026-12-27T19:31:53+08:00"
   }
- ]
+ ],
+ "pastEdition": {
+  "year": 2026,
+  "text": "06:00 到 06:30 分組起跑",
+  "source": {
+   "name": "2026 年簡章",
+   "url": "https://lohasnet.tw/XinWuMarathon2026/",
+   "fetchedAt": "2027-01-01T01:00:00+08:00"
+  }
+ }
 }

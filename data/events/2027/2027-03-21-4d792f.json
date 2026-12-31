@@ -15,7 +15,8 @@
  ],
  "organizer": "動感亞洲",
  "registration": {
-  "closesAt": "2027-03-12T23:59:59+08:00"
+  "closesAt": "2027-03-12T23:59:59+08:00",
+  "url": "https://endurancecui.active.com/event-reg/select-race?e=97961403"
  },
  "officialUrl": "https://actionasiaevents.com/zh/2027-action-asia-x-trail-taiwan/",
  "status": "scheduled",
@@ -25,6 +26,11 @@
    "name": "跑者廣場全國賽會",
    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
    "fetchedAt": "2026-12-27T19:31:53+08:00"
+  },
+  {
+   "name": "Action Asia 賽事頁",
+   "url": "https://actionasiaevents.com/2027-action-asia-x-trail-taiwan/",
+   "fetchedAt": "2027-01-01T01:00:00+08:00"
   }
  ]
 }

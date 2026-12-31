@@ -192,3 +192,14 @@ TDX 預告性道路事件涵蓋臺北、新北、桃園、臺中、臺南、基�
 | [臺北市元旦升旗](https://news.pchome.com.tw/public/taipei/20261230/index-79861220082509126016.html)、[中央社](https://www.cna.com.tw/news/aloc/202612310040.aspx) | 升旗路跑管制 |
 | [臺北馬拉松](https://www.taipeimarathon.org.tw/contest.aspx)、[Challenge Taiwan](https://www.challenge-taiwan.com/)、[跑寶島](https://www.paobaodao.com/) | 往年管制、起跑時間、距離、主辦 |
 | [馬祖日報](https://www.matsu-news.gov.tw/news/article/236265) | 2025 年馬祖馬拉松管制 |
+
+## 2027-01-01 補活動缺漏
+
+| 來源 | 補到的內容 |
+|---|---|
+| IRONMAN 官方賽程 | 澎湖兩場的起跑時間 |
+| 臺大體育室報名頁 | 校園馬拉松的距離、報名期間 |
+| 超級馬拉松協會、瘋系列中區分會、Action Asia、ACCUPASS、BeClass | 報名網址；谷關雪見另有起點和出發時間 |
+| 中華民國自由車協會 | 全國中等學校公路賽規程。只寫用伊貝特報名，沒有給網址 |
+| 自行車騎士協會 2026-12-22 聯賽辦法、2026-12-24 海報 | 只有日期和距離，沒有時間和地點 |
+| 路跑協會、樂活報名網、Challenge Taiwan | 往年起跑時間，只當參考 |

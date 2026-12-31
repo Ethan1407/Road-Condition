@@ -41,6 +41,7 @@ export default async function Page({ params }: Props) {
         <dt>報名截止</dt><dd>{moment(e.registration.closesAt, e.registration.closed ? "已截止" : undefined)}</dd>
         <dt>官方網站</dt><dd>{e.officialUrl ? <a href={e.officialUrl} target="_blank" rel="noopener noreferrer">開啟官方網站</a> : NONE}</dd>
       </dl>
+      {e.pastEdition && <p className="notice-line">{e.pastEdition.year} 年這場活動：{e.pastEdition.text}。今年還沒公布，只供參考，<a href={e.pastEdition.source.url} target="_blank" rel="noopener noreferrer">來源：{e.pastEdition.source.name}</a></p>}
       <h2>封路</h2><p>{closureText(e)}</p>
       {closures.length > 0 && <EventMap closures={closures} day={e.startDate} />}
       {e.pastClosures?.map((p) => <p key={p.year + p.text} className="notice-line">往年曾封閉（{p.year} 年）：{p.text}。{closures.length ? "" : "今年尚未公告。"}只供參考，<a href={p.source.url} target="_blank" rel="noopener noreferrer">來源：{p.source.name}</a></p>)}

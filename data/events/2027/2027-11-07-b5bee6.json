@@ -30,5 +30,14 @@
    "url": "https://data.gov.tw/dataset/7778",
    "fetchedAt": "2026-12-27T19:31:53+08:00"
   }
- ]
+ ],
+ "pastEdition": {
+  "year": 2024,
+  "text": "全馬 42.195K 06:50、半馬 21.0975K 07:00、10K 07:10、5K 07:20 起跑",
+  "source": {
+   "name": "第九屆活動簡章（搜尋摘要）",
+   "url": "https://www.ctes.tyc.edu.tw/uploads/neilmfdcms/types1/3file/file/977_1_376735100e1130052008attach1.pdf",
+   "fetchedAt": "2027-01-01T01:00:00+08:00"
+  }
+ }
 }

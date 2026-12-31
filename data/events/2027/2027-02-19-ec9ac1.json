@@ -22,7 +22,8 @@
  ],
  "organizer": "社團法人中華民國超級馬拉松運動協會",
  "registration": {
-  "closesAt": "2027-01-18T23:59:59+08:00"
+  "closesAt": "2027-01-18T23:59:59+08:00",
+  "url": "https://bao-ming.com/eb/content/7254#34396"
  },
  "officialUrl": "https://www.ctau.org.tw/news/2027-02-19-21%e8%87%ba%e5%8c%97%e8%b6%85%e7%b4%9a%e9%a6%ac%e6%8b%89%e6%9d%be/",
  "status": "scheduled",
@@ -37,6 +38,11 @@
    "name": "主辦單位競賽辦法",
    "url": "https://docs.google.com/document/d/1Du8JJ7a_dLXmnDqOepRKI51mcSp7Ml_f6P1bhN1xO0s/edit",
    "fetchedAt": "2026-12-28T20:00:00+08:00"
+  },
+  {
+   "name": "超級馬拉松協會公告",
+   "url": "https://www.ctau.org.tw/news/2027-02-19-21%e8%87%ba%e5%8c%97%e8%b6%85%e7%b4%9a%e9%a6%ac%e6%8b%89%e6%9d%be/",
+   "fetchedAt": "2027-01-01T01:00:00+08:00"
   }
  ]
 }

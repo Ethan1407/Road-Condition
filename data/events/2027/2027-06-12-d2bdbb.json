@@ -11,7 +11,9 @@
   "100K"
  ],
  "organizer": "台灣瘋系列自行車協會中區分會",
- "registration": {},
+ "registration": {
+  "url": "https://bao-ming.com/eb/content/7290#34772"
+ },
  "officialUrl": "https://www.lovbitw.com/",
  "status": "scheduled",
  "closureStatus": "not_announced",
@@ -21,5 +23,14 @@
    "url": "https://www.lovbitw.com/",
    "fetchedAt": "2026-12-28T20:00:00+08:00"
   }
- ]
+ ],
+ "pastEdition": {
+  "year": 2026,
+  "text": "在大村鄉過溝村報到和出發",
+  "source": {
+   "name": "PeoPo 公民新聞",
+   "url": "https://www.peopo.org/news/840024",
+   "fetchedAt": "2027-01-01T01:00:00+08:00"
+  }
+ }
 }

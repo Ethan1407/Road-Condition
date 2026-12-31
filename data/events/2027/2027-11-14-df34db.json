@@ -25,5 +25,14 @@
    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
    "fetchedAt": "2026-12-27T19:31:53+08:00"
   }
- ]
+ ],
+ "pastEdition": {
+  "year": 2026,
+  "text": "全馬 06:15、半馬 06:30、10K 06:40、5K 06:45 起跑",
+  "source": {
+   "name": "2026 年簡章",
+   "url": "https://lohasnet.tw/Banqiao2026/",
+   "fetchedAt": "2027-01-01T01:00:00+08:00"
+  }
+ }
 }

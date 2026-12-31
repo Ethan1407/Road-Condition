@@ -22,6 +22,12 @@
    "name": "跑者廣場全國賽會",
    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
    "fetchedAt": "2026-12-27T19:31:53+08:00"
+  },
+  {
+   "name": "IRONMAN 官方賽程",
+   "url": "https://www.ironman.com/races/im-penghu/schedule",
+   "fetchedAt": "2027-01-01T01:00:00+08:00"
   }
- ]
+ ],
+ "startTime": "08:00"
 }

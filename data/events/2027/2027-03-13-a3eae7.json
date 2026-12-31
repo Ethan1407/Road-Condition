@@ -4,14 +4,18 @@
  "sport": "cycling",
  "startDate": "2027-03-13",
  "venue": {
-  "name": "谷關、雪見（集合地點未公布）",
+  "name": "北區東光路、興進路口，豬事圓滿公園對面橋下廣場",
   "city": "臺中市"
  },
  "distances": [
   "200K"
  ],
  "organizer": "台灣瘋系列自行車協會中區分會",
- "registration": {},
+ "registration": {
+  "url": "https://bao-ming.com/eb/content/7281#34664",
+  "opensAt": "2026-12-01T00:00:00+08:00",
+  "closesAt": "2027-02-10T23:59:59+08:00"
+ },
  "officialUrl": "https://www.lovbitw.com/",
  "status": "scheduled",
  "closureStatus": "not_announced",
@@ -20,6 +24,12 @@
    "name": "瘋系列中區分會行事曆",
    "url": "https://www.lovbitw.com/",
    "fetchedAt": "2026-12-28T20:00:00+08:00"
+  },
+  {
+   "name": "瘋系列中區分會賽事頁",
+   "url": "https://www.lovbitw.com/%E9%A6%96%E9%A0%81/%E7%AC%AC%E4%B8%89%E5%B1%86-%E8%B0%B7%E9%97%9C%E9%9B%AA%E8%A6%8B%E7%A1%AC%E6%BC%A2-200k%E9%99%90%E6%99%82%E6%8C%91%E6%88%B0%E8%B3%BD%E7%9A%84%E8%A4%87%E6%9C%AC",
+   "fetchedAt": "2027-01-01T01:00:00+08:00"
   }
- ]
+ ],
+ "startTime": "06:00"
 }

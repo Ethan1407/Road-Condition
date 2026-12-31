@@ -25,5 +25,14 @@
    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
    "fetchedAt": "2026-12-27T19:31:53+08:00"
   }
- ]
+ ],
+ "pastEdition": {
+  "year": 2026,
+  "text": "21K 06:00、10K 06:10、5K 和 2.5K 06:20 起跑",
+  "source": {
+   "name": "2026 年簡章",
+   "url": "https://lohasnet.tw/YunlinMarathon2026/",
+   "fetchedAt": "2027-01-01T01:00:00+08:00"
+  }
+ }
 }

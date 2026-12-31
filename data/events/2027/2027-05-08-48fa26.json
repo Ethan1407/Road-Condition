@@ -26,5 +26,14 @@
    "url": "https://www.cyclist.org.tw/upfile/file/20261222/20261222184029062906.pdf",
    "fetchedAt": "2027-01-01T00:01:59+08:00"
   }
- ]
+ ],
+ "pastEdition": {
+  "year": 2026,
+  "text": "06:00 出發，22K",
+  "source": {
+   "name": "CT Yeh 賽事表",
+   "url": "https://ctyeh.com/cycling-events/154",
+   "fetchedAt": "2027-01-01T01:00:00+08:00"
+  }
+ }
 }

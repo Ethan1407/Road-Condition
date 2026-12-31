@@ -15,7 +15,11 @@
   "25.75K"
  ],
  "organizer": "社團法人台灣鐵人三項運動發展協會",
- "registration": {},
+ "registration": {
+  "url": "https://www.challenge-taiwan.com/page/about/index.aspx?kind=114",
+  "opensAt": "2026-06-16T12:00:00+08:00",
+  "closed": true
+ },
  "officialUrl": "https://www.challenge-taiwan.com/",
  "status": "scheduled",
  "closureStatus": "not_announced",
@@ -45,6 +49,20 @@
    "name": "Challenge Taiwan 選手簡章",
    "url": "https://www.challenge-taiwan.com/page/about/index.aspx?kind=114",
    "fetchedAt": "2027-01-01T00:09:00+08:00"
+  },
+  {
+   "name": "跑寶島：報名已截止",
+   "url": "https://www.paobaodao.com/tw/race/challenge-taiwan/",
+   "fetchedAt": "2027-01-01T01:00:00+08:00"
   }
- ]
+ ],
+ "pastEdition": {
+  "year": 2026,
+  "text": "226K 06:00 開賽，113K 07:30 和 08:20 分兩批開賽",
+  "source": {
+   "name": "Challenge Taiwan 選手日程表",
+   "url": "https://www.challenge-taiwan.com/page/about/index.aspx?kind=2295",
+   "fetchedAt": "2027-01-01T01:00:00+08:00"
+  }
+ }
 }
