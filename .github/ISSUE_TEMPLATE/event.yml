@@ -1,0 +1,40 @@
+name: 補充活動資料
+description: 主辦單位或車友提供官方連結、時間、距離或交通管制資訊
+title: "［活動］"
+body:
+  - type: markdown
+    attributes:
+      value: 這裡的內容所有人都看得到。請不要寫姓名、電話、信箱等個人資料。提供的內容會先核對官方來源，再放上網站。
+  - type: input
+    id: name
+    attributes:
+      label: 活動名稱
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: 活動日期
+      placeholder: 例如 2027-03-21
+    validations:
+      required: true
+  - type: input
+    id: official
+    attributes:
+      label: 官方網址
+      description: 主辦單位網站、簡章、報名頁，或縣市政府的公告
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 要補充什麼
+      multiple: true
+      options: [起跑時間, 距離, 主辦單位, 報名網址, 地點, 封路或交通管制, 日期更改或取消, 其他]
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: 補充內容
+      description: 封路請寫路名、起訖路口和時間

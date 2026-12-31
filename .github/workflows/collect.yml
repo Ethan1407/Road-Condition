@@ -29,6 +29,9 @@ jobs:
       - name: 收集全台賽事
         continue-on-error: true
         run: node scripts/collect-events.ts
+      - name: 重查缺資料的活動
+        continue-on-error: true
+        run: node scripts/collect-missing.ts
       - name: 收集機關公告
         continue-on-error: true
         run: node scripts/collect-closures.ts

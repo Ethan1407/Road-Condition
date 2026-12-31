@@ -31,9 +31,11 @@ body:has(.review){height:100dvh;overflow:hidden}
 .ev-page{height:100dvh;overflow:auto;padding:16px 20px 60px;display:grid;gap:12px;align-content:start;max-width:1200px;margin:0 auto}.ev-page h1{font-size:21px}.ev-page h2{font-size:17px;margin-top:10px}
 .ev-page label{font-size:14px;color:var(--muted);display:grid;gap:2px}.ev-page select,.ev-page label input:not([type=checkbox]){min-height:44px;border:1px solid var(--edge);border-radius:6px;padding:6px 10px;font-size:16px;color:var(--ink);background:#fff;width:100%}
 .ev-filter{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.ev-bar{position:sticky;top:-16px;background:#fff;border-bottom:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;z-index:2}
-.ev-rows{list-style:none;margin:0;padding:0}.ev-rows>li{border-top:1px solid var(--line);padding:8px 0}.ev-row{display:grid;grid-template-columns:44px 92px minmax(0,1fr) auto;gap:8px;align-items:start}
+.ev-rows,.miss-rows{list-style:none;margin:0;padding:0}.ev-rows>li,.miss-rows>li{border-top:1px solid var(--line);padding:8px 0}.ev-row{display:grid;grid-template-columns:44px 92px minmax(0,1fr) auto;gap:8px;align-items:start}
 .ev-row>label{display:grid;place-items:center;min-height:44px;min-width:44px}.ev-row input{width:20px;height:20px}.ev-row .when{font-weight:700;padding-top:10px}.ev-row .what{padding-top:9px;min-width:0;overflow-wrap:anywhere}.ev-row .what small{display:block;color:var(--muted);font-size:14px}.ev-row .bad{color:var(--full);font-size:14px;margin:2px 0 0}
 .ev-form{display:grid;gap:10px;background:#f2f6f7;padding:12px;margin:8px 0}.ev-page details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--brand);font-weight:600}
 @media (max-width:599px){.ev-row{grid-template-columns:44px minmax(0,1fr) auto}.ev-row .when{grid-column:2/4}.ev-row .what{grid-column:2}}
 .ev-bar input{min-height:44px;border:1px solid var(--edge);border-radius:6px;padding:6px 10px;font-size:16px}
 .rows .name small{display:block;color:var(--muted);font-size:13px}
+.missing .ev-row{grid-template-columns:92px minmax(0,1fr) auto}.missing .when small{display:block;font-weight:400;color:var(--muted)}.ev-form textarea{width:100%;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:16px}.found ul{padding-left:0;list-style:none;display:grid;gap:4px}.found p{overflow-wrap:anywhere}
+@media (max-width:599px){.missing .ev-row{grid-template-columns:minmax(0,1fr) auto}.missing .when{grid-column:1/3}.missing .what{grid-column:1}}

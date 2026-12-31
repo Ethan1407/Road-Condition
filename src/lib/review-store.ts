@@ -7,18 +7,22 @@ import { loadDataset, split, type DataIndex } from "./dataset.ts";
 import { draftSchema, inspect, newDraft, toClosure, toDraft, type DraftFile } from "./draft.ts";
 import { eventDraftSchema, inspectEvent, type CollectStatus, type EventDraft } from "./event-draft.ts";
 import { mergeStatus, type LocalStatus, type TdxStatus } from "./closure-status.ts";
+import type { MissingStatus } from "./missing.ts";
 import type { PbsStatus } from "./pbs-status.ts";
 import { closureSchema, eventSchema, id as idSchema, iso, type Closure, type SportsEvent } from "./schema.ts";
 import { toIso, today } from "./time.ts";
 
 const rejectedSchema = draftSchema.extend({ rejected: z.strictObject({ reason: z.string().max(300), at: iso, duplicateOf: idSchema.optional() }) });
 const rejectedEventSchema = eventDraftSchema.extend({ rejected: z.strictObject({ reason: z.string().max(300), at: iso }) });
+/** 嚴格限制欄位，貼上的原文不可能混進來 */
+const eventPatchSchema = z.strictObject({ startTime: eventSchema.shape.startTime, distances: z.array(z.string().min(1).max(30)).min(1).max(20).optional(), organizer: z.string().min(1).max(80).optional(), registrationUrl: z.url({ protocol: /^https?$/ }).max(500).optional() });
+export type EventPatch = z.infer<typeof eventPatchSchema>;
 export type Rejected = z.infer<typeof rejectedSchema>;
 export type ReviewList = {
   today: string; practice: boolean;
   drafts: { rev: string; file: DraftFile }[]; approved: Closure[]; rejected: Rejected[]; events: { id: string; name: string; startDate: string }[];
   eventDrafts: { rev: string; file: EventDraft }[]; approvedEvents: SportsEvent[]; rejectedEvents: z.infer<typeof rejectedEventSchema>[];
-  status: CollectStatus | null; closureStatus: ClosureStatus | null; pbs: PbsStatus | null; /** 使用者的電腦自己抓的來源 */ local: LocalStatus | null; now: number;
+  status: CollectStatus | null; closureStatus: ClosureStatus | null; pbs: PbsStatus | null; /** 自動重查缺資料活動的結果 */ missing: MissingStatus | null; /** 使用者的電腦自己抓的來源 */ local: LocalStatus | null; now: number;
   /** 已經自動公開、標成「未確認」的封路編號 */
   unverified: string[];
   /** 格式有問題、無法打開的檔案 */
@@ -71,7 +75,7 @@ export class ReviewStore {
       drafts: this.all("drafts/closures", draftSchema, broken).map(({ value, rev }) => ({ rev, file: value })),
       approved: this.all("closures", closureSchema, broken).map((x) => x.value), rejected: this.all("rejected/closures", rejectedSchema, broken).map((x) => x.value),
       events: [...events, ...eventDrafts.map((d) => d.file.event)].sort((a, b) => a.startDate.localeCompare(b.startDate)).map((e) => ({ id: e.id, name: e.name, startDate: e.startDate })),
-      eventDrafts, approvedEvents: events, rejectedEvents: this.all("rejected/events", rejectedEventSchema, broken).map((x) => x.value), status: this.status("events"), closureStatus: mergeStatus(this.status("closures"), this.status("closures-local"), this.status<TdxStatus>("tdx")), local: this.status("closures-local"), pbs: this.status("pbs"), now: this.now(), unverified: this.all("unverified", closureSchema, broken).map((x) => x.value.id), broken,
+      eventDrafts, approvedEvents: events, rejectedEvents: this.all("rejected/events", rejectedEventSchema, broken).map((x) => x.value), status: this.status("events"), closureStatus: mergeStatus(this.status("closures"), this.status("closures-local"), this.status<TdxStatus>("tdx")), local: this.status("closures-local"), pbs: this.status("pbs"), missing: this.status("missing"), now: this.now(), unverified: this.all("unverified", closureSchema, broken).map((x) => x.value.id), broken,
     };
   }
   save(input: DraftFile, rev: string) { const d = this.parse(input); this.current(d.closure.id, rev); this.write(this.file("drafts/closures", d.closure.id), d); }
@@ -143,6 +147,17 @@ export class ReviewStore {
   }
   restoreEvent(id: string) { this.toEventDraft("rejected/events", id, (v) => { const { rejected, ...d } = rejectedEventSchema.parse(v); void rejected; return d; }); }
   reopenEvent(id: string) { this.toEventDraft("events", id, (v) => ({ issues: [], edited: true, event: eventSchema.parse(v) })); }
+  /** 補已核准活動的空白欄位。已經有的內容不會被改掉，來源要一起記下 */
+  fillEvent(id: string, input: EventPatch, sourceUrl: string) {
+    const p = eventPatchSchema.safeParse(input); if (!p.success) throw new ReviewError(z.prettifyError(p.error)); if (!Object.keys(p.data).length) throw new ReviewError("沒有要補的資料");
+    const file = this.file("events", id); if (!fs.existsSync(file)) throw new ReviewError("找不到這筆活動，請重新整理");
+    const text = fs.readFileSync(file, "utf8"), e = eventSchema.parse(JSON.parse(text)), { registrationUrl, ...rest } = p.data;
+    if ((rest.startTime && e.startTime) || (rest.distances && e.distances.length) || (rest.organizer && e.organizer) || (registrationUrl && e.registration.url)) throw new ReviewError("這個欄位已經有資料，請用「修改」");
+    let name: string; try { name = new URL(sourceUrl).host.replace(/^www\./, ""); } catch { throw new ReviewError("請填資料來源網址"); }
+    const next = eventSchema.safeParse({ ...e, ...rest, registration: { ...e.registration, ...(registrationUrl ? { url: registrationUrl } : {}) }, sources: e.sources.some((s) => s.url === sourceUrl) ? e.sources : [...e.sources, { name, url: sourceUrl, fetchedAt: toIso(this.now()) }] });
+    if (!next.success) throw new ReviewError(z.prettifyError(next.error)); this.write(file, next.data);
+    try { loadDataset(this.root, { drafts: false, allowTest: true }); } catch (err) { fs.writeFileSync(file, text); throw new ReviewError((err as Error).message); }
+  }
   create(): string {
     const day = today(this.now()); let n = 1, id: string;
     do id = `${day}-manual-${n++}`; while ((["drafts/closures", "closures", "rejected/closures"] as const).some((k) => fs.existsSync(this.file(k, id))));

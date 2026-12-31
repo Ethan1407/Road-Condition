@@ -14,6 +14,7 @@ export const RECORDS_COMPLETE_FROM: string | null = "2026-12-28";
 /** 正式上線日。填了才開始記錄坍方和省道封閉的開始與結束時間 */
 export const LAUNCH_DATE: string | null = "2026-12-28";
 /** 回報錯誤的地方；表單在 .github/ISSUE_TEMPLATE/report.yml */
+export const EVENT_INFO_URL = "https://github.com/Ethan1407/Road-Condition/issues/new?template=event.yml";
 export const REPORT_URL = "https://github.com/Ethan1407/Road-Condition/issues/new?template=report.yml";
 export const SITE_URL = `https://${SITE_HOST}`;
 /** 每頁共用的社群預覽。圖在建置前就做好（scripts/build-icons.ts），不會每次請求都重畫 */

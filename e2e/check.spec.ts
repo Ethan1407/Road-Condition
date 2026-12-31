@@ -141,3 +141,8 @@ test("300 公里、26 格：CPU 降速 4 倍，3 秒內算完", async ({ page })
   await text(page, gpx([pts], "長路線")); await expect(page.locator(".summary")).toBeVisible({ timeout: 15_000 }); const cdp = await page.context().newCDPSession(page); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   const ms = await page.evaluate(async () => { const t = performance.now.bind(performance), a = t(); document.querySelector<HTMLElement>(".finder > summary")!.click(); while (document.querySelectorAll(".cells td").length < 26) await new Promise((k) => requestAnimationFrame(k)); return t() - a; }); console.log("300 公里比較 26 格", Math.round(ms)); expect(ms).toBeLessThan(3000);
 });
+test("往年參考另外列，不算進結果，也不影響數量", async ({ page }) => {
+  await when(page, "2027-09-12", "06:00"); await real(page, "test-yuanshan"); const past = page.locator(".past"); await expect(past).toContainText("Taipei City Run"); await expect(past).toContainText("2026 年曾封閉"); await expect(past).toContainText("沒有算進上面的結果");
+  await expect(past.getByRole("link").first()).toHaveAttribute("rel", "noopener noreferrer"); await expect(page.locator(".conflict", { hasText: "Taipei City Run" })).toHaveCount(0); await expect(page.locator(".marker")).toHaveCount(await page.locator(".conflicts > .conflict:not(.clear)").count());
+  await page.getByLabel("日期", { exact: true }).fill("2027-09-14"); await expect(page.locator(".summary")).toBeVisible(); await expect(past).toHaveCount(0);
+});

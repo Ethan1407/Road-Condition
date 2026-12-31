@@ -29,3 +29,12 @@ test("賽前比對：列出差異和還沒看到公告的活動", async ({ page 
   await page.getByText("兩週內比賽、還沒看到官方公告 1 場").click(); await expect(page.getByText("練習路跑丙")).toBeVisible();
   await page.screenshot({ path: "test-results-review/official.png" });
 });
+test("缺資料的活動：貼上文字找出時間，存檔時不送出原文", async ({ page }) => {
+  const sent: string[] = []; page.on("request", (r) => { if (r.method() === "POST") sent.push(r.postData() ?? ""); });
+  await page.goto("/review?tab=events"); const box = page.locator(".missing"); await box.locator("> summary").click(); const row = box.locator(".miss-rows>li", { hasText: "缺 起跑時間" }).first(); await expect(row).toBeVisible(); const name = await row.locator("b").first().textContent();
+  await row.getByRole("button", { name: "補資料" }).click(); await row.getByLabel("貼上文字").fill("秘密暗號 2027年賽事簡章\n上午6時20分 鳴槍起跑\n距離 21K"); await row.getByRole("button", { name: "找出資料" }).click();
+  await expect(row.getByLabel("貼上文字")).toHaveValue(""); await expect(row.getByLabel("起跑時間")).toHaveValue("06:20"); await expect(row.getByRole("button", { name: "核對過了，存檔" })).toBeDisabled();
+  await row.getByLabel("資料來源網址（必填）").fill("https://example.com/rules"); await page.screenshot({ path: "test-results-review/missing.png" }); await row.getByRole("button", { name: "核對過了，存檔" }).click();
+  await expect(page.locator(".okay")).toContainText("已補上資料"); await expect(box.locator(".miss-rows>li", { hasText: name! }).filter({ hasText: "起跑時間" })).toHaveCount(0);
+  expect(sent.length).toBeGreaterThan(0); expect(sent.join()).toContain("06:20"); expect(sent.join()).not.toContain("秘密暗號");
+});

@@ -6,13 +6,14 @@ import { checkClient, type CheckClient, type Failed } from "../lib/check-client.
 import { CHECK } from "../lib/check-config.ts";
 import { liveNear } from "../lib/check-live.ts";
 import { shareText } from "../lib/check-share.ts";
-import { loadClosures, loadIndex, useLive, useLoad, useNow } from "../lib/client.ts";
+import { loadClosures, loadEvents, loadIndex, useLive, useLoad, useNow } from "../lib/client.ts";
 import { ACCESS_TEXT } from "../lib/closures.ts";
 import { HISTORY_START } from "../lib/config.ts";
 import { COUNTIES, regionOf, type CountyCode } from "../lib/counties.ts";
 import { LEVEL_NAME, LEVEL_TEXT, levelOf } from "../lib/coverage-levels.ts";
 import { isAging, liveOn } from "../lib/live-types.ts";
 import type { LngLat } from "../lib/gpx.ts";
+import { pastFor } from "../lib/past.ts";
 import { addDays, isDate, isoDate, longDate, shortDate, toIso, today as todayOf, windowText } from "../lib/time.ts";
 import type { GroupView, RouteInfo } from "../workers/check.worker.ts";
 import { BestStart } from "./BestStart.tsx";
@@ -101,6 +102,8 @@ function Results({ client, info, now, today, date, time, onPick, start, speedKmh
   const regions = useMemo(() => [...new Set(info.counties.map((c) => regionOf(c.code)))], [info]);
   const key = `${m0}~${m1}@${regions.join()}`, data = useLoad(key, () => (m0 ? loadClosures(m0, m1, regions) : Promise.resolve([]))), index = useLoad("index", loadIndex);
   const closures = data.state === "ready" ? data.data : null;
+  const events = useLoad(`events@${m0}~${m1}`, () => (m0 ? loadEvents((m) => m >= m0 && m <= m1) : Promise.resolve([])));
+  const past = events.state === "ready" && end !== null ? pastFor(events.data, date, isoDate(toIso(end)), info.counties.map((c) => c.code)) : [];
 
   const [done, setDone] = useState<{ key: string; groups: GroupView[]; error?: Failed } | null>(null), [tries, setTries] = useState(0);
   const want = `${key}|${start}|${speedKmh}|${tries}`;
@@ -165,6 +168,7 @@ function Results({ client, info, now, today, date, time, onPick, start, speedKmh
               {groups.length > 0 && <h2 className="sr">檢查結果</h2>}
               {shown.length > 0 && <ol className="conflicts">{shown.map((g, i) => card(g, i + 1))}</ol>}
               {clear.length > 0 && <details className="clear"><summary>時間錯開 {clear.length} 項（預估經過時沒有封閉）</summary><ol className="conflicts">{clear.map((g) => card(g, null))}</ol></details>}
+              {past.length > 0 && <section className="past" aria-labelledby="past"><h2 id="past">往年參考</h2><p className="muted">這幾場活動今年還沒公告封路。以下是往年的情形，沒有算進上面的結果。</p><ul>{past.map((e) => <li key={e.id}><b>{e.name}</b>（{e.venue.city}，{shortDate(e.startDate)}{e.endDate && ` 到 ${shortDate(e.endDate)}`}）{e.pastClosures!.map((p) => <p key={p.year}>{p.year} 年曾封閉：{p.text}。<a href={p.source.url} target="_blank" rel="noopener noreferrer">來源：{p.source.name}</a></p>)}</li>)}</ul></section>}
               {end !== null && <p className="muted">預估 {clockOn(end, date)} 騎完，以均速計算，沒有算休息。{index.state === "ready" && index.data.updatedAt && `封路資料更新：${longDate(isoDate(index.data.updatedAt))}`}</p>}
               <details className="share-box"><summary>分享結果</summary><p className="muted">只會分享下面這段文字，不包含你的 GPX、檔名、座標或起終點。</p><pre>{text}</pre><ShareButton title="路線檢查" text={text} label="分享這段文字" /></details>
             </>}

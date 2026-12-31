@@ -13,6 +13,17 @@
  "officialUrl": "https://www.facebook.com/InMatsuMarathon",
  "status": "scheduled",
  "closureStatus": "not_announced",
+ "pastClosures": [
+  {
+   "year": 2025,
+   "text": "11 月 1 日。福澳港和港務大樓周邊 05:40 到 14:00，主要幹道和各村內道路 06:30 到 14:00。中央大道（聚英路口到中正國中小前）只能東往西，濱海大道（中正國中小前到清水廣場）只能西往東",
+   "source": {
+    "name": "馬祖日報（連江縣警察局公告）",
+    "url": "https://www.matsu-news.gov.tw/news/article/236265",
+    "fetchedAt": "2027-01-01T00:13:18+08:00"
+   }
+  }
+ ],
  "sources": [
   {
    "name": "交通部觀光署活動資料",

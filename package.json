@@ -13,6 +13,8 @@
     "data:drafts": "node scripts/build-data.ts --drafts",
     "dev": "npm run data:drafts && next dev -H 127.0.0.1",
     "collect:events": "node scripts/collect-events.ts",
+    "collect:missing": "node scripts/collect-missing.ts",
+    "completeness": "node scripts/completeness.ts",
     "collect:report": "node scripts/collect-report.ts",
     "collect:guard": "node scripts/collect-guard.ts",
     "update": "node scripts/collect-pbs.ts --pull",

@@ -90,7 +90,7 @@ test("接下來一週、一個月、半年：列出路段，選日期會離開",
   await page.getByRole("button", { name: "一週", exact: true }).click();
   await expect(page).toHaveURL(/range=week/); await expect(page.locator(".day-now")).toHaveText("接下來一週");
   await expect(page.locator(".item", { hasText: "臺北跨年晚會" })).toContainText("路段："); await expect(run).toHaveCount(0); await expect(page.locator(".time")).toHaveCount(0);
-  await page.getByRole("button", { name: "一個月", exact: true }).click(); await expect(run).toContainText(/1\/23 06:00–\d\d:\d\d，另有 3 個時段/); await expect(page.locator(".item", { hasText: "台7線" })).toContainText("每天 00:00–08:00、08:30–12:00");
+  await page.getByRole("button", { name: "一個月", exact: true }).click(); await expect(run).toContainText(/1\/23 06:00–\d\d:\d\d，另有 3 個時段/); await expect(page.locator("#c-2026-11-09-route-7-daman")).toContainText("每天 00:00–08:00、08:30–12:00");
   await expect(page.locator(".item", { hasText: "臺北跨年晚會" })).toHaveCount(1); // 跨月的只出現一次
   await mapReady(page); await page.waitForTimeout(1500); await page.screenshot({ path: "test-results/shots/range-1440.png" });
   await page.setViewportSize({ width: 390, height: 844 }); await page.screenshot({ path: "test-results/shots/range-390.png" }); await page.setViewportSize({ width: 1440, height: 900 });
@@ -287,4 +287,12 @@ test("活動很多時先列 30 場，可以再顯示更多", async ({ page }) =>
 });
 test("延期、還沒有新日期的活動：不寫活動已結束", async ({ page }) => {
   await page.goto("/events/2026-11-08-49042c"); await expect(page.locator("main")).toContainText("原訂日期沒有舉行"); await expect(page.locator("main")).not.toContainText("活動已結束");
+});
+test("關於頁寫出活動資料的完整度，也可以補充資料", async ({ page }) => {
+  await page.goto("/about"); const h = page.getByRole("heading", { name: "活動資料的完整度" }); await expect(h).toBeVisible(); await expect(page.locator("#completeness ~ ul").first()).toContainText(/有起跑時間：\d+ 場，還缺 \d+ 場/);
+  await expect(page.getByRole("link", { name: "到 GitHub 補充" })).toHaveAttribute("href", /template=event\.yml/);
+});
+test("今年還沒公告的活動，寫出往年曾封閉的路段和來源", async ({ page }) => {
+  await page.goto("/events/2027-09-12-8936b4"); const p = page.locator(".notice-line", { hasText: "往年曾封閉" }); await expect(p).toContainText("今年尚未公告"); await expect(p).toContainText("2026 年"); await expect(p.getByRole("link")).toHaveAttribute("href", /^https/);
+  await page.goto("/?date=2027-09-12"); await expect(page.locator("[data-count], .list, main").first()).toBeVisible(); await expect(page.getByText("往年曾封閉")).toHaveCount(0);
 });

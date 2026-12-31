@@ -5,6 +5,7 @@ import { COUNTY_NAMES } from "../../lib/counties.ts";
 import { inspectEvent, isReady, type EventDraft } from "../../lib/event-draft.ts";
 import type { ReviewList } from "../../lib/review-store.ts";
 import type { SportsEvent } from "../../lib/schema.ts";
+import { Missing } from "./Missing.tsx";
 
 const SPORTS = { cycling: "自行車", running: "路跑", triathlon: "鐵人", other: "其他" } as const, STATUS = { scheduled: "如期", postponed: "延期", cancelled: "取消" } as const;
 type Item = ReviewList["eventDrafts"][number];
@@ -49,6 +50,7 @@ export function EventsReview({ list, act, busy, onDirty, dirty }: { list: Review
     </div>
     <h2>資料齊全 {ready.length} 場</h2>{ready.length > 0 && <div>{all(ready)}</div>}{rows(ready)}
     <h2>要先看過 {check.length} 場</h2>{rows(check)}
+    <Missing list={list} act={act} busy={busy} />
     {!!list.status?.undated.length && <details><summary>網站還沒寫日期 {list.status.undated.length} 場</summary><ul>{list.status.undated.map((u) => <li key={u.url}><a href={u.url} target="_blank" rel="noopener noreferrer">{u.name}</a></li>)}</ul></details>}
     <details><summary>還沒有封路資料的活動 {tracking.length} 場</summary><ul>{tracking.map((e) => <li key={e.id}>{e.startDate}　{e.name}</li>)}</ul></details>
     <details><summary>已核准 {list.approvedEvents.length} 場</summary><ul className="done">{list.approvedEvents.map((e) => <li key={e.id}><span>{e.name}<small>{when(e)}</small></span><button type="button" className="chip" disabled={busy || dirty} onClick={() => { if (window.confirm(`要把「${e.name}」移回草稿修改嗎？重新核准前，它不會出現在正式網站。`)) void run({ action: "event-reopen", id: e.id }, "已移回草稿"); }}>修改</button></li>)}</ul></details>

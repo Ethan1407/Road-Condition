@@ -1,11 +1,11 @@
 import type { DraftFile } from "../../../lib/draft.ts";
 import type { EventDraft } from "../../../lib/event-draft.ts";
-import type { Picked } from "../../../lib/review-store.ts";
+import type { EventPatch, Picked } from "../../../lib/review-store.ts";
 import { answer, practice, refresh, refuse, store } from "../../../lib/review-server.ts";
 export const dynamic = "force-dynamic";
 
 export type ReviewAction = { action: "save" | "approve"; draft: DraftFile; rev: string } | { action: "reject"; id: string; rev: string; reason: string; duplicateOf?: string } | { action: "restore" | "reopen"; id: string } | { action: "create" }
-  | { action: "event-save"; draft: EventDraft; rev: string } | { action: "event-approve"; items: Picked } | { action: "event-reject"; items: Picked; reason: string } | { action: "event-restore" | "event-reopen"; id: string };
+  | { action: "event-fill"; id: string; patch: EventPatch; source: string } | { action: "event-save"; draft: EventDraft; rev: string } | { action: "event-approve"; items: Picked } | { action: "event-reject"; items: Picked; reason: string } | { action: "event-restore" | "event-reopen"; id: string };
 export const GET = (req: Request) => refuse(req) ?? answer(() => ({ ...store.list(), practice }));
 export async function POST(req: Request) {
   const no = refuse(req); if (no) return no;
@@ -17,6 +17,7 @@ export async function POST(req: Request) {
     else if (b.action === "restore") store.restore(b.id);
     else if (b.action === "reopen") store.reopen(b.id);
     else if (b.action === "create") id = store.create();
+    else if (b.action === "event-fill") store.fillEvent(b.id, b.patch, b.source);
     else if (b.action === "event-save") store.saveEvent(b.draft, b.rev);
     else if (b.action === "event-approve") store.approveEvents(b.items);
     else if (b.action === "event-reject") store.rejectEvents(b.items, b.reason);
