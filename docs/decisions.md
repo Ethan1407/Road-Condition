@@ -236,4 +236,4 @@
 
 2026-12-29：人工查資料前先看完整的 robots.txt，點名拒絕 Claude 的網站不讀，改找其他公開來源。已知有 bryte-fun.com、idon.co、racelink.info、Yahoo、EventGo、focusline.com.tw、hkjogging.com、mobile01.com、17run.org.tw。活動頁仍可放官方網站連結給使用者點。12/28 以前沒注意到 EventGo 有這條規定，已經收進來的資料保留並照實標示來源，有其他來源的就替換；之後不再讀取。
 
-2026-12-31：使用者決定用 Umami Cloud 免費方案統計瀏覽次數。網站 ID 放在 `src/lib/config.ts`，沒填就完全不載入。只在正式網站載入，不送網址參數。路線檢查頁不載入，安全標頭也不允許連到 Umami，所以從選單進這頁會整頁重新載入；從這頁走到別頁的瀏覽不會計入。
+2026-12-31：使用者決定用自己架設在 Vercel 的 Umami（`my-analytics-azure.vercel.app`）統計瀏覽次數，不是 Umami Cloud。網站 ID 放在 `src/lib/config.ts`，沒填就完全不載入。只在正式網站載入，不送網址參數。路線檢查頁不載入，安全標頭也不允許連到 Umami，所以從選單進這頁會整頁重新載入；從這頁走到別頁的瀏覽不會計入。

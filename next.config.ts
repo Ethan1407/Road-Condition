@@ -1,11 +1,11 @@
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
-import { UMAMI_WEBSITE_ID } from "./src/lib/config.ts";
+import { UMAMI_ORIGIN, UMAMI_WEBSITE_ID } from "./src/lib/config.ts";
 
 // connect-src 只開放自己和底圖：就算程式出錯，GPX 也送不到別的地方
 const CSP = ["default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https://tiles.openfreemap.org", "font-src 'self'", "connect-src 'self' https://tiles.openfreemap.org", "worker-src 'self' blob:", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'"].join("; ");
 // 其他頁可以連到瀏覽統計；路線檢查頁維持原樣
-const CSP_STATS = UMAMI_WEBSITE_ID ? CSP.replace("script-src 'self'", "script-src 'self' https://cloud.umami.is").replace("connect-src 'self'", "connect-src 'self' https://cloud.umami.is https://gateway.umami.is") : CSP;
+const CSP_STATS = UMAMI_WEBSITE_ID ? CSP.replace("script-src 'self'", `script-src 'self' ${UMAMI_ORIGIN}`).replace("connect-src 'self'", `connect-src 'self' ${UMAMI_ORIGIN}`) : CSP;
 const headers = (csp: string) => [["Content-Security-Policy", csp], ["X-Content-Type-Options", "nosniff"], ["Referrer-Policy", "strict-origin-when-cross-origin"], ["Permissions-Policy", "camera=(), microphone=(), geolocation=()"]].map(([key, value]) => ({ key: key!, value: value! }));
 
 const config = (phase: string): NextConfig => ({
