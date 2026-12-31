@@ -38,10 +38,11 @@ export function MapPage({ first }: { first: FirstItem[] }) {
 const Brand = () => <span className="map-brand"><Logo /><b>{SITE_NAME}</b></span>;
 /** 骨架和載入後的版面同高，內容才不會跳動 */
 export function MapSkeleton({ first }: { first: FirstItem[] }) {
-  return <div className="map-page" data-snap="half"><div className="controls skeleton"><div className="bar-row"><Brand /><span className="muted">載入中</span></div></div><div className="map-area"><div className="map" /></div><section className="panel"><div className="handle"><i /></div><div className="panel-scroll"><FirstList first={first} /></div></section></div>;
+  return <div className="map-page" data-snap="half"><div className="controls skeleton"><div className="bar-row"><Brand /><span className="muted">載入中</span></div></div><div className="map-area"><div className="map" /></div><section className="panel"><div className="handle"><i /></div><div className="panel-scroll"><p className="count" role="status">{FIRST_TEXT}</p><p className="level">各縣市的資料完整程度不同</p><div className="live-box skeleton-line"><b>即時狀況</b><span>載入中</span></div><FirstList first={first} /></div></section></div>;
 }
+const FIRST_TEXT = "近期的封路，正在載入今天的清單";
 function FirstList({ first }: { first: FirstItem[] }) {
-  return <><p className="count" role="status">近期的封路，正在載入今天的清單</p><p className="level">各縣市的資料完整程度不同</p><div className="live-box skeleton-line"><b>即時狀況</b><span>載入中</span></div><ul className="items">{first.map((i) => <li key={i.id} className="item"><h2><span className="t"><Verdict of={i.verdict} />{i.title}</span></h2><p className="when">{i.when}</p><p className="where">{i.where}</p><span className="status">{i.styles.map((s) => <i key={s} className={`ln ${s}`} aria-hidden="true" />)}{i.status}</span></li>)}</ul></>;
+  return <ul className="items">{first.map((i) => <li key={i.id} className="item"><h2><span className="t"><Verdict of={i.verdict} />{i.title}</span></h2><p className="when">{i.when}</p><p className="where">{i.where}</p><span className="status">{i.styles.map((s) => <i key={s} className={`ln ${s}`} aria-hidden="true" />)}{i.status}</span></li>)}</ul>;
 }
 
 function Loaded({ now, today, first }: { now: number; today: string; first: FirstItem[] }) {
@@ -139,12 +140,14 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
       <section className="panel" aria-label="封路清單">
         <SheetHandle snap={snap} setSnap={setSnap} />
         <div className="panel-scroll" ref={list}>
-          {data.state === "loading" && (params.size === 0 && !county ? <FirstList first={first} /> : <p className="count" role="status">載入封路資料</p>)}
+          {data.state === "loading" && <p className="count" role="status">{params.size === 0 && !county ? FIRST_TEXT : "載入封路資料"}</p>}
           {data.state === "error" && <div className="warn" role="alert"><p>封路資料載入失敗，目前無法判斷有沒有封路。</p><button type="button" className="chip" onClick={data.retry}>重新載入</button></div>}
           {data.state === "ready" && <p className="count" role="status">{items.length ? `${spanText || (isToday ? "今天" : shortDate(date))}${placeText}查到 ${items.length} 項封路${until || minute === null ? "" : `（${clock(minute)}）`}` : cats.length || (!until && minute !== null) ? "這個篩選條件下沒有查到封路" : noRecord ? (until ? "沒有這段期間的紀錄" : "沒有這天的紀錄") : `${spanText || (isToday ? "今天" : shortDate(date))}${placeText}沒有查到已公告的封路`}</p>}
           {level ? <p className="level"><b>{LEVEL_NAME[level]}</b>{LEVEL_TEXT[level]}{data.state === "ready" && !items.length && !noRecord && <span>{emptyText(level)}</span>}</p>
             : <p className="level">{data.state === "ready" && !items.length && !noRecord && <span>沒有查到不代表沒有封路。</span>}各縣市的資料完整程度不同，<Link href="/about#coverage" prefetch={false}>看各縣市等級</Link></p>}
           {isToday && (roads || cats.includes("floodgate")) && <LiveRoads compact now={now} live={live} items={alerts} day={date} selected={selected} onSelect={select} roads={roads} gates={!cats.length || cats.includes("floodgate")} />}
+          {/* 等級和即時狀況的位置載入前後都一樣，畫面才不會跳 */}
+          {data.state === "loading" && params.size === 0 && !county && <FirstList first={first} />}
           {data.state === "ready" && <>
             <ul className="items">{main.map((i) => card(i, until ? null : date))}</ul>
             {long.length > 0 && <details className="group" open={long.some((i) => i.closure.id === selected) || undefined}><summary>長期施工和常態管制 {long.length} 項</summary><ul className="items">{long.map((i) => card(i, until ? null : date))}</ul></details>}

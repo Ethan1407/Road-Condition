@@ -78,7 +78,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 12px
 .event-list{list-style:none;padding:0}.event-list>li{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:16px;padding:16px 0;border-top:1px solid var(--line)}
 .event-list .d{font-weight:700;font-size:20px;line-height:1.3}.event-list .d small{display:block;font-weight:400;font-size:14px;color:var(--muted)}
 .event-list h2 a{color:inherit;display:inline-block;padding:4px 0}.event-list>li[data-cancelled] h2 a{text-decoration:line-through}
-.actions{display:flex;flex-wrap:wrap;gap:8px;align-content:start}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-content:start;align-items:center}.actions>.button{max-width:100%;overflow-wrap:anywhere}
 .notice b{background:var(--est);color:var(--on);border-radius:4px;padding:1px 8px}.notice.cancelled b{background:var(--full)}
 .month-nav{display:flex;align-items:center;justify-content:space-between}
 .month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:solid var(--line);border-width:1px 0 0 1px}
@@ -182,3 +182,5 @@ body:has(.check-page){height:100dvh;overflow:hidden}
 .event-list h2 a{display:inline-block;padding:4px 0}.more-events{margin:16px 0}
 td.wrap:last-child{white-space:normal}.prose .theme{color:var(--ink);font-size:16px}
 .past{border:1px dashed var(--edge);border-radius:6px;padding:4px 12px 10px;margin:14px 0}.past h2{font-size:17px}.past ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}.past p{margin:2px 0;font-size:15px}
+/* 手機上來源欄要換行，不能被切掉 */
+@media(max-width:640px){.table-wrap table.levels{min-width:0}.levels td.wrap{white-space:normal}.levels th small{display:block}}

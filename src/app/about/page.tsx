@@ -32,7 +32,7 @@ export default function Page() {
       <h2 id="coverage">各縣市的封路資料</h2>
       <ul>{(["full", "partial", "basic"] as Level[]).map((l) => <li key={l}><b>{LEVEL_NAME[l]}</b>：{LEVEL_TEXT[l]}</li>)}</ul>
       <p>全台都有：{NATIONAL_SOURCES.join("、")}。下表是另外檢查的地方來源。寫「沒有」的項目，請直接查當地主管機關。</p>
-      <div className="table-wrap" role="region" aria-label="各縣市的封路來源" tabIndex={0}><table><thead><tr><th scope="col">縣市</th><th scope="col">等級</th><th scope="col">地方來源（種類）</th></tr></thead><tbody>{REGION_NAMES.flatMap((r) => REGIONS[r].map((c) => <tr key={c}><th scope="row">{COUNTIES[c]}<small className="muted">　{REGION_TEXT[r]}</small></th><td>{LEVEL_NAME[levelOf(c)]}</td><td className="wrap">{LOCAL_SOURCES[c] ? KINDS.flatMap((k) => { const s = sourcesFor(c, k); return s.length ? [`${CATEGORY[k]}：${s.join("、")}`] : []; }).join("；") : "沒有"}</td></tr>))}</tbody></table></div>
+      <div className="table-wrap" role="region" aria-label="各縣市的封路來源" tabIndex={0}><table className="levels"><thead><tr><th scope="col">縣市</th><th scope="col">等級</th><th scope="col">地方來源（種類）</th></tr></thead><tbody>{REGION_NAMES.flatMap((r) => REGIONS[r].map((c) => <tr key={c}><th scope="row">{COUNTIES[c]}<small className="muted">　{REGION_TEXT[r]}</small></th><td>{LEVEL_NAME[levelOf(c)]}</td><td className="wrap">{LOCAL_SOURCES[c] ? KINDS.flatMap((k) => { const s = sourcesFor(c, k); return s.length ? [`${CATEGORY[k]}：${s.join("、")}`] : []; }).join("；") : "沒有"}</td></tr>))}</tbody></table></div>
       <h2 id="completeness">活動資料的完整度</h2>
       <p>{longDate(day)}統計，還沒結束的活動共 {full.total} 場。</p>
       <ul>

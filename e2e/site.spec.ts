@@ -296,3 +296,8 @@ test("今年還沒公告的活動，寫出往年曾封閉的路段和來源", as
   await page.goto("/events/2027-09-12-8936b4"); const p = page.locator(".notice-line", { hasText: "往年曾封閉" }); await expect(p).toContainText("今年尚未公告"); await expect(p).toContainText("2026 年"); await expect(p.getByRole("link")).toHaveAttribute("href", /^https/);
   await page.goto("/?date=2027-09-12"); await expect(page.locator("[data-count], .list, main").first()).toBeVisible(); await expect(page.getByText("往年曾封閉")).toHaveCount(0);
 });
+test("360 寬：活動按鈕和各縣市來源表都不會超出畫面", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 }); await page.clock.setFixedTime(new Date("2027-01-01T02:00:00Z")); await page.goto("/events"); await expect(page.locator(".event-list>li").first()).toBeVisible();
+  expect(await page.evaluate(() => [...document.querySelectorAll("main a, main button")].filter((e) => e.getBoundingClientRect().right > innerWidth).map((e) => e.textContent))).toEqual([]);
+  await page.goto("/about"); expect(await page.locator(".table-wrap:has(.levels)").evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+});
