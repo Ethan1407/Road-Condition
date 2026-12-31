@@ -20,16 +20,25 @@ export const shortDate = (d: string) => { const [, m, n] = d.split("-").map(Numb
 export const weekdayName = (d: string) => `週${WEEK[weekday(d)]}`;
 export const isoDate = (iso: string) => today(ms(iso));
 
+/** 拆成日期和時刻；半夜 12 點結束的算前一天 24:00 */
+function parts(w: Window) {
+  const s = toIso(ms(w.start)), e = toIso(ms(w.end)), midnight = e.slice(11, 16) === "00:00";
+  return { from: s.slice(0, 10), start: s.slice(11, 16), to: midnight ? addDays(e.slice(0, 10), -1) : e.slice(0, 10), end: midnight ? "24:00" : e.slice(11, 16) };
+}
+/** 同一天寫一次日期，跨夜寫「到隔天」，跨多天兩邊都寫日期。day 是畫面上已經寫出來的日期，可以省略不重複 */
+function text(w: Window, day: string | null): string {
+  const { from, start, to, end } = parts(w), date = from === day ? "" : `${shortDate(from)} `;
+  if (from === to) return date + (start === "00:00" && end === "24:00" ? "整天" : `${start}–${end}`);
+  if (to === addDays(from, 1) && end <= start && day !== to) return `${date}${start} 到隔天 ${end}`;
+  const year = to.slice(0, 4) !== from.slice(0, 4) && ms(w.end) - ms(w.start) > 300 * DAY; // 超過大半年的才寫年份
+  const full = (d: string) => (year ? `${d.slice(0, 4)}/` : "") + shortDate(d);
+  return `${full(from)} ${start} 到 ${full(to)} ${end}`;
+}
 /** 一定帶日期的時段文字，用在跨多天的清單 */
-export const datedWindow = (w: Window) => { const d = isoDate(w.start); return `${shortDate(d)} ${windowText(w, d)}`; };
+export const datedWindow = (w: Window) => text(w, null);
 
 /** 以所選日期為準的時段文字；不在當天的端點會加上日期 */
 export function windowText(w: Window, day: string): string {
-  const t = (iso: string, isEnd: boolean) => {
-    const local = toIso(ms(iso)), d = local.slice(0, 10), hm = local.slice(11, 16);
-    if (d === day) return hm;
-    if (isEnd && hm === "00:00" && addDays(day, 1) === d) return "24:00";
-    return `${shortDate(d)} ${hm}`;
-  };
-  return `${t(w.start, false)}–${t(w.end, true)}`;
+  const [s, e] = dayRange(day), long = parts(w).from !== parts(w).to;
+  return text(w, day) + (long && ms(w.start) <= s && ms(w.end) >= e ? "，這天整天" : "");
 }

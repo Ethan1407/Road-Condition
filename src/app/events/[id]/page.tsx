@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { closureText, eventDates, NONE, Notice } from "../../../components/EventBits.tsx";
 import { EventActions, EventMap } from "../../../components/EventLive.tsx";
 import { SPORT } from "../../../lib/events.ts";
@@ -9,15 +9,16 @@ import { clock, isoDate, longDate, toIso, ms } from "../../../lib/time.ts";
 
 // 正式資料可能一場活動都還沒有。Next 會把沒列出的 id 交給頁面，由 notFound() 回 404。
 type Props = { params: Promise<{ id: string }> };
-export const generateStaticParams = () => publishedEvents().map((e) => ({ id: e.id }));
+export const generateStaticParams = () => publishedEvents().flatMap((e) => [e.id, ...(e.aliases ?? [])].map((id) => ({ id })));
 export const dynamicParams = false;
-const find = async (params: Props["params"]) => { const { id } = await params; return publishedEvents().find((e) => e.id === id); };
+const find = async (params: Props["params"]) => { const { id } = await params; return publishedEvents().find((e) => e.id === id || e.aliases?.includes(id)); };
 export async function generateMetadata({ params }: Props): Promise<Metadata> { return { title: (await find(params))?.name ?? "找不到活動" }; }
 
 const moment = (iso?: string, none = "尚未公布") => { if (!iso) return none; const t = toIso(ms(iso)); return `${longDate(t.slice(0, 10))} ${clock(Number(t.slice(11, 13)) * 60 + Number(t.slice(14, 16)))}`; };
 export default async function Page({ params }: Props) {
   const e = await find(params);
   if (!e) notFound();
+  if ((await params).id !== e.id) permanentRedirect(`/events/${e.id}`); // 合併過的舊網址
   const closures = publishedClosures(e.id);
   return (
     <article className="page detail-page">

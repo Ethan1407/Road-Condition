@@ -10,6 +10,7 @@ export function Notice({ event: e }: { event: SportsEvent }) {
   const old = e.previousDates?.at(-1);
   if (e.status === "cancelled") return <p className="notice cancelled"><b>已取消</b></p>;
   if (e.status === "postponed" || old) return <p className="notice"><b>{e.status === "postponed" ? "延期" : "已改期"}</b>{old && `　原訂 ${longDate(old.startDate)}`}</p>;
+  if (e.otherDate) return <p className="notice"><b>日期待確認</b>　另有來源寫 {longDate(e.otherDate)}，請向主辦單位確認</p>;
   return null;
 }
 export function RegText({ event: e, now, today }: { event: SportsEvent; now: number; today: string }) {

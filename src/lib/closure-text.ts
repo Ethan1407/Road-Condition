@@ -14,10 +14,14 @@ export function windowIn(item: ActiveClosure, day: string | null, w: Window): st
   const daily = (w: Window) => !!c.daily && !c.windows.some((x) => x.start === w.start && x.end === w.end) && !c.segments.some((s) => s.windows?.some((x) => x.start === w.start));
   return (day !== null ? windowText(w, day) : daily(w) ? `每天 ${windowText(w, isoDate(w.start))}` : datedWindow(w));
 }
-/** day 為 null 代表看的是一段期間，時段要寫日期 */
-export function closureWhen(item: ActiveClosure, day: string | null): string {
+/** day 為 null 代表看的是一段期間，時段要寫日期。now 用來挑正在進行或最近的時段 */
+export function closureWhen(item: ActiveClosure, day: string | null, now = 0): string {
   const c = item.closure, all = distinctWindows(item), text = (w: Window) => windowIn(item, day, w);
-  return all.length === 1 ? text(all[0]!) : c.daily ? all.map(text).join("、").replaceAll("、每天 ", "、") : day === null ? `${datedWindow({ start: all[0]!.start, end: all.reduce((m, w) => (ms(w.end) > ms(m) ? w.end : m), all[0]!.end) })}，共 ${all.length} 個時段` : `${all.length} 個時段，各路段不同`;
+  if (all.length === 1) return text(all[0]!);
+  if (c.daily) return all.map(text).join("、").replaceAll("、每天 ", "、");
+  // 多個時段中間是開放的，不能寫成一整段：只寫正在進行或最近的一個
+  const next = all.find((w) => ms(w.end) > now) ?? all[0]!;
+  return `${text(next)}，另有 ${all.length - 1} 個時段`;
 }
 export const closureNames = (item: ActiveClosure) => uniq(item.segments.map((s) => s.segment.name));
 export const closureWhere = (item: ActiveClosure) => { const n = closureNames(item); return `路段：${n.slice(0, 3).join("、")}${n.length > 3 ? ` 等 ${n.length} 段` : ""}`; };

@@ -63,6 +63,10 @@ export const eventSchema = z.strictObject({
   name: z.string().min(1),
   sport: z.enum(["cycling", "running", "triathlon", "other"]),
   startDate: date, endDate: date.optional(),
+  /** 合併掉的重複資料的 id，舊網址會轉到這一筆 */
+  aliases: z.array(id).optional(),
+  /** 來源的日期互相矛盾，又查不到主辦單位說明時，寫另一個來源的日期 */
+  otherDate: date.optional(),
   previousDates: z.array(z.strictObject({ startDate: date, changedAt: iso })).optional(),
   startTime: hm.optional(),
   venue: z.strictObject({ name: z.string().min(1), city: z.enum(CITY_NAMES).optional(), lat: z.number().min(21).max(27).optional(), lng: z.number().min(118).max(123).optional() }),

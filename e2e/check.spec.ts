@@ -44,6 +44,16 @@ test("壞檔有看得懂的說明，之後還能選正確的檔案", async ({ pa
   await input(page).setInputFiles({ name: "big.gpx", mimeType: "", buffer: Buffer.alloc(10 * 1024 * 1024 + 1) }); await expect(page.locator(".warn")).toContainText("10 MB");
   await real(page, "test-riverside"); await expect(page.locator(".summary")).toBeVisible(); await expect(page.locator(".warn")).toHaveCount(0);
 });
+test("選檔後立刻一直改日期、時間、均速和檔案，也會有最新的結果", async ({ page }) => {
+  await when(page, "2027-01-23", "06:00"); await real(page, "test-yuanshan"); await real(page, "test-riverside");
+  for (const [d, t] of [["2026-12-30", "05:00"], ["2027-01-10", "09:00"], ["2027-01-22", "10:00"], ["2027-01-23", "14:00"], ["2027-01-23", "06:00"]] as const) await when(page, d, t);
+  await page.getByLabel(/均速/).fill("30"); await page.getByLabel(/均速/).fill("22");
+  await expect(page.locator(".conflicts > .conflict.confirm")).toHaveCount(2, { timeout: 5000 }); await expect(page.locator(".file")).toContainText("公里"); await expect(page.locator(".file")).not.toContainText("讀取中");
+});
+test("檢查程式載入失敗時說明原因，按再試一次就好", async ({ page }) => {
+  await page.addInitScript(() => { const W = window.Worker; let n = 0; window.Worker = class extends W { constructor(u: string | URL, o?: WorkerOptions) { if (!/maplibre/.test(String(u)) && n++ === 0) throw new Error("blocked"); super(u, o); } } as typeof Worker; });
+  await page.goto("/check"); await real(page, "test-riverside"); await expect(page.locator(".warn")).toContainText("載入失敗"); await page.getByRole("button", { name: "再試一次" }).click(); await expect(page.locator(".summary")).toBeVisible();
+});
 test("檔案裡的文字不會被當成程式執行", async ({ page }) => {
   await text(page, gpx([[[25.03, 121.5], [25.031, 121.5]]], "&lt;img src=x onerror=&quot;window.hacked=1&quot;&gt;"));
   await expect(page.locator(".file")).toContainText("<img src=x"); expect(await page.evaluate(() => "hacked" in window)).toBe(false);

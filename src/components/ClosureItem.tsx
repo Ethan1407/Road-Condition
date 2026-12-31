@@ -11,9 +11,9 @@ export function StatusLine({ item }: { item: ActiveClosure }) {
   return <span className="status">{styles.map((s) => <i key={s} className={`ln ${s}`} aria-hidden="true" />)}{text}{item.closure.verification === "unverified" && <b className="tag-unverified">未確認</b>}</span>;
 }
 
-export function ClosureItem({ item, day, open, onToggle }: { item: ActiveClosure; /** null 代表看的是一段期間，時段要寫日期 */ day: string | null; open: boolean; onToggle: () => void }) {
+export function ClosureItem({ item, day, now = 0, open, onToggle }: { item: ActiveClosure; now?: number; /** null 代表看的是一段期間，時段要寫日期 */ day: string | null; open: boolean; onToggle: () => void }) {
   const c = item.closure, approx = item.segments.some((s) => s.segment.extent === "approximate");
-  const summary = closureWhen(item, day), text = (w: Window) => windowIn(item, day, w);
+  const summary = closureWhen(item, day, now), text = (w: Window) => windowIn(item, day, w);
   const sites = useLoad("event-sites", loadEventSites), site = c.eventId && sites.state === "ready" ? sites.data[c.eventId] : undefined;
   const access = uniq(item.segments.map((s) => s.bicycleAccess)), sev = uniq(item.segments.map((s) => s.severity));
   return (

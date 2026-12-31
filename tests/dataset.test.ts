@@ -47,6 +47,9 @@ describe("資料集", () => {
     expect(s.open.map((c) => c.id)).toEqual(["a-long"]); expect(s.index.closureMonths).toEqual(["2027-01", "2027-02", "2027-03", "2027-04"]);
     expect(Object.values(s.closures).map((v) => v.map((c) => c.id))).toEqual([["a-short"], ["a-short"], [], []]);
   });
+  it("合併掉的活動不能還留著另一筆", () => {
+    put("events", event({ id: "test-new", aliases: ["test-e"] })); expect(load().events).toHaveLength(1); put("events", event()); expect(() => load()).toThrow("還有另一筆資料");
+  });
   it("依月份切分，被取代的不輸出", () => {
     put("closures", closure({ id: "test-old" })); put("closures", closure({ id: "test-new", supersedes: ["test-old"] })); put("events", event());
     const s = split(load());

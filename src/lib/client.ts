@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import type { Checked } from "./checked.ts";
 import type { DataIndex, EventRoads, EventSites } from "./dataset.ts";
 import { freshLive, LIVE, RADIO, type LiveAll } from "./live-types.ts";
 import { indexPlaces, type PlaceFile, type PlaceIndex } from "./places.ts";
@@ -65,6 +66,13 @@ export function useLive(on: boolean, now: number): LiveAll | null {
     load(); const t = setInterval(load, LIVE.keepMs); return () => { stop = true; clearInterval(t); };
   }, [on]);
   return on && live ? { roads: freshLive(live.roads, now), radio: freshLive(live.radio, now, RADIO.staleMs) } : null;
+}
+
+/** 上次成功檢查機關公告的時間。讀不到就是 null，畫面不寫 */
+export function useChecked(): string | null {
+  const [at, set] = useState<string | null>(null);
+  useEffect(() => { let live = true; fetch("/api/status").then((r) => (r.ok ? r.json() : null)).then((c: Checked | null) => { if (live && c?.at) set(c.at); }, () => { /* 讀不到就不寫 */ }); return () => { live = false; }; }, []);
+  return at;
 }
 
 const minute = () => Math.floor(Date.now() / 60_000) * 60_000;

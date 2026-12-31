@@ -1,15 +1,15 @@
 "use client";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Kind, Result } from "../lib/check.ts";
+import { checkClient, type CheckClient, type Failed } from "../lib/check-client.ts";
 import { CHECK } from "../lib/check-config.ts";
 import { loadClosures, loadIndex, useLoad, useNow } from "../lib/client.ts";
 import { HISTORY_START } from "../lib/config.ts";
 import type { LngLat } from "../lib/gpx.ts";
-import type { Closure } from "../lib/schema.ts";
 import { addDays, isDate, isoDate, longDate, shortDate, toIso, today as todayOf, windowText } from "../lib/time.ts";
-import type { GroupView, Reply, Request, RouteInfo } from "../workers/check.worker.ts";
+import type { GroupView, RouteInfo } from "../workers/check.worker.ts";
 
 const RouteMap = dynamic(() => import("./RouteMap.tsx").then((m) => m.RouteMap), { ssr: false, loading: () => <div className="map"><p className="map-problem">地圖載入中</p></div> });
 const RESULT: Record<Result, string> = { hit: "會遇到", confirm: "請確認", clear: "時間錯開" };
@@ -20,24 +20,13 @@ const span = (s: { fromM: number; toM: number }) => (km(s.fromM) === km(s.toM) ?
 const clockOn = (t: number, day: string) => { const s = toIso(t), d = s.slice(0, 10); return (d === day ? "" : shortDate(d) + " ") + s.slice(11, 16); };
 const between = (g: { passFrom: number; passTo: number }, day: string) => { const a = clockOn(g.passFrom, day), b = clockOn(g.passTo, day); return a === b ? a : `${a} 到 ${b}`; };
 
-type Send = (m: { type: "load"; bytes: ArrayBuffer } | { type: "check"; closures: Closure[]; options: { start: number; speedKmh: number } }) => Promise<Reply>;
-function useWorker(): Send {
-  const worker = useRef<Worker | null>(null), waiting = useRef(new Map<number, (r: Reply) => void>()), next = useRef(0);
-  useEffect(() => () => { worker.current?.terminate(); worker.current = null; }, []);
-  return useCallback((m) => new Promise((resolve) => {
-    const id = ++next.current, calls = waiting.current;
-    calls.set(id, resolve);
-    const fail = () => { for (const [k, done] of calls) done({ id: k, error: "這個瀏覽器無法執行路線檢查，請更新瀏覽器或換一個再試。" }); calls.clear(); worker.current = null; };
-    try {
-      if (!worker.current) {
-        const w = new Worker(new URL("../workers/check.worker.ts", import.meta.url), { type: "module" });
-        w.onmessage = (e: MessageEvent<Reply>) => { calls.get(e.data.id)?.(e.data); calls.delete(e.data.id); };
-        w.onerror = fail; worker.current = w;
-      }
-      worker.current.postMessage({ ...m, id } satisfies Request, m.type === "load" ? [m.bytes] : []);
-    } catch { fail(); }
-  }), []);
+function useWorker(): CheckClient {
+  const [client] = useState(() => checkClient(() => new Worker(new URL("../workers/check.worker.ts", import.meta.url), { type: "module" })));
+  useEffect(() => () => client.dispose(), [client]);
+  return client;
 }
+/** 失敗原因，可能是暫時的就附上再試一次 */
+const Failure = ({ why, again }: { why: Failed; again: () => void }) => <div className="warn" role="alert"><p>{why.error}</p>{why.retry && <button type="button" className="chip" onClick={again}>再試一次</button>}</div>;
 
 export function CheckPage() {
   const now = useNow();
@@ -45,8 +34,8 @@ export function CheckPage() {
 }
 
 function Loaded({ today }: { today: string }) {
-  const send = useWorker(), latest = useRef(0);
-  const [route, setRoute] = useState<{ info: RouteInfo; label: string; n: number } | null>(null), [reading, setReading] = useState(false), [error, setError] = useState<string | null>(null);
+  const client = useWorker(), latest = useRef(0), last = useRef<File | undefined>(undefined);
+  const [route, setRoute] = useState<{ info: RouteInfo; label: string; n: number } | null>(null), [reading, setReading] = useState(false), [error, setError] = useState<Failed | null>(null);
   const [date, setDate] = useState(today), [time, setTime] = useState("07:00"), [speed, setSpeed] = useState<string>(String(CHECK.defaultSpeedKmh));
   const [over, setOver] = useState(false);
   // 趁使用者還在選檔時先載入地圖程式，結果出來時才不會卡一下
@@ -54,14 +43,12 @@ function Loaded({ today }: { today: string }) {
 
   const open = async (file: File | undefined) => {
     if (!file) return;
-    const n = ++latest.current;
+    const n = ++latest.current; last.current = file;
     setError(null); setReading(true);
-    let reply: Reply;
-    if (file.size > CHECK.maxBytes) reply = { id: 0, error: "檔案超過 10 MB，請先縮小或分成幾個檔案。" };
-    else try { reply = await send({ type: "load", bytes: await file.arrayBuffer() }); } catch { reply = { id: 0, error: "無法讀取這個檔案，請重新選擇。" }; }
-    if (n !== latest.current) return; // 使用者已經又選了別的檔案
+    const reply = file.size > CHECK.maxBytes ? { error: "檔案超過 10 MB，請先縮小或分成幾個檔案。", retry: false } : await client.load(() => file.arrayBuffer());
+    if (n !== latest.current || reply === "stale") return; // 使用者已經又選了別的檔案
     setReading(false);
-    if ("route" in reply) setRoute({ info: reply.route, label: reply.route.name ?? file.name, n }); else { setRoute(null); setError("error" in reply ? reply.error : "無法讀取這個檔案。"); }
+    if ("route" in reply) setRoute({ info: reply.route, label: reply.route.name ?? file.name, n }); else { setRoute(null); setError(reply); }
   };
   const drop = {
     onDragOver: (e: React.DragEvent) => { e.preventDefault(); setOver(true); }, onDragLeave: () => setOver(false),
@@ -81,7 +68,7 @@ function Loaded({ today }: { today: string }) {
     {problem && <p className="warn" role="alert">{problem}</p>}
   </>;
   const privacy = <p className="muted">GPX 只在你的瀏覽器裡處理，不會上傳。底圖會依你看的位置向 OpenFreeMap 載入，對方可能知道你在看哪一帶。</p>;
-  const failed = error && <p className="warn" role="alert">{error}</p>;
+  const failed = error && <Failure why={error} again={() => void open(last.current)} />;
 
   if (!route) return (
     <div className="page prose check-start"><h1>路線檢查</h1><p>看你的路線會在第幾公里、幾點遇到封路。</p>
@@ -89,13 +76,13 @@ function Loaded({ today }: { today: string }) {
       {failed}{form}{privacy}
     </div>
   );
-  return <Results key={route.n} send={send} info={route.info} today={today} date={date} start={problem ? null : Date.parse(`${date}T${time}:00+08:00`)} speedKmh={v} drop={drop}
+  return <Results key={route.n} client={client} info={route.info} today={today} date={date} start={problem ? null : Date.parse(`${date}T${time}:00+08:00`)} speedKmh={v} drop={drop}
     header={<><div className="file"><span><b>{route.label}</b><small>{km(route.info.totalM)} 公里</small></span>{picker(reading ? "讀取中" : "換檔案", "chip file-button")}</div>{failed}{form}</>} footer={privacy} />;
 }
 
-type ResultsProps = { send: Send; info: RouteInfo; today: string; date: string; start: number | null; speedKmh: number; header: React.ReactNode; footer: React.ReactNode; drop: React.HTMLAttributes<HTMLDivElement> };
+type ResultsProps = { client: CheckClient; info: RouteInfo; today: string; date: string; start: number | null; speedKmh: number; header: React.ReactNode; footer: React.ReactNode; drop: React.HTMLAttributes<HTMLDivElement> };
 const NO_GROUPS: GroupView[] = [];
-function Results({ send, info, today, date, start, speedKmh, header, footer, drop }: ResultsProps) {
+function Results({ client, info, today, date, start, speedKmh, header, footer, drop }: ResultsProps) {
   const end = start === null ? null : start + (info.totalM / 1000 / speedKmh) * 3600_000;
   // 緩衝時間可能跨到前後一天，跨月時兩個月的檔案都要載入
   const months: string[] = [];
@@ -103,14 +90,14 @@ function Results({ send, info, today, date, start, speedKmh, header, footer, dro
   const key = months.join(), data = useLoad(key, async () => [...new Map((await Promise.all(months.map(loadClosures))).flat().map((c) => [c.id, c])).values()]), index = useLoad("index", loadIndex);
   const closures = data.state === "ready" ? data.data : null;
 
-  const [done, setDone] = useState<{ key: string; groups: GroupView[]; error?: string } | null>(null);
-  const want = `${key}|${start}|${speedKmh}`;
+  const [done, setDone] = useState<{ key: string; groups: GroupView[]; error?: Failed } | null>(null), [tries, setTries] = useState(0);
+  const want = `${key}|${start}|${speedKmh}|${tries}`;
   useEffect(() => {
     if (!closures || start === null) return;
     let live = true;
-    void send({ type: "check", closures, options: { start, speedKmh } }).then((r) => { if (live) setDone("groups" in r ? { key: want, groups: r.groups } : { key: want, groups: [], error: "error" in r ? r.error : "檢查失敗" }); });
+    void client.ask({ type: "check", closures, options: { start, speedKmh } }).then((r) => { if (live && r !== "stale") setDone("groups" in r ? { key: want, groups: r.groups } : { key: want, groups: [], error: r }); });
     return () => { live = false; };
-  }, [send, closures, start, speedKmh, want]);
+  }, [client, closures, start, speedKmh, want]);
   const result = done?.key === want ? done : null, groups = result?.groups ?? NO_GROUPS;
   const shown = useMemo(() => groups.filter((g) => g.result !== "clear"), [groups]), clear = groups.filter((g) => g.result === "clear");
   const [focus, setFocus] = useState<{ lines: LngLat[][]; from: GroupView[] } | null>(null);
@@ -148,7 +135,7 @@ function Results({ send, info, today, date, start, speedKmh, header, footer, dro
         <section className="setup" aria-label="路線和出發時間">{header}</section>
         <section className="outcome" aria-label="檢查結果">
           {start === null ? null : data.state === "error" ? <div className="warn" role="alert"><p>封路資料載入失敗，目前無法判斷會不會遇到封路。</p><button type="button" className="chip" onClick={data.retry}>重新載入</button></div>
-            : result?.error ? <p className="warn" role="alert">{result.error}</p> : !result ? <p role="status">比對中</p> : <>
+            : result?.error ? <Failure why={result.error} again={() => setTries(tries + 1)} /> : !result ? <p role="status">比對中</p> : <>
               <div role="status" className="summary">
                 {shown.length > 0 ? <p className="sum">{(["hit", "confirm", "clear"] as const).filter(count).map((r) => <span key={r} className={r}><b>{count(r)}</b> {RESULT[r]}</span>)}</p>
                   : allOutside ? <p className="none">這條路線都在雙北桃園以外，沒有封路資料可以檢查</p>

@@ -6,6 +6,8 @@ import { draftSchema, toClosure } from "./draft.ts";
 import { eventDraftSchema } from "./event-draft.ts";
 import { closureSchema, eventSchema, type Closure, type SportsEvent } from "./schema.ts";
 import { activeOn, monthsOf } from "./closures.ts";
+import { groupSources } from "./source-groups.ts";
+import type { SourceRow } from "./source-types.ts";
 import type { Window } from "./time.ts";
 import { HISTORY_START } from "./config.ts";
 
@@ -66,6 +68,7 @@ function check(closures: Closure[], events: SportsEvent[], errors: string[], all
     for (const s of c.supersedes ?? []) if (!cid.has(s) || s === c.id) errors.push(`${c.id}：找不到被取代的公告 ${s}`);
   }
   for (const e of events) {
+    for (const a of e.aliases ?? []) if (eid.has(a)) errors.push(`${e.id}：別名 ${a} 還有另一筆資料`);
     if (!e.venue.city) errors.push(`${e.id}：活動沒有縣市，不能發布`);
     if (e.startDate < HISTORY_START) errors.push(`${e.id}：早於 ${HISTORY_START}`);
     // 「看封路」會打開活動開始那天的地圖，那天沒有封路就會是空的
@@ -78,7 +81,7 @@ function check(closures: Closure[], events: SportsEvent[], errors: string[], all
 export type EventRoads = Record<string, { name: string; windows: Window[] }[]>;
 /** 地圖上的封路要連去的活動官方網站 */
 export type EventSites = Record<string, string>;
-export type DataIndex = { closureMonths: string[]; eventMonths: string[]; updatedAt: string | null; drafts: boolean; sources: { name: string; fetchedAt: string }[] };
+export type DataIndex = { closureMonths: string[]; eventMonths: string[]; updatedAt: string | null; drafts: boolean; sources: SourceRow[] };
 /** 切成每月一檔。沒有結束日、或橫跨 4 個月以上的封路（例如假日常態管制）放在 open.json，任何月份都一起載入，才不會每個月重複下載。 */
 export function split(d: Dataset) {
   const closures: Record<string, Closure[]> = {}, open: Closure[] = [], events: Record<string, SportsEvent[]> = {};
@@ -90,11 +93,10 @@ export function split(d: Dataset) {
     const list = (roads[c.eventId] ??= []), windows = s.windows ?? c.windows;
     if (!list.some((x) => x.name === s.name)) list.push({ name: s.name, windows });
   }
-  const src = new Map<string, string>();
-  for (const s of [...d.closures, ...d.events].flatMap((x) => x.sources)) if ((src.get(s.name) ?? "") < s.fetchedAt) src.set(s.name, s.fetchedAt);
+  const sources = [...d.closures, ...d.events].flatMap((x) => x.sources);
   const index: DataIndex = {
     closureMonths: Object.keys(closures).sort(), eventMonths: Object.keys(events).sort(),
-    updatedAt: [...src.values()].sort().at(-1) ?? null, drafts: d.draftIds.length > 0, sources: [...src].map(([name, fetchedAt]) => ({ name, fetchedAt })),
+    updatedAt: sources.map((s) => s.fetchedAt).sort().at(-1) ?? null, drafts: d.draftIds.length > 0, sources: groupSources(sources),
   };
   return { closures, open, events, index, roads, sites: Object.fromEntries(d.events.flatMap((e) => { const u = e.officialUrl ?? e.registration.url; return roads[e.id] && u ? [[e.id, u]] : []; })) as EventSites };
 }

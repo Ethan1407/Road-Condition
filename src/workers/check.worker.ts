@@ -30,7 +30,7 @@ self.onmessage = ({ data: m }: MessageEvent<Request>) => {
   let reply: Reply;
   try {
     if (m.type === "load") reply = { id: m.id, route: load(m.bytes) };
-    else { const t = track; if (!t) return; reply = { id: m.id, groups: groupEncounters(checkRoute(t, m.closures, m.options)).map((g) => ({ ...g, lines: g.items.map((e) => slice(t, e)) })) }; }
+    else { const t = track; if (!t) throw new GpxError("還沒有路線，請重新選擇檔案。"); reply = { id: m.id, groups: groupEncounters(checkRoute(t, m.closures, m.options)).map((g) => ({ ...g, lines: g.items.map((e) => slice(t, e)) })) }; }
   } catch (e) { reply = { id: m.id, error: e instanceof GpxError ? e.message : "檢查時發生錯誤，請重新選擇檔案。" }; }
   self.postMessage(reply);
 };

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { activeBetween, activeOn, monthsOf } from "../src/lib/closures.ts";
-import { addDays, isDate, today, windowText } from "../src/lib/time.ts";
+import { addDays, datedWindow, isDate, today, windowText } from "../src/lib/time.ts";
+import { closureWhen } from "../src/lib/closure-text.ts";
 import { filterEvents, regStatus, toIcs } from "../src/lib/events.ts";
 import { closureSchema, eventSchema } from "../src/lib/schema.ts";
 import { closure, event } from "./helpers.ts";
@@ -16,8 +17,24 @@ describe("台北日期", () => {
   });
   it("跨日時段顯示日期", () => {
     const w = closure().windows[0]!;
-    expect(windowText(w, "2026-12-31")).toBe("22:00–1/1 03:00"); expect(windowText(w, "2027-01-01")).toBe("12/31 22:00–03:00");
+    expect(windowText(w, "2026-12-31")).toBe("22:00 到隔天 03:00"); expect(windowText(w, "2027-01-01")).toBe("12/31 22:00 到 1/1 03:00"); expect(datedWindow(w)).toBe("12/31 22:00 到隔天 03:00");
     expect(windowText({ start: "2026-12-31T18:00:00+08:00", end: "2027-01-01T00:00:00+08:00" }, "2026-12-31")).toBe("18:00–24:00");
+  });
+  it("跨多天的時段兩邊都寫日期，中間的日子另外寫整天", () => {
+    const w = { start: "2026-12-26T09:00:00+08:00", end: "2026-12-31T21:00:00+08:00" };
+    expect(windowText(w, "2026-12-31")).toBe("12/26 09:00 到 12/31 21:00"); expect(windowText(w, "2026-12-26")).toBe("12/26 09:00 到 12/31 21:00");
+    expect(windowText(w, "2026-12-28")).toBe("12/26 09:00 到 12/31 21:00，這天整天"); expect(datedWindow(w)).toBe("12/26 09:00 到 12/31 21:00");
+    expect(windowText({ start: "2027-01-01T00:00:00+08:00", end: "2027-01-02T00:00:00+08:00" }, "2027-01-01")).toBe("整天");
+    expect(windowText({ start: "2027-01-01T00:00:00+08:00", end: "2027-01-03T00:00:00+08:00" }, "2027-01-02")).toBe("1/1 00:00 到 1/2 24:00，這天整天");
+    expect(windowText({ start: "2027-01-01T08:00:00+08:00", end: "2027-01-02T09:00:00+08:00" }, "2027-01-01")).toBe("1/1 08:00 到 1/2 09:00"); // 超過 24 小時不算跨夜
+    expect(datedWindow({ start: "2026-03-01T08:00:00+08:00", end: "2027-06-30T17:00:00+08:00" })).toBe("2026/3/1 08:00 到 2027/6/30 17:00");
+  });
+  it("多個時段不寫成一整段，先列正在進行或最近的", () => {
+    const at = (d: string) => ({ start: `${d}T13:00:00+08:00`, end: `${d}T18:00:00+08:00` }), c = closure({ windows: [at("2026-12-25"), at("2026-12-28"), at("2027-01-01")] }), now = Date.parse("2026-12-28T15:00:00+08:00");
+    expect(closureWhen(activeBetween([c], Date.parse("2026-12-25T00:00:00+08:00"), "2027-01-05")[0]!, null)).toBe("12/25 13:00–18:00，另有 2 個時段");
+    expect(closureWhen(activeBetween([c], now, "2027-01-05")[0]!, null, now)).toBe("12/28 13:00–18:00，另有 1 個時段");
+    const s = c.segments[0]!, two = closure({ segments: [s, { ...s, name: "晚開放", windows: [{ start: "2026-12-31T06:00:00+08:00", end: "2026-12-31T08:00:00+08:00" }] }] });
+    expect(closureWhen(activeOn([two], "2026-12-31")[0]!, "2026-12-31", Date.parse("2026-12-31T09:00:00+08:00"))).toBe("22:00 到隔天 03:00，另有 1 個時段");
   });
 });
 

@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // 固定在臺北 2026-12-27（日）10:00；瀏覽器時區設成紐約，確認網站不看裝置時區
-test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date("2026-12-27T02:00:00Z")); await live(page, { state: "ok", dataAt: "2026-12-27T09:52:00+08:00", items: [] }); });
+test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date("2026-12-27T02:00:00Z")); await live(page, { state: "ok", dataAt: "2026-12-27T09:52:00+08:00", items: [] }); await checked(page, "2026-12-27T05:20:00+08:00"); });
+const checked = (page: Page, at: string | null) => page.route("**/api/status", (r) => r.fulfill({ json: { at } }));
 /** 測試不連到真的示警平台 */
 const quiet = { state: "ok", dataAt: "2026-12-27T09:50:00+08:00", items: [] };
 const live = (page: Page, roads: unknown, radio: unknown = quiet) => page.route("**/api/live", (r) => r.fulfill({ json: { roads, radio } }));
@@ -55,7 +56,7 @@ test("接下來一週、一個月、半年：列出路段，選日期會離開",
   await page.getByRole("button", { name: "接下來一週" }).click();
   await expect(page).toHaveURL(/range=week/); await expect(page.locator(".date-row strong")).toHaveText("12/27 到 1/2");
   await expect(page.locator(".item", { hasText: "臺北跨年晚會" })).toContainText("路段："); await expect(run).toHaveCount(0); await expect(page.locator(".time")).toHaveCount(0);
-  await page.getByRole("button", { name: "接下來一個月" }).click(); await expect(run).toContainText(/1\/23 06:00–\d\d:\d\d，共 4 個時段/); await expect(page.locator(".item", { hasText: "台7線" })).toContainText("每天 00:00–08:00、08:30–12:00");
+  await page.getByRole("button", { name: "接下來一個月" }).click(); await expect(run).toContainText(/1\/23 06:00–\d\d:\d\d，另有 3 個時段/); await expect(page.locator(".item", { hasText: "台7線" })).toContainText("每天 00:00–08:00、08:30–12:00");
   await expect(page.locator(".item", { hasText: "臺北跨年晚會" })).toHaveCount(1); // 跨月的只出現一次
   await mapReady(page); await page.waitForTimeout(1500); await page.screenshot({ path: "test-results/shots/range-1440.png" });
   await page.setViewportSize({ width: 390, height: 844 }); await page.screenshot({ path: "test-results/shots/range-390.png" }); await page.setViewportSize({ width: 1440, height: 900 });
@@ -164,6 +165,23 @@ test(".ics 可下載，不存在的活動回 404", async ({ request }) => {
   expect(r.ok()).toBe(true); expect(await r.text()).toContain("BEGIN:VEVENT");
   expect((await request.get("/events/no-such-event")).status()).toBe(404);
 });
+test("最後檢查公告和最後更新資料分開寫；讀不到就不寫，太久會提醒", async ({ page }) => {
+  const foot = page.locator(".foot"); await page.goto("/"); await expect(foot).toContainText("最後檢查公告：2026/12/27（日） 05:20"); await expect(foot).toContainText("最後更新資料："); await expect(foot.locator(".warn")).toHaveCount(0);
+  await checked(page, "2026-12-25T09:59:00+08:00"); await page.reload(); await expect(foot.locator(".warn")).toContainText("超過 48 小時");
+  await checked(page, null); await page.reload(); await expect(foot).toContainText("最後更新資料："); await expect(foot).not.toContainText("最後檢查公告");
+});
+test("sitemap 列出主要頁面和活動；合併過的舊活動網址會轉到現在的", async ({ page, request }) => {
+  const x = await (await request.get("/sitemap.xml")).text(); for (const p of ["/check", "/events", "/about", "/events/2027-good-morning-taipei"]) expect(x).toContain(`https://road-condition.vercel.app${p}<`);
+  expect(await (await request.get("/robots.txt")).text()).toContain("Sitemap: https://road-condition.vercel.app/sitemap.xml");
+  await page.goto("/events/2027-05-15-be3494"); await expect(page).toHaveURL(/2027-05-29-be3494/); await expect(page.locator("main")).toContainText("原訂 2027/5/15");
+  await page.goto("/events/2027-01-17-ab1172"); await expect(page.locator(".notice")).toContainText("日期待確認");
+});
+test("跨多天的封路兩邊都寫日期", async ({ page }) => { await page.goto("/?date=2026-12-31"); await expect(page.locator(".item", { hasText: "元旦升旗典禮設備搭建" }).locator(".when")).toHaveText("12/26 09:00 到 12/31 21:00"); });
+test("關於頁的來源預設收合，不會太長", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); await page.goto("/about"); expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(6000);
+  await expect(page.locator("details.sources")).toHaveCount(3); await expect(page.locator("details.sources[open]")).toHaveCount(0); await page.getByText(/^政府機關（/).click(); await expect(page.locator("details.sources[open]")).toContainText("警察廣播電臺");
+  await expect(page.getByText("政府資料開放授權條款第 1 版").first()).toBeVisible();
+});
 test("資料載入失敗時不會說沒有封路，並可重試", async ({ page }) => {
   await page.route("**/data/closures/open.json", (r) => r.abort());
   await page.goto("/"); await expect(page.getByRole("alert").filter({ hasText: "載入失敗" })).toBeVisible(); await expect(count(page)).toHaveCount(0);
@@ -202,7 +220,7 @@ test("即時封閉只在日期從今天開始時出現，清單和地圖都有",
   await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/"); const box = page.getByRole("region", { name: "即時狀況" });
   // 首頁先看到封路清單，即時狀況收成一行並寫出則數
   await expect(box.locator("summary")).toContainText("2 則通報"); await expect(box.getByRole("button", { name: /台7線/ })).toBeHidden(); await box.locator("summary").click(); await expect(box.getByRole("button", { name: /台7線/ })).toBeVisible(); await page.goto("/?date=2026-12-27");
-  await expect(box).toContainText("即時資料，未經人工確認"); await expect(box).toContainText("省道資料時間 09:52"); await expect(box).toContainText("警廣最新一則通報 09:50"); await box.getByRole("button", { name: /台9甲線/ }).click(); await expect(box).toContainText("現在可能已經排除"); await expect(box).toContainText("沒有座標，地圖上沒有標示"); await expect(box).toContainText("12/26 17:00–12/27 18:00"); await expect(box).toContainText("水門：即時狀態目前無法取得");
+  await expect(box).toContainText("即時資料，未經人工確認"); await expect(box).toContainText("省道資料時間 09:52"); await expect(box).toContainText("警廣最新一則通報 09:50"); await box.getByRole("button", { name: /台9甲線/ }).click(); await expect(box).toContainText("現在可能已經排除"); await expect(box).toContainText("沒有座標，地圖上沒有標示"); await expect(box).toContainText("12/26 17:00 到 12/27 18:00"); await expect(box).toContainText("水門：即時狀態目前無法取得");
   await box.getByRole("button", { name: /台7線/ }).click(); await expect(page).toHaveURL(/id=live-1/); await expect(box).toContainText("<b>邊坡落石</b>"); await expect(box).toContainText("只標代表點");
   await mapReady(page); await page.waitForTimeout(1500); await page.screenshot({ path: "test-results/shots/live-1440.png" });
   await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(500); await page.screenshot({ path: "test-results/shots/live-390.png" }); await page.setViewportSize({ width: 1440, height: 900 });

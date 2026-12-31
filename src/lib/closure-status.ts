@@ -5,7 +5,7 @@ import { ms } from "./time.ts";
 /** TDX 有每月用量上限，另外記次數 */
 export type TdxStatus = ClosureStatus_ & { usage: { month: string; calls: number } };
 type ClosureStatus_ = Pick<ClosureStatus, "at" | "sources" | "skipped" | "updates">;
-export type LocalStatus = ClosureStatus & { /** 上次全部成功的時間 */ okAt?: string };
+export type LocalStatus = ClosureStatus;
 export function mergeStatus(github: ClosureStatus | null, saved: LocalStatus | null, tdx: TdxStatus | null = null): ClosureStatus | null {
   if (tdx && github) github = { ...github, sources: [...github.sources, ...tdx.sources], updates: [...github.updates, ...tdx.updates] };
   if (!github || !saved) return github ?? saved;

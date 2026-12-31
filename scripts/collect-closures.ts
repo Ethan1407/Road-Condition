@@ -11,6 +11,7 @@ import { addDays, toIso, today as todayOf } from "../src/lib/time.ts";
 import { Fetcher, why } from "./collect/http.ts";
 import { keeper, readJson, writeJson } from "./collect/keep.ts";
 import { bodyOf, isLead, lastDate, NOTICE_SOURCES, noticeDraft } from "./collect/notices.ts";
+import { mostOk } from "../src/lib/checked.ts";
 import { diffs, findEvent, updateDraft, waiting } from "./collect/official.ts";
 import { isFast } from "./collect/pbs.ts";
 
@@ -45,8 +46,9 @@ const sources = await Promise.all(NOTICE_SOURCES.filter((s) => (LOCAL ? s.local 
 // 這次沒抓到的機關，保留上次的線索
 const lost = new Set(sources.filter((s) => !s.ok).map((s) => s.name));
 const status: ClosureStatus = { at, sources, skipped, updates: out.updates.sort((x, y) => x.id.localeCompare(y.id)), leads: [...leads, ...(before?.leads ?? []).filter((l) => l.from && lost.has(l.from))].sort((x, y) => y.date.localeCompare(x.date)), official: { checks: checks.sort((x, y) => x.date.localeCompare(y.date) || x.url.localeCompare(y.url)), waiting: waiting(events, found, today) } };
-const always = new Set(NOTICE_SOURCES.filter((s) => s.local).map((s) => s.id)), okAt = sources.filter((s) => always.has(s.id)).every((s) => s.ok) ? at : before?.okAt;
-writeJson(STATUS, LOCAL ? { ...status, ...(okAt ? { okAt } : {}) } : status);
+// 上次成功的時間：本機要兩個機關都抓到；每天自動執行的過半就算，網站上的「最後檢查公告」用這個時間
+const always = new Set(NOTICE_SOURCES.filter((s) => s.local).map((s) => s.id)), okAt = (LOCAL ? sources.filter((s) => always.has(s.id)).every((s) => s.ok) : mostOk(sources)) ? at : before?.okAt;
+writeJson(STATUS, { ...status, ...(okAt ? { okAt } : {}) });
 for (const s of sources) console.log(`${s.ok ? "成功" : "失敗"}　${s.name}　${s.ok ? `${s.count} 筆` : s.error}`);
 console.log(`新增封路草稿 ${out.added}、已有或已處理 ${out.kept}、來源有變動 ${out.updates.length}、線索 ${status.leads.length}、賽前比對 ${checks.length} 則${LOCAL ? "" : `（兩週內還沒看到公告 ${status.official!.waiting.length} 場）`}。未收：`, skipped);
 if (sources.every((s) => !s.ok)) process.exitCode = 1;

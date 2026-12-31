@@ -8,10 +8,11 @@ import type { FirstItem } from "../lib/closure-text.ts";
 import { PLACE_ZOOM, type Place } from "../lib/places.ts";
 import type { Closure } from "../lib/schema.ts";
 import { liveOn } from "../lib/live-types.ts";
-import { addDays, atMinutes, clock, dayRange, isDate, isoDate, longDate, shortDate, today as todayOf } from "../lib/time.ts";
+import { addDays, atMinutes, clock, dayRange, isDate, longDate, shortDate, today as todayOf } from "../lib/time.ts";
 import { ClosureItem } from "./ClosureItem.tsx";
 import { LiveRoads } from "./LiveRoads.tsx";
 import { PlaceSearch } from "./PlaceSearch.tsx";
+import { Updated } from "./Updated.tsx";
 
 const ClosureMap = dynamic(() => import("./ClosureMap.tsx").then((m) => m.ClosureMap), { ssr: false, loading: () => <div className="map"><p className="map-problem">地圖載入中</p></div> });
 const LEGEND = [["full", "已公告，全線封閉"], ["partial", "已公告，部分管制"], ["estimated", "推測，尚未正式公告"], ["live", "即時狀況"], ["unverified", "未確認"]] as const;
@@ -110,15 +111,15 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
           {data.state === "ready" && <>
             <p className="count" role="status">{items.length ? `${spanText}查到 ${items.length} 項封路${until || minute === null ? "" : `（${clock(minute)}）`}` : cats.length || (!until && minute !== null) ? "這個篩選條件下沒有查到封路" : noRecord ? (until ? "沒有這段期間的紀錄" : "沒有這天的紀錄") : until ? `${spanText}沒有查到已公告的封路` : "目前沒有查到已公告的封路"}</p>
             {!items.length && !noRecord && <p className="muted">沒有查到不代表沒有封路，出發前請再確認主管機關公告。</p>}
-            <ul className="items">{items.map((i) => <ClosureItem key={i.closure.id} item={i} day={until ? null : date} open={i.closure.id === selected} onToggle={() => select(i.closure.id === selected ? null : i.closure.id)} />)}</ul>
+            <ul className="items">{items.map((i) => <ClosureItem key={i.closure.id} now={now} item={i} day={until ? null : date} open={i.closure.id === selected} onToggle={() => select(i.closure.id === selected ? null : i.closure.id)} />)}</ul>
             {hasLater && <button type="button" className="later" aria-expanded={showLater} onClick={() => setOpenSpan(showLater ? "" : span)}>{showLater ? "收起未來封路路段" : "查看未來封路路段"}</button>}
             {showLater && <section aria-label="未來封路路段">
               {more.state === "loading" && <p role="status">載入未來的封路</p>}
               {more.state === "error" && <div className="warn" role="alert"><p>未來的封路載入失敗。</p><button type="button" className="chip" onClick={more.retry}>重新載入</button></div>}
-              {more.state === "ready" && <><p className="count">{shortDate(end)} 之後查到 {later.length} 項封路</p><ul className="items">{later.map((i) => <ClosureItem key={i.closure.id} item={i} day={null} open={i.closure.id === selected} onToggle={() => select(i.closure.id === selected ? null : i.closure.id)} />)}</ul></>}
+              {more.state === "ready" && <><p className="count">{shortDate(end)} 之後查到 {later.length} 項封路</p><ul className="items">{later.map((i) => <ClosureItem key={i.closure.id} now={now} item={i} day={null} open={i.closure.id === selected} onToggle={() => select(i.closure.id === selected ? null : i.closure.id)} />)}</ul></>}
             </section>}
           </>}
-          <p className="muted foot">涵蓋臺北市、新北市、桃園市。{index.state === "ready" && index.data.updatedAt && `資料更新：${longDate(isoDate(index.data.updatedAt))}`}</p>
+          <div className="foot"><p className="muted">涵蓋臺北市、新北市、桃園市。</p><Updated updatedAt={index.state === "ready" ? index.data.updatedAt : null} now={now} /></div>
         </div>
       </section>
     </div>

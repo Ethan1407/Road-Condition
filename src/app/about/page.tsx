@@ -3,6 +3,7 @@ import { CATEGORY } from "../../lib/closures.ts";
 import { CLOSURE_CITIES, HISTORY_START, REPORT_URL, UMAMI_WEBSITE_ID } from "../../lib/config.ts";
 import { publishedIndex } from "../../lib/published.ts";
 import { SOURCE_COVERAGE } from "../../lib/source-coverage.ts";
+import { SOURCE_GROUPS, type SourceGroup } from "../../lib/source-types.ts";
 import { isoDate, longDate } from "../../lib/time.ts";
 export const metadata: Metadata = { title: "關於" };
 export default function Page() {
@@ -27,7 +28,8 @@ export default function Page() {
       <div className="table-wrap" role="region" aria-label="各縣市的封路來源" tabIndex={0}><table><thead><tr><th scope="col">種類</th>{Object.values(CLOSURE_CITIES).map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead><tbody>{(Object.keys(CATEGORY) as (keyof typeof CATEGORY)[]).map((k) => <tr key={k}><th scope="row">{CATEGORY[k]}</th>{(Object.keys(CLOSURE_CITIES) as (keyof typeof CLOSURE_CITIES)[]).map((c) => <td key={c}>{SOURCE_COVERAGE[k][c] ?? <b>沒有找到</b>}</td>)}</tr>)}</tbody></table></div>
       <h2>資料來源與更新時間</h2>
       <p>賽事和機關公告每天自動收集一次，經人工審核後才顯示。封路前一天還沒審核的政府公告，會標「未確認」先顯示。</p>
-      {sources.length ? <table><thead><tr><th scope="col">來源</th><th scope="col">最後擷取</th></tr></thead><tbody>{[...sources].sort((a, b) => a.name.localeCompare(b.name, "zh-Hant")).map((s) => <tr key={s.name}><td>{s.name}</td><td>{longDate(isoDate(s.fetchedAt))}</td></tr>)}</tbody></table> : <p>目前還沒有已審核的資料。</p>}
+      <p>每一筆封路和活動的頁面都附有原始公告的連結。</p>
+      {(Object.keys(SOURCE_GROUPS) as SourceGroup[]).map((g) => { const list = sources.filter((s) => s.group === g); return list.length > 0 && <details key={g} className="sources"><summary>{SOURCE_GROUPS[g]}（{list.length} 個）</summary><table><thead><tr><th scope="col">來源</th><th scope="col">最後擷取</th></tr></thead><tbody>{list.map((s) => <tr key={s.name}><td>{s.name}</td><td>{longDate(isoDate(s.fetchedAt))}</td></tr>)}</tbody></table></details>; })}
       <h2>地圖與授權</h2>
       <ul>
         <li>道路線形、縣市界線與底圖資料：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap 貢獻者</a>，採 ODbL 授權。</li>
