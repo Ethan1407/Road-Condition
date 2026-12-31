@@ -144,7 +144,7 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
           {data.state === "ready" && <p className="count" role="status">{items.length ? `${spanText || (isToday ? "今天" : shortDate(date))}${placeText}查到 ${items.length} 項封路${until || minute === null ? "" : `（${clock(minute)}）`}` : cats.length || (!until && minute !== null) ? "這個篩選條件下沒有查到封路" : noRecord ? (until ? "沒有這段期間的紀錄" : "沒有這天的紀錄") : `${spanText || (isToday ? "今天" : shortDate(date))}${placeText}沒有查到已公告的封路`}</p>}
           {level ? <p className="level"><b>{LEVEL_NAME[level]}</b>{LEVEL_TEXT[level]}{data.state === "ready" && !items.length && !noRecord && <span>{emptyText(level)}</span>}</p>
             : <p className="level">{data.state === "ready" && !items.length && !noRecord && <span>沒有查到不代表沒有封路。</span>}各縣市的資料完整程度不同，<Link href="/about#coverage" prefetch={false}>看各縣市等級</Link></p>}
-          {isToday && (roads || cats.includes("floodgate")) && <LiveRoads compact live={live} items={alerts} day={date} selected={selected} onSelect={select} roads={roads} gates={!cats.length || cats.includes("floodgate")} />}
+          {isToday && (roads || cats.includes("floodgate")) && <LiveRoads compact now={now} live={live} items={alerts} day={date} selected={selected} onSelect={select} roads={roads} gates={!cats.length || cats.includes("floodgate")} />}
           {data.state === "ready" && <>
             <ul className="items">{main.map((i) => card(i, until ? null : date))}</ul>
             {long.length > 0 && <details className="group" open={long.some((i) => i.closure.id === selected) || undefined}><summary>長期施工和常態管制 {long.length} 項</summary><ul className="items">{long.map((i) => card(i, until ? null : date))}</ul></details>}

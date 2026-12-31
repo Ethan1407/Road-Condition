@@ -11,7 +11,7 @@ import { ACCESS_TEXT } from "../lib/closures.ts";
 import { HISTORY_START } from "../lib/config.ts";
 import { COUNTIES, regionOf, type CountyCode } from "../lib/counties.ts";
 import { LEVEL_NAME, LEVEL_TEXT, levelOf } from "../lib/coverage-levels.ts";
-import { liveOn } from "../lib/live-types.ts";
+import { isAging, liveOn } from "../lib/live-types.ts";
 import type { LngLat } from "../lib/gpx.ts";
 import { addDays, isDate, isoDate, longDate, shortDate, toIso, today as todayOf, windowText } from "../lib/time.ts";
 import type { GroupView, RouteInfo } from "../workers/check.worker.ts";
@@ -116,7 +116,7 @@ function Results({ client, info, now, today, date, time, onPick, start, speedKmh
   const look = (lines: LngLat[][]) => setFocus({ lines, from: groups });
   const list = useRef<HTMLDivElement>(null), [finder, setFinder] = useState(false);
   const byId = new Map(closures?.map((c) => [c.id, c]));
-  const isToday = date === today, live = useLive(isToday, now), nearby = useMemo(() => (live ? liveNear(info.pieces, liveOn([live.roads, live.radio].flatMap((l) => (l.state === "ok" ? l.items : [])), date, null, now)) : []), [live, info, date, now]), gone = live && [live.roads, live.radio].some((l) => l.state === "unavailable");
+  const isToday = date === today, live = useLive(isToday, now), nearby = useMemo(() => (live ? liveNear(info.pieces, liveOn([live.roads, live.radio].flatMap((l) => (l.state === "ok" ? l.items : [])), date, null, now)) : []), [live, info, date, now]), gone = live && [live.roads, live.radio].some((l) => l.state === "unavailable"), aging = !!live && isAging(live.radio, now);
   const weak = info.counties.filter((c) => levelOf(c.code) !== "full").map((c) => COUNTIES[c.code as CountyCode]), incomplete = weak.length ? `${weak.join("、")}的封路資料不完整，可能有封路沒有算進來。` : null;
   const text = shareText({ date, time, groups, closures: closures ?? [], updatedAt: index.state === "ready" ? index.data.updatedAt : null });
 
@@ -156,7 +156,7 @@ function Results({ client, info, now, today, date, time, onPick, start, speedKmh
                   : allOutside ? <p className="none">這條路線都在台灣的縣市範圍外，沒有封路資料可以檢查</p>
                   : <><p className="none">{clear.length ? "依預估時間，沒有查到經過時會封閉的路段" : "目前沒有查到已公告的封路"}</p><p>沒有查到不代表沒有封路，出發前請再確認主管機關公告。</p></>}
               </div>
-              {isToday && (nearby.length > 0 ? <div className="live-box"><h2>路線附近有即時通報</h2><ul>{nearby.map((n) => <li key={n.item.id}>第 {km(n.atM)} 公里附近：{n.item.title}{n.item.kind && `（${n.item.kind}）`}</li>)}</ul><p className="muted">來源只給大約位置，不是封閉範圍，也沒有算進上面的數量。</p></div> : gone ? <p className="notice-line">部分即時通報目前無法取得，不代表路上沒有坍方或封閉。</p> : null)}
+              {isToday && (nearby.length > 0 ? <div className="live-box"><h2>路線附近有即時通報</h2><ul>{nearby.map((n) => <li key={n.item.id}>第 {km(n.atM)} 公里附近：{n.item.title}{n.item.kind && `（${n.item.kind}）`}</li>)}</ul><p className="muted">來源只給大約位置，不是封閉範圍，也沒有算進上面的數量。{aging && "其中警廣的資料可能已過時。"}</p></div> : aging ? <p className="notice-line">警廣的坍方通報可能已過時，不代表路上沒有坍方或封閉。</p> : gone ? <p className="notice-line">部分即時通報目前無法取得，不代表路上沒有坍方或封閉。</p> : null)}
               <ul className="route-counties" aria-label="經過的縣市和資料完整程度">{info.counties.map((c) => { const l = levelOf(c.code); return <li key={c.code}><b>{COUNTIES[c.code]}</b> {km(c.meters)} 公里<small>{LEVEL_NAME[l]}：{LEVEL_TEXT[l]}</small></li>; })}</ul>
               {!allOutside && info.outside.map((o) => <p key={o.fromM} className="notice-line">{span(o)}在海上或台灣以外，沒有封路資料。</p>)}
               {info.gaps.map((g) => <p key={g.atM} className="notice-line">第 {km(g.atM)} 公里處軌跡中斷，直線距離約 {g.meters < 1000 ? `${Math.round(g.meters)} 公尺` : `${km(g.meters)} 公里`}，這段沒有檢查，也沒有算進里程和時間。</p>)}

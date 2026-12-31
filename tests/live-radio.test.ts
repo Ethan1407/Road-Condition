@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { isOver, radioSource, readRadio } from "../src/lib/live-radio.ts";
+import { isOver, readRadio } from "../src/lib/live-radio.ts";
+import { radioSource } from "../src/lib/radio-feed.ts";
 import { ms } from "../src/lib/time.ts";
 
 // 欄位和寫法取自 2026-12-28 的真實資料，內容是練習用
@@ -28,7 +29,7 @@ describe("警廣坍方與道路中斷", () => {
   it("不帶記者姓名和電話", () => { expect(JSON.stringify(one("在49公里.坍方封閉.洽02-2345-6789", { srcdetail: "信義交通分隊+臺北分臺記者-王小明" }))).not.toMatch(/王小明|2345/); });
   it("太久沒有新通報、空的、格式改了都是無法取得", async () => {
     expect(() => read(r("x", { modDttm: "2026-12-28 04:00:00.0" }))).toThrow("過舊"); expect(() => read()).toThrow(); expect(() => read({ a: 1 })).toThrow();
-    let n = 0; const s = radioSource(async () => { n++; throw new Error("連不上"); }, () => NOW); expect(await s()).toEqual({ state: "unavailable" }); await s(); expect(n).toBe(1);
+    let n = 0; const s = radioSource(async () => { n++; throw new Error("連不上"); }, () => NOW); expect(await s()).toEqual({ state: "unavailable" }); await s(); expect(n).toBe(3); /* 直連、轉送、TDX 各一次，失敗後一分鐘內不再試 */
     expect(await radioSource(async () => JSON.stringify({ result: [r("在49公里.內.木板")] }), () => NOW)()).toMatchObject({ state: "ok", items: [] });
   });
 });

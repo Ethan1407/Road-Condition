@@ -27,8 +27,8 @@ test("長期施工收成一行並寫數量，點開才列出", async ({ page }) 
   await page.goto("/?range=half"); const g = page.locator(".group"); await expect(g.locator("summary")).toHaveText(/^長期施工和常態管制 \d+ 項$/); await expect(g.locator(".item").first()).toBeHidden(); await g.locator("summary").click(); await expect(g.locator(".item").first()).toBeVisible();
 });
 test("選縣市：清單、等級和地圖一起換，下次會記住；分享的網址優先", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/?range=half"); await mapReady(page); await page.locator(".selects select").selectOption("花蓮縣"); await expect(page).toHaveURL(/city=hualien/); await expect(page.locator(".level")).toContainText("基本"); await expect(count(page)).toContainText("花蓮縣沒有查到");
-  await page.goto("/"); await expect(page.locator(".selects select")).toHaveValue("hualien"); await page.goto("/?city=taipei"); await expect(page.locator(".selects select")).toHaveValue("taipei"); await expect(page.locator(".level")).toContainText("完整收集");
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/?range=half"); await mapReady(page); await page.locator(".selects select").selectOption("連江縣"); await expect(page).toHaveURL(/city=lienchiang/); await expect(page.locator(".level")).toContainText("基本"); await expect(count(page)).toContainText("連江縣沒有查到");
+  await page.goto("/"); await expect(page.locator(".selects select")).toHaveValue("lienchiang"); await page.goto("/?city=taipei"); await expect(page.locator(".selects select")).toHaveValue("taipei"); await expect(page.locator(".level")).toContainText("完整收集");
   await page.goto("/?date=2027-01-23&id=2027-01-23-good-morning-taipei"); await expect(page.locator(".item[data-open]")).toHaveCount(1); // 記住的縣市不能把分享的那筆篩掉
   await page.goto("/"); await page.locator(".selects select").selectOption(""); await page.goto("/"); await expect(page.locator(".selects select")).toHaveValue("");
 });
@@ -265,6 +265,11 @@ test("即時資料抓不到或過舊：明白說無法取得，一般封路照�
   await live(page, { state: "unavailable" }); await page.goto("/"); await expect(box.locator("summary")).toContainText("部分資料目前無法取得"); await expect(box).toContainText("目前無法取得，不代表沒有封閉"); await expect(box).not.toContainText("沒有發布中的封閉"); await expect(box).toContainText("沒有坍方或道路中斷的通報"); await expect(count(page)).toBeVisible();
   await live(page, { state: "ok", dataAt: "2026-12-27T07:00:00+08:00", items: [] }); await page.reload(); await expect(box).toContainText("目前無法取得，不代表沒有封閉");
   await live(page, quiet, { state: "unavailable" }); await page.reload(); await expect(box).toContainText("警廣坍方與道路中斷通報：目前無法取得"); await expect(box).not.toContainText("沒有坍方或道路中斷的通報"); await expect(box).toContainText("省道：沒有發布中的封閉");
+  // 由台灣的電腦轉送：45 分鐘內寫抓取時間，之後標過時，超過 3 小時不顯示；TDX 備援要寫清楚範圍
+  await live(page, quiet, { ...quiet, via: "relay", fetchedAt: "2026-12-27T09:40:00+08:00" }); await page.reload(); await expect(box).toContainText("抓取時間 09:40"); await expect(box).not.toContainText("過時");
+  await live(page, quiet, { ...quiet, via: "relay", fetchedAt: "2026-12-27T08:30:00+08:00" }); await page.reload(); await expect(box).toContainText("資料可能已過時，這是 08:30 抓取的內容"); await expect(box).toContainText("沒有坍方或道路中斷的通報");
+  await live(page, quiet, { ...quiet, via: "relay", fetchedAt: "2026-12-27T06:50:00+08:00" }); await page.reload(); await expect(box).toContainText("目前無法取得，不代表沒有坍方");
+  await live(page, quiet, { ...quiet, via: "tdx", fetchedAt: "2026-12-27T09:40:00+08:00" }); await page.reload(); await expect(box).toContainText("改用 TDX 的省道通報"); await expect(box).toContainText("TDX 省道：沒有坍方");
   await page.route("**/api/live", (r) => r.abort()); await page.reload(); await expect(box).toContainText("目前無法取得，不代表沒有封閉");
 });
 test("關於頁可以回報錯誤", async ({ page }) => { await page.goto("/about"); const a = page.getByRole("link", { name: "到 GitHub 回報" }); await expect(a).toHaveAttribute("href", /github\.com\/Ethan1407\/Road-Condition\/issues\/new\?template=report\.yml/); await expect(a).toHaveAttribute("rel", /noopener/); });

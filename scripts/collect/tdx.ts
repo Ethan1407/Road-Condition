@@ -9,7 +9,13 @@ export const TDX = "https://tdx.transportdata.tw", LIMIT = 1000;
 export const TDX_SOURCES = [
   { id: "tdx-taipei", name: "TDX 道路事件（臺北市）", path: "City/Taipei", city: "taipei" }, { id: "tdx-newtaipei", name: "TDX 道路事件（新北市）", path: "City/NewTaipei", city: "new_taipei" },
   { id: "tdx-taoyuan", name: "TDX 道路事件（桃園市）", path: "City/Taoyuan", city: "taoyuan" }, { id: "tdx-highway", name: "TDX 道路事件（省道）", path: "Highway", city: null },
+  // 2026-12-31 查官方規格：預告性事件只有這 13 個縣市（高雄只有即時事件，其他縣市都沒有）
+  { id: "tdx-taichung", name: "TDX 道路事件（臺中市）", path: "City/Taichung", city: "taichung" }, { id: "tdx-tainan", name: "TDX 道路事件（臺南市）", path: "City/Tainan", city: "tainan" }, { id: "tdx-keelung", name: "TDX 道路事件（基隆市）", path: "City/Keelung", city: "keelung" },
+  { id: "tdx-miaoli", name: "TDX 道路事件（苗栗縣）", path: "City/MiaoliCounty", city: "miaoli" }, { id: "tdx-yunlin", name: "TDX 道路事件（雲林縣）", path: "City/YunlinCounty", city: "yunlin" }, { id: "tdx-chiayi", name: "TDX 道路事件（嘉義縣）", path: "City/ChiayiCounty", city: "chiayi" }, { id: "tdx-chiayi-city", name: "TDX 道路事件（嘉義市）", path: "City/Chiayi", city: "chiayi_city" },
+  { id: "tdx-pingtung", name: "TDX 道路事件（屏東縣）", path: "City/PingtungCounty", city: "pingtung" }, { id: "tdx-yilan", name: "TDX 道路事件（宜蘭縣）", path: "City/YilanCounty", city: "yilan" }, { id: "tdx-kinmen", name: "TDX 道路事件（金門縣）", path: "City/KinmenCounty", city: "kinmen" },
 ] as const;
+/** 每個來源隔天抓一次：每月約 217 次，加上即時備援每 2 小時一次（372 次），留在 800 次以內 */
+export const tdxToday = (day: string): TdxSource[] => { const n = Math.round(Date.parse(day) / 86_400_000); return TDX_SOURCES.filter((_, i) => (i + n) % 2 === 0); };
 export type TdxSource = (typeof TDX_SOURCES)[number];
 type Road = { Road?: string | null; SectionStart?: string | null; SectionEnd?: string | null };
 /** 只列用得到的欄位，來源可能少給 */
@@ -21,6 +27,7 @@ export type TdxEvent = {
 /** 每月用量：到 80% 就停。month 是臺灣時間的年月 */
 export type Usage = { month: string; calls: number };
 export const usageOf = (u: Usage | undefined, now: number): Usage => { const month = isoDate(toIso(now)).slice(0, 7); return u?.month === month ? u : { month, calls: 0 }; };
+/** 只算資料查詢。每次執行另外要一次通行碼（每月約 403 次），就算平臺也把它算進去，合計約 992 次仍在上限內 */
 export const mayCall = (u: Usage, n: number) => u.calls + n <= LIMIT * 0.8;
 
 /** WKT 的點、線 → 座標。其他形式不處理 */

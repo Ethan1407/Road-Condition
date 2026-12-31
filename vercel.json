@@ -4,5 +4,10 @@
   "regions": [
     "hnd1"
   ],
+  "git": {
+    "deploymentEnabled": {
+      "live-data": false
+    }
+  },
   "ignoreCommand": "bash scripts/vercel-ignore.sh"
 }

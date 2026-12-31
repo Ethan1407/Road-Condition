@@ -2,7 +2,7 @@
 import { z } from "zod";
 import type { CountyCode } from "./counties.ts";
 import { countyAt } from "./county-at.ts";
-import { countyIn, shared } from "./live.ts";
+import { countyIn } from "./live.ts";
 import { RADIO, type LiveItem } from "./live-types.ts";
 import { agency, FAST, roadName, scrub } from "./pbs-text.ts";
 import { ms, toIso } from "./time.ts";
@@ -44,4 +44,3 @@ export function readRadio(raw: unknown, now: number, /** 連已排除的也要�
   });
   return { dataAt: toIso(newest), items: items.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)) };
 }
-export const radioSource = (get: (url: string) => Promise<string>, clock: () => number = Date.now) => shared(async () => { try { return { state: "ok", ...readRadio(JSON.parse(await get(RADIO.feed)), clock()) }; } catch { return { state: "unavailable" }; } }, clock);

@@ -1,0 +1,40 @@
+name: 更新 TDX 省道即時事件
+on:
+  schedule: # 每 2 小時。沒有設定金鑰時只會確認一下就結束
+    - cron: "52 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write # 只用來提交 data/status
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  live:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TDX_CLIENT_ID: ${{ secrets.TDX_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.TDX_CLIENT_ID != ''
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: env.TDX_CLIENT_ID != ''
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - if: env.TDX_CLIENT_ID != ''
+        run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+      - name: 抓取即時事件
+        if: env.TDX_CLIENT_ID != ''
+        env:
+          TDX_CLIENT_SECRET: ${{ secrets.TDX_CLIENT_SECRET }}
+        run: node scripts/collect-tdx-live.ts
+      - name: 檢查變動範圍和個人資料
+        if: env.TDX_CLIENT_ID != '' && !cancelled()
+        run: node scripts/collect-guard.ts
+      - name: 提交
+        if: env.TDX_CLIENT_ID != '' && !cancelled()
+        run: bash scripts/collect-commit.sh "自動更新 TDX 即時事件"
