@@ -18,13 +18,19 @@
   "url": "https://irunner.biji.co/2027KHM",
   "closed": true
  },
+ "officialUrl": "https://www.khm.com.tw/",
  "status": "scheduled",
- "closureStatus": "not_announced",
+ "closureStatus": "announced",
  "sources": [
   {
    "name": "跑者廣場全國賽會",
    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
    "fetchedAt": "2026-12-27T19:31:53+08:00"
+  },
+  {
+   "name": "高雄馬拉松官網",
+   "url": "https://khm.kcg.gov.tw/CP/479",
+   "fetchedAt": "2027-01-01T00:09:00+08:00"
   }
  ]
 }

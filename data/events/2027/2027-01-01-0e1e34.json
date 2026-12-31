@@ -3,22 +3,36 @@
  "name": "116年臺北市元旦升旗路跑",
  "sport": "running",
  "startDate": "2027-01-01",
+ "startTime": "08:00",
  "venue": {
-  "name": "仁愛路四段、市政府周邊",
+  "name": "市民廣場（臺北市政府前）",
   "city": "臺北市"
  },
- "distances": [],
+ "distances": [
+  "3K"
+ ],
+ "organizer": "臺北市政府體育局",
  "registration": {
   "opensAt": "2026-10-12T09:00:00+08:00",
   "closesAt": "2026-11-12T23:59:59+08:00"
  },
  "status": "scheduled",
- "closureStatus": "not_announced",
+ "closureStatus": "announced",
  "sources": [
   {
    "name": "CT Yeh 賽事表",
    "url": "https://ctyeh.com/cycling-events/346",
    "fetchedAt": "2026-12-28T20:00:00+08:00"
+  },
+  {
+   "name": "臺北市政府（PChome 政府消息）",
+   "url": "https://news.pchome.com.tw/public/taipei/20261230/index-79861220082509126016.html",
+   "fetchedAt": "2027-01-01T00:01:59+08:00"
+  },
+  {
+   "name": "跑寶島",
+   "url": "https://www.paobaodao.com/tw/race/taipei-new-year-flag-raising-run/en/",
+   "fetchedAt": "2027-01-01T00:01:59+08:00"
   }
  ]
 }

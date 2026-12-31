@@ -17,7 +17,8 @@
  "organizer": "臺灣鐵人運動協會",
  "registration": {
   "opensAt": "2026-11-12T00:00:00+08:00",
-  "closesAt": "2027-04-15T23:59:59+08:00"
+  "closesAt": "2027-04-15T23:59:59+08:00",
+  "url": "https://bao-ming.com/eb/content/7259#reg"
  },
  "officialUrl": "https://ironman.org.tw/index.php/171",
  "status": "scheduled",
@@ -27,6 +28,11 @@
    "name": "跑者廣場全國賽會",
    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
    "fetchedAt": "2026-12-27T19:31:53+08:00"
+  },
+  {
+   "name": "臺灣鐵人運動協會",
+   "url": "https://ironman.org.tw/index.php/171",
+   "fetchedAt": "2027-01-01T00:01:59+08:00"
   }
  ]
 }

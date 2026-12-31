@@ -8,7 +8,14 @@
   "name": "地點待公布",
   "city": "花蓮縣"
  },
- "distances": [],
+ "distances": [
+  "365K",
+  "200K",
+  "178K",
+  "130K",
+  "100K",
+  "20K"
+ ],
  "organizer": "中華民國自行車騎士協會",
  "registration": {},
  "officialUrl": "https://www.cyclist.org.tw/event_txt.asp?pno=1378",
@@ -19,6 +26,16 @@
    "name": "中華民國自行車騎士協會",
    "url": "https://www.cyclist.org.tw/eventnew.asp",
    "fetchedAt": "2026-12-27T19:31:53+08:00"
+  },
+  {
+   "name": "2027 臺灣自行車聯賽賽程",
+   "url": "https://www.cyclist.org.tw/upfile/file/20261222/20261222184029062906.pdf",
+   "fetchedAt": "2027-01-01T00:01:59+08:00"
+  },
+  {
+   "name": "中華民國自行車騎士協會活動圖",
+   "url": "https://www.cyclist.org.tw/event_txt.asp?pno=1378",
+   "fetchedAt": "2027-01-01T00:01:59+08:00"
   }
  ]
 }

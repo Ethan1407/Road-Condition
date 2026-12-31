@@ -8,12 +8,27 @@
   "name": "花蓮海洋公園前臺11線9.5 K(起終點)",
   "city": "花蓮縣"
  },
- "distances": [],
+ "distances": [
+  "178K",
+  "130K",
+  "20K"
+ ],
  "organizer": "中華民國自行車騎士協會",
  "registration": {},
  "officialUrl": "https://www.cyclist.org.tw/event_txt.asp?pno=1386",
  "status": "scheduled",
  "closureStatus": "not_announced",
+ "pastClosures": [
+  {
+   "year": 2026,
+   "text": "4 月 11 日和 12 日，競賽組在台11線、台9線等主要幹道，由前導警車帶領，單邊順向彈性管制，不是全線封路",
+   "source": {
+    "name": "中央社訊息平台（臺東縣警察局）",
+    "url": "https://www.cna.com.tw/postwrite/chi/430337",
+    "fetchedAt": "2027-01-01T00:09:00+08:00"
+   }
+  }
+ ],
  "sources": [
   {
    "name": "中華民國自行車騎士協會",
@@ -24,6 +39,11 @@
    "name": "交通部觀光署活動資料",
    "url": "https://data.gov.tw/dataset/7778",
    "fetchedAt": "2026-12-27T19:31:53+08:00"
+  },
+  {
+   "name": "2027 臺灣自行車聯賽賽程",
+   "url": "https://www.cyclist.org.tw/upfile/file/20261222/20261222184029062906.pdf",
+   "fetchedAt": "2027-01-01T00:01:59+08:00"
   }
  ]
 }

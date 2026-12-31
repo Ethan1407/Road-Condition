@@ -11,7 +11,9 @@
   "0.2K+1.6K"
  ],
  "organizer": "LAVA 鐵人公司",
- "registration": {},
+ "registration": {
+  "url": "https://www.ironman.com/races/im-penghu/ironkids"
+ },
  "officialUrl": "https://www.taiwantriathlon.com/pages/im2027",
  "status": "scheduled",
  "closureStatus": "not_announced",

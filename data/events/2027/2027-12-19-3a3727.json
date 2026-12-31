@@ -13,6 +13,17 @@
  "officialUrl": "https://www.taipeicitymarathon.com/",
  "status": "scheduled",
  "closureStatus": "not_announced",
+ "pastClosures": [
+  {
+   "year": 2026,
+   "text": "12 月 20 日 00:00 到 14:00 分段管制。市府路、仁愛路、信義路一段、中山南路、中山北路、北安路、明水路、樂群一路、堤頂大道、南京東路四、五段等，基隆河左岸自行車道 03:50 到 12:30",
+   "source": {
+    "name": "臺北市交通警察大隊",
+    "url": "https://td.police.gov.taipei/News_Content.aspx?n=B19CFD7B4346611D&sms=72544237BBE4C5F6&s=DF537DC87423637B",
+    "fetchedAt": "2026-12-27T21:49:27+08:00"
+   }
+  }
+ ],
  "sources": [
   {
    "name": "交通部觀光署活動資料",

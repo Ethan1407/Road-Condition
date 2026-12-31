@@ -20,6 +20,17 @@
  },
  "status": "scheduled",
  "closureStatus": "not_announced",
+ "pastClosures": [
+  {
+   "year": 2026,
+   "text": "3 月 1 日 04:00 起分段管制，安平區、中西區、南區部分道路，起終點在永華市政中心南島路",
+   "source": {
+    "name": "臺南市安平區公所",
+    "url": "https://web.tainan.gov.tw/tnanping/News_Content.aspx?n=20608&s=8793986",
+    "fetchedAt": "2027-01-01T00:09:00+08:00"
+   }
+  }
+ ],
  "sources": [
   {
    "name": "跑者廣場全國賽會",

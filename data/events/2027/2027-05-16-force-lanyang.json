@@ -3,6 +3,7 @@
  "name": "2027 FORCE 蘭陽鐵人三項",
  "sport": "triathlon",
  "startDate": "2027-05-16",
+ "startTime": "06:00",
  "venue": {
   "name": "冬山河生態綠舟",
   "city": "宜蘭縣"
@@ -12,7 +13,10 @@
   "56.5K",
   "25.75K"
  ],
- "registration": {},
+ "organizer": "中華民國越野鐵人三項協會",
+ "registration": {
+  "url": "https://fun3sport.com/2027-force-yilan-triathlon/#register"
+ },
  "officialUrl": "https://fun3sport.com/2027-force-yilan-triathlon/",
  "status": "scheduled",
  "closureStatus": "not_announced",

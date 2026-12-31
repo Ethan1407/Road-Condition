@@ -13,6 +13,17 @@
  "officialUrl": "https://www.penghu-nsa.gov.tw/",
  "status": "scheduled",
  "closureStatus": "not_announced",
+ "pastClosures": [
+  {
+   "year": 2026,
+   "text": "11 月 1 日 06:00 到 14:00。縣道203線中正橋南端到西文，外側車道當賽道。六合路、四維路靠路緣 2 公尺當賽道，餘車道供機車通行",
+   "source": {
+    "name": "澎湖e傳媒（馬公警分局公告）",
+    "url": "https://www.phnes.net/2026%E8%8F%8A%E5%B3%B6%E6%BE%8E%E6%B9%96%E8%B7%A8%E6%B5%B7%E9%A6%AC%E6%8B%89%E6%9D%BE-%E9%A6%AC%E5%85%AC%E8%AD%A6%E5%B0%87%E5%AF%A6%E6%96%BD%E4%BA%A4%E9%80%9A%E5%AE%89%E5%85%A8%E7%AE%A1%E5%88%B6",
+    "fetchedAt": "2027-01-01T00:09:00+08:00"
+   }
+  }
+ ],
  "sources": [
   {
    "name": "交通部觀光署活動資料",

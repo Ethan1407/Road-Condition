@@ -4,6 +4,7 @@
  "sport": "triathlon",
  "startDate": "2027-03-27",
  "endDate": "2027-03-28",
+ "startTime": "06:00",
  "venue": {
   "name": "臺東森林公園活水湖",
   "city": "臺東縣"
@@ -15,15 +16,33 @@
  ],
  "organizer": "臺東超級鐵人三項協會",
  "registration": {
-  "closed": true
+  "closed": true,
+  "url": "https://raceshot.app/events/260494"
  },
+ "officialUrl": "https://tour.taitung.gov.tw/zh-tw/event-calendar/details/6561",
  "status": "scheduled",
  "closureStatus": "not_announced",
+ "pastClosures": [
+  {
+   "year": 2026,
+   "text": "3 月 28 日和 29 日局部管制。光復路和中華路通往中華大橋的道路封閉，志航路、馬亨亨大道部分路段管制，大型車不能進入自行車賽道（中華大橋經杉原、都蘭、東河到八嗡嗡）",
+   "source": {
+    "name": "新頭條（臺東城鄉生活運動協會說明）",
+    "url": "https://www.thehubnews.net/archives/609342",
+    "fetchedAt": "2027-01-01T00:09:00+08:00"
+   }
+  }
+ ],
  "sources": [
   {
    "name": "運動拍檔 RaceShot",
    "url": "https://raceshot.app/events/260494",
    "fetchedAt": "2026-12-27T19:45:00+08:00"
+  },
+  {
+   "name": "台東觀光旅遊網（臺東縣政府）",
+   "url": "https://tour.taitung.gov.tw/zh-tw/event-calendar/details/6561",
+   "fetchedAt": "2027-01-01T00:09:00+08:00"
   }
  ]
 }

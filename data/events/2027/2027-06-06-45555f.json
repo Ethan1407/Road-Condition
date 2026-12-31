@@ -7,9 +7,12 @@
   "name": "地點待公布",
   "city": "南投縣"
  },
- "distances": [],
+ "distances": [
+  "99.9K"
+ ],
  "organizer": "臺北市自由車協會",
  "registration": {},
+ "officialUrl": "http://www.neverstop.org.tw/",
  "status": "scheduled",
  "closureStatus": "not_announced",
  "sources": [

@@ -3,6 +3,7 @@
  "name": "2027 臺南保生盃全國馬拉松",
  "sport": "running",
  "startDate": "2027-02-14",
+ "startTime": "06:00",
  "venue": {
   "name": "歸仁區大武路一段",
   "city": "臺南市"
@@ -31,6 +32,11 @@
    "name": "PERNATON 2027 台灣馬拉松賽事列表",
    "url": "https://www.myswiss.life/blogs/pernaton-joint-health/2027-taiwan-marathon-calendar",
    "fetchedAt": "2026-12-28T21:00:00+08:00"
+  },
+  {
+   "name": "跑寶島",
+   "url": "https://www.paobaodao.com/tw/race/tainan-baosheng-national-marathon/",
+   "fetchedAt": "2027-01-01T00:09:00+08:00"
   }
  ]
 }

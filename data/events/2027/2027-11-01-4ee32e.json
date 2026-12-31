@@ -13,6 +13,17 @@
  "officialUrl": "https://www.cyclist.org.tw/event_txt.asp?pno=1384",
  "status": "scheduled",
  "closureStatus": "not_announced",
+ "pastClosures": [
+  {
+   "year": 2023,
+   "text": "10 月 27 日。193縣道（七星潭高架橋到新城鄉民有街）05:00 到 07:00，台8線（太魯閣大橋南端到大禹嶺）06:30 到 12:00，台14甲線（大禹嶺到合歡山遊客中心）08:30 到 13:00。2025、2026 年因太魯閣路段受損，改走台11線一帶",
+   "source": {
+    "name": "中央社",
+    "url": "https://www.cna.com.tw/news/aloc/202310260124.aspx",
+    "fetchedAt": "2027-01-01T00:09:00+08:00"
+   }
+  }
+ ],
  "sources": [
   {
    "name": "中華民國自行車騎士協會",

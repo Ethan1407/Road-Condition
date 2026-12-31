@@ -15,7 +15,8 @@
  "organizer": "台灣自行車協會",
  "registration": {
   "opensAt": "2026-11-18T00:00:00+08:00",
-  "closesAt": "2027-06-30T23:59:59+08:00"
+  "closesAt": "2027-06-30T23:59:59+08:00",
+  "url": "https://twbike.org/register/?act=login&id=420&types=activity"
  },
  "officialUrl": "https://twbike.org/activity/?act=data&id=420&ptype=0",
  "status": "scheduled",

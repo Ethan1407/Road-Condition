@@ -3,6 +3,7 @@
  "name": "第17屆 雙主場－輪霸西濱",
  "sport": "cycling",
  "startDate": "2027-03-14",
+ "startTime": "06:30",
  "venue": {
   "name": "八里區訊塘廣場、苗栗後龍水尾天文宮（雙主場）",
   "city": "新北市"
@@ -14,7 +15,8 @@
  "organizer": "中華民國自行車協會",
  "registration": {
   "opensAt": "2026-10-07T12:00:00+08:00",
-  "closesAt": "2027-01-28T23:59:59+08:00"
+  "closesAt": "2027-01-28T23:59:59+08:00",
+  "url": "https://bao-ming.com/eb/content/7226#reg"
  },
  "officialUrl": "https://taiwanbike.org/index.php/704-2027-0314-1",
  "status": "scheduled",

@@ -7,7 +7,10 @@
   "name": "地點待公布",
   "city": "臺北市"
  },
- "distances": [],
+ "distances": [
+  "130K",
+  "73K"
+ ],
  "organizer": "中華民國自行車騎士協會",
  "registration": {},
  "officialUrl": "https://www.cyclist.org.tw/event_txt.asp?pno=1382",
@@ -18,6 +21,11 @@
    "name": "中華民國自行車騎士協會",
    "url": "https://www.cyclist.org.tw/eventnew.asp",
    "fetchedAt": "2026-12-27T19:31:53+08:00"
+  },
+  {
+   "name": "中華民國自行車騎士協會活動圖",
+   "url": "https://www.cyclist.org.tw/event_txt.asp?pno=1382",
+   "fetchedAt": "2027-01-01T00:01:59+08:00"
   }
  ]
 }

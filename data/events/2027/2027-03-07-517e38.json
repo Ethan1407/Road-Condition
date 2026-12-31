@@ -15,11 +15,23 @@
  ],
  "organizer": "中華民國路跑協會",
  "registration": {
-  "closesAt": "2027-01-07T23:59:59+08:00"
+  "closesAt": "2027-01-07T23:59:59+08:00",
+  "url": "https://www.sportsnet.org.tw/online_reg.php"
  },
  "officialUrl": "http://www.taipeifreewaymarathon.com/",
  "status": "scheduled",
  "closureStatus": "not_announced",
+ "pastClosures": [
+  {
+   "year": 2026,
+   "text": "3 月 8 日 00:00 到 12:00，國道1號北上高架五股到汐止封閉。環河北路二段往南左轉敦煌路（慶昌橋）也封閉，改走酒泉街或民族西路",
+   "source": {
+    "name": "臺北市政府（交通管制道路及時間宣導 PDF）",
+    "url": "https://www-ws.gov.taipei/Download.ashx?u=LzAwMS9VcGxvYWQvMzQwL3JlbGZpbGUvNDc0MzkvOTU0NjE1OS82MDcxODRlYS1iZTQ0LTRiNGItOGMyOS0zY2FkOGMwNjVjM2QucGRm&n=5ZyL6YGT6aas5Lqk566h6KiK5oGvLnBkZg%3D%3D&icon=..pdf",
+    "fetchedAt": "2027-01-01T00:09:00+08:00"
+   }
+  }
+ ],
  "sources": [
   {
    "name": "中華民國路跑協會",
@@ -30,6 +42,11 @@
    "name": "跑者廣場全國賽會",
    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
    "fetchedAt": "2026-12-27T19:31:53+08:00"
+  },
+  {
+   "name": "中華民國路跑協會線上報名",
+   "url": "https://www.sportsnet.org.tw/online_reg.php",
+   "fetchedAt": "2027-01-01T00:01:59+08:00"
   }
  ]
 }

@@ -12,11 +12,23 @@
  ],
  "organizer": "LAVA 鐵人公司",
  "registration": {
-  "closesAt": "2027-02-28T23:59:59+08:00"
+  "closesAt": "2027-02-28T23:59:59+08:00",
+  "url": "https://www.ironman.com/races/im-penghu/register"
  },
  "officialUrl": "https://www.taiwantriathlon.com/pages/im2027",
  "status": "scheduled",
  "closureStatus": "not_announced",
+ "pastClosures": [
+  {
+   "year": 2026,
+   "text": "4 月 12 日。縣道201、202、203、204、205線和澎11、澎12鄉道兩側外側車道，禁止四輪以上車輛行駛。新店路（文德路到同和路）、同和路（新生路到北辰街）、新明路（永泰街到同和路）禁止車輛進入",
+   "source": {
+    "name": "澎湖e傳媒（馬公警分局公告）",
+    "url": "https://www.phnes.net/2026-ironman-penghu%E5%9C%8B%E9%9A%9B%E9%90%B5%E4%BA%BA%E4%B8%89%E9%A0%85%E8%B3%BD%E6%B4%BB%E5%8B%95-%E8%AD%A6%E6%96%B9%E5%B0%87%E5%AF%A6%E6%96%BD%E4%BA%A4%E9%80%9A%E5%AE%89%E5%85%A8%E7%AE%A1%E5%88%B6",
+    "fetchedAt": "2027-01-01T00:09:00+08:00"
+   }
+  }
+ ],
  "sources": [
   {
    "name": "跑者廣場全國賽會",
@@ -27,6 +39,11 @@
    "name": "跑寶島：IRONMAN Penghu",
    "url": "https://www.paobaodao.com/tw/race/ironman-penghu-triathlon/en/",
    "fetchedAt": "2026-12-28T21:00:00+08:00"
+  },
+  {
+   "name": "IRONMAN Penghu 官網",
+   "url": "https://www.taiwantriathlon.com/pages/im2027",
+   "fetchedAt": "2027-01-01T00:01:59+08:00"
   }
  ]
 }

@@ -18,6 +18,17 @@
  },
  "status": "scheduled",
  "closureStatus": "not_announced",
+ "pastClosures": [
+  {
+   "year": 2026,
+   "text": "10 月 3 日 05:00 到 10:00、10 月 4 日 05:00 到 11:00，管制疏洪一路、疏洪四路（成蘆橋下到疏洪五路）",
+   "source": {
+    "name": "蕃新聞：新北亞洲盃鐵人三項賽交通管制",
+    "url": "https://n.yam.com/Article/20261001259564",
+    "fetchedAt": "2026-12-28T21:00:00+08:00"
+   }
+  }
+ ],
  "sources": [
   {
    "name": "跑者廣場全國賽會",

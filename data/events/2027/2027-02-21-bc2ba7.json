@@ -14,7 +14,9 @@
  ],
  "organizer": "中華民國路跑協會",
  "registration": {
-  "closed": true
+  "url": "https://www.sportsnet.org.tw/ASICS27/",
+  "opensAt": "2026-09-10T12:00:00+08:00",
+  "closesAt": "2026-09-30T23:59:59+08:00"
  },
  "officialUrl": "http://asicsrun.com.tw/",
  "status": "scheduled",
@@ -29,6 +31,11 @@
    "name": "跑者廣場全國賽會",
    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
    "fetchedAt": "2026-12-27T19:31:53+08:00"
+  },
+  {
+   "name": "ASICS RUN 官網",
+   "url": "http://asicsrun.com.tw/rules.html",
+   "fetchedAt": "2027-01-01T00:01:59+08:00"
   }
  ]
 }

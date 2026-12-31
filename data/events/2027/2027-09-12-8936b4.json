@@ -13,8 +13,20 @@
  ],
  "organizer": "中華民國路跑協會",
  "registration": {},
+ "officialUrl": "https://www.sportsnet.org.tw/schedule.php?schedule_year=2027",
  "status": "scheduled",
  "closureStatus": "not_announced",
+ "pastClosures": [
+  {
+   "year": 2026,
+   "text": "9 月 5 日 09:00 到 9 月 6 日 15:00 分段管制凱達格蘭大道和懷寧街。9 月 6 日 05:20 到 07:30 管制公園路、中山南路、仁愛路一、二段和金山南路一段",
+   "source": {
+    "name": "台北城市路跑賽：交通管制說明",
+    "url": "https://taipeicityrun.com/traffic.html",
+    "fetchedAt": "2026-12-28T21:00:00+08:00"
+   }
+  }
+ ],
  "sources": [
   {
    "name": "中華民國路跑協會",

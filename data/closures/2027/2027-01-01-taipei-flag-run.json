@@ -1,0 +1,175 @@
+{
+ "id": "2027-01-01-taipei-flag-run",
+ "eventId": "2027-01-01-0e1e34",
+ "title": "116年臺北市元旦升旗路跑",
+ "category": "race",
+ "status": "confirmed",
+ "basis": "government",
+ "severity": "partial",
+ "bicycleAccess": "unknown",
+ "windows": [
+  {
+   "start": "2027-01-01T00:00:00+08:00",
+   "end": "2027-01-01T14:30:00+08:00"
+  },
+  {
+   "start": "2027-01-01T07:50:00+08:00",
+   "end": "2027-01-01T09:10:00+08:00"
+  }
+ ],
+ "segments": [
+  {
+   "name": "仁愛路四段（逸仙路至敦化南路），中間快車道和雙向公車專用道",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      121.56126,
+      25.03757
+     ],
+     [
+      121.55764,
+      25.03769
+     ],
+     [
+      121.55752,
+      25.03775
+     ],
+     [
+      121.55122,
+      25.03787
+     ],
+     [
+      121.55119,
+      25.038
+     ],
+     [
+      121.54971,
+      25.03803
+     ]
+    ]
+   },
+   "extent": "exact",
+   "level": "ground",
+   "direction": "both",
+   "severity": "partial",
+   "bicycleAccess": "open",
+   "windows": [
+    {
+     "start": "2027-01-01T07:50:00+08:00",
+     "end": "2027-01-01T09:10:00+08:00"
+    }
+   ]
+  },
+  {
+   "name": "信義區一號道路（仁愛路至松壽路）",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      121.56199,
+      25.03755
+     ],
+     [
+      121.56196,
+      25.03594
+     ]
+    ]
+   },
+   "extent": "exact",
+   "level": "ground",
+   "direction": "both",
+   "severity": "full",
+   "bicycleAccess": "closed",
+   "windows": [
+    {
+     "start": "2027-01-01T07:50:00+08:00",
+     "end": "2027-01-01T09:10:00+08:00"
+    }
+   ]
+  },
+  {
+   "name": "基隆路一段平面道路（松壽路至仁愛路）",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      121.5612,
+      25.03595
+     ],
+     [
+      121.5613,
+      25.03616
+     ],
+     [
+      121.56198,
+      25.03729
+     ]
+    ]
+   },
+   "extent": "approximate",
+   "level": "ground",
+   "direction": "both",
+   "severity": "full",
+   "bicycleAccess": "closed",
+   "windows": [
+    {
+     "start": "2027-01-01T07:50:00+08:00",
+     "end": "2027-01-01T09:10:00+08:00"
+    }
+   ]
+  },
+  {
+   "name": "市民廣場前仁愛路（新仁愛道路）",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      121.56358,
+      25.03752
+     ],
+     [
+      121.5616,
+      25.03756
+     ]
+    ]
+   },
+   "extent": "exact",
+   "level": "ground",
+   "direction": "both",
+   "severity": "full",
+   "bicycleAccess": "closed",
+   "windows": [
+    {
+     "start": "2027-01-01T00:00:00+08:00",
+     "end": "2027-01-01T14:30:00+08:00"
+    }
+   ]
+  }
+ ],
+ "city": [
+  "taipei"
+ ],
+ "sources": [
+  {
+   "name": "臺北市政府（PChome 政府消息）",
+   "url": "https://news.pchome.com.tw/public/taipei/20261230/index-79861220082509126016.html",
+   "publishedAt": "2026-12-30",
+   "fetchedAt": "2027-01-01T00:01:24+08:00",
+   "readFrom": [
+    "text"
+   ]
+  },
+  {
+   "name": "LIFE 生活網（轉載臺北市政府體育局資訊）",
+   "url": "https://life.tw/article/%E8%BF%8E%E6%8E%A5%E5%85%83%E6%97%A6%E5%8D%87%E6%97%97%E8%B7%AF%E8%B7%91-%E5%8C%97%E5%B8%82%E4%BB%81%E6%84%9B%E8%B7%AF-%E5%9F%BA%E9%9A%86%E8%B7%AF1%E6%9C%881%E6%97%A5%E6%B8%85%E6%99%A8%E4%BA%A4%E7%AE%A1-3287533",
+   "fetchedAt": "2027-01-01T00:01:24+08:00",
+   "readFrom": [
+    "text"
+   ]
+  }
+ ],
+ "verification": "verified",
+ "verifiedAt": "2027-01-01T00:01:24+08:00",
+ "notes": "仁愛路四段只管制中間車道，外側車道維持通行。仁愛路與敦化南路口東側的行人穿越線由工作人員引導。基隆路平面道路的管制只有體育局提到，警察局的公告沒有寫。警察局公告寫明管制路段禁止車輛通行，自行車也是車輛，所以標為不能騎。"
+}

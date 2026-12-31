@@ -3,6 +3,7 @@
  "name": "PIKMIN : RUN FESTIVAL in Taiwan 2027 台中場",
  "sport": "running",
  "startDate": "2027-03-21",
+ "startTime": "07:30",
  "venue": {
   "name": "中央球場",
   "city": "臺中市"
@@ -10,6 +11,7 @@
  "distances": [
   "3.5K"
  ],
+ "organizer": "全統運動用品股份有限公司",
  "registration": {
   "url": "https://www.ctrun.com.tw/Activity?EventMain_ID=370",
   "opensAt": "2026-11-02T00:00:00+08:00",
@@ -22,6 +24,11 @@
    "name": "全統運動報名網",
    "url": "https://www.ctrun.com.tw/",
    "fetchedAt": "2026-12-27T19:31:53+08:00"
+  },
+  {
+   "name": "全統運動報名網",
+   "url": "https://www.ctrun.com.tw/Activity?EventMain_ID=370",
+   "fetchedAt": "2027-01-01T00:01:59+08:00"
   }
  ]
 }

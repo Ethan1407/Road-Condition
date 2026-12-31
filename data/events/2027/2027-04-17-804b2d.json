@@ -3,6 +3,7 @@
  "name": "2027 全國視障公益路跑賽",
  "sport": "running",
  "startDate": "2027-04-17",
+ "startTime": "07:00",
  "venue": {
   "name": "神岡區潭雅神綠園道神岡和平場站",
   "city": "臺中市"
@@ -13,7 +14,11 @@
   "5K"
  ],
  "organizer": "臺中市政府運動局/臺中市政府社會局",
- "registration": {},
+ "registration": {
+  "url": "https://signup.lohasnet.tw/signup/4280",
+  "closesAt": "2027-02-28T23:59:59+08:00"
+ },
+ "officialUrl": "https://lohasnet.tw/VIRUN2027/",
  "status": "scheduled",
  "closureStatus": "not_announced",
  "sources": [
@@ -21,6 +26,11 @@
    "name": "跑者廣場全國賽會",
    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
    "fetchedAt": "2026-12-27T19:31:53+08:00"
+  },
+  {
+   "name": "跑寶島",
+   "url": "https://www.paobaodao.com/tw/race/visually-impaired-vi-half-marathon/",
+   "fetchedAt": "2027-01-01T00:09:00+08:00"
   }
  ]
 }

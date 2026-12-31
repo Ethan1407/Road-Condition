@@ -14,7 +14,8 @@
  ],
  "organizer": "TUR/臺灣龍虎鳳越野協會",
  "registration": {
-  "closesAt": "2027-03-10T23:59:59+08:00"
+  "closesAt": "2027-03-10T23:59:59+08:00",
+  "url": "https://800heroes.com/races/Lanyu-2027"
  },
  "officialUrl": "https://800heroes.com/races/Lanyu-2027",
  "status": "scheduled",
@@ -24,6 +25,11 @@
    "name": "跑者廣場全國賽會",
    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
    "fetchedAt": "2026-12-27T19:31:53+08:00"
+  },
+  {
+   "name": "800heroes 報名頁",
+   "url": "https://800heroes.com/races/Lanyu-2027",
+   "fetchedAt": "2027-01-01T00:01:59+08:00"
   }
  ]
 }

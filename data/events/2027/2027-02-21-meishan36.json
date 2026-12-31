@@ -3,11 +3,15 @@
  "name": "2027梅山36彎自行車挑戰賽",
  "sport": "cycling",
  "startDate": "2027-02-21",
+ "startTime": "06:00",
  "venue": {
-  "name": "地點待公布",
+  "name": "梅山鄉幸福廣場（梅山公園停車場旁）",
   "city": "嘉義縣"
  },
- "distances": [],
+ "distances": [
+  "72K"
+ ],
+ "organizer": "聯網國際資訊股份有限公司",
  "registration": {
   "url": "https://www.eventpal.com.tw/FOAS/actions/ActivityIndex.action?showTabContent=&seqno=42096baa-afc9-4bd7-8403-27454750e632",
   "closesAt": "2027-01-14T23:59:59+08:00"

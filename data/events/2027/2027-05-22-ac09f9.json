@@ -13,7 +13,8 @@
  ],
  "organizer": "展逸國際企業股份有限公司",
  "registration": {
-  "closesAt": "2027-02-12T23:59:59+08:00"
+  "closesAt": "2027-02-12T23:59:59+08:00",
+  "url": "https://fltmkt.kktix.cc/events/coescl0ug"
  },
  "officialUrl": "https://fltmkt.kktix.cc/",
  "status": "scheduled",
@@ -28,6 +29,11 @@
    "name": "NOWnews",
    "url": "https://www.nownews.com/news/6895088",
    "fetchedAt": "2026-12-28T20:00:00+08:00"
+  },
+  {
+   "name": "KKTIX 展逸國際",
+   "url": "https://fltmkt.kktix.cc/",
+   "fetchedAt": "2027-01-01T00:01:59+08:00"
   }
  ]
 }

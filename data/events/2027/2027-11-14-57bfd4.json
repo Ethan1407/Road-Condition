@@ -14,8 +14,20 @@
  ],
  "organizer": "中華民國路跑協會",
  "registration": {},
+ "officialUrl": "https://www.sportsnet.org.tw/schedule.php?schedule_year=2027",
  "status": "scheduled",
  "closureStatus": "not_announced",
+ "pastClosures": [
+  {
+   "year": 2026,
+   "text": "11 月 21 日 23:00 到 11 月 22 日 10:00 分段管制。凱達格蘭大道、中山南路、信義路、仁愛路到 08:30 前陸續開放。北安路、明水路、樂群一路 05:30 到 07:30。美堤、大佳、觀山、彩虹河濱自行車道 05:30 到 10:00",
+   "source": {
+    "name": "NS RUN：交通管制圖",
+    "url": "https://www.nanshanrun.com/traffic-control.html",
+    "fetchedAt": "2026-12-28T21:00:00+08:00"
+   }
+  }
+ ],
  "sources": [
   {
    "name": "中華民國路跑協會",

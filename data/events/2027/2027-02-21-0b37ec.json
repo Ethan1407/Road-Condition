@@ -4,11 +4,15 @@
  "sport": "cycling",
  "startDate": "2027-02-21",
  "endDate": "2027-02-22",
+ "startTime": "08:00",
  "venue": {
   "name": "屏東市堤防路、環嘉公路",
   "city": "屏東縣"
  },
- "distances": [],
+ "distances": [
+  "計時賽 4-12K",
+  "繞圈賽 4.3-48K"
+ ],
  "organizer": "中華民國自由車協會",
  "registration": {
   "closesAt": "2027-01-22T23:59:59+08:00"
@@ -26,6 +30,11 @@
    "name": "CT Yeh 賽事表",
    "url": "https://ctyeh.com/cycling-events/378",
    "fetchedAt": "2026-12-28T20:00:00+08:00"
+  },
+  {
+   "name": "競賽規程（彰化縣教育處轉發）",
+   "url": "https://newboe.chc.edu.tw/posts_show/86789",
+   "fetchedAt": "2027-01-01T00:01:59+08:00"
   }
  ]
 }
