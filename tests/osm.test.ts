@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { importOsm, inRing, roadRow, tile } from "../scripts/osm-import.ts";
+import { importOsm, roadRow, tile } from "../scripts/osm-import.ts";
 import { readPbf, type OsmRelation, type OsmWay } from "../scripts/osm-pbf.ts";
 import { encodePbf, type OsmNode } from "./pbf-encode.ts";
 
@@ -30,24 +30,17 @@ describe("讀取 .osm.pbf", () => {
     expect(() => readPbf(put(encodePbf({ nodes, ways, relations, features: ["HistoricalInformation"] })), {})).toThrow("HistoricalInformation");
   });
 });
-describe("匯入道路和界線", () => {
-  it("取出道路和三市界線，洞也保留", () => {
-    const { rows, area } = importOsm(put(encodePbf({ nodes, ways, relations })));
-    expect(rows.map((r) => [r[0], r[1], r[2]])).toEqual([[10, "中山路", 0], [12, "", 1]]); expect(rows[0]![3]).toEqual([[121, 25], [121.1, 25.1]]);
-    expect(area).toHaveLength(3); expect(area.find((p) => p.length === 2)![1]).toHaveLength(5);
-    expect(area.some((p) => inRing(p[0]!, [121.15, 25.05]))).toBe(true); expect(area.some((p) => inRing(p[0]!, [121.35, 25.05]))).toBe(false);
-  });
-  it("缺少縣市或界線不完整時停下來", () => {
-    expect(() => importOsm(put(encodePbf({ nodes, ways, relations: relations.slice(1) })))).toThrow("新北市");
-    expect(() => importOsm(put(encodePbf({ nodes, ways: ways.filter((x) => x.id !== 5), relations })))).toThrow("桃園市");
+describe("匯入道路", () => {
+  it("取出全台的道路，三市以外也留著", () => {
+    const { rows } = importOsm(put(encodePbf({ nodes, ways: [...ways, w(20, [0, 12], { highway: "secondary", name: "台18線" })], relations })));
+    expect(rows.map((r) => [r[0], r[1], r[2]])).toEqual([[10, "中山路", 0], [11, "", 0], [12, "", 1], [20, "台18線", 0]]); expect(rows[0]![3]).toEqual([[121, 25], [121.1, 25.1]]);
   });
   it("不收汽車專用道路、步道和施工中的路", () => {
     const l: [number, number][] = [[121, 25], [121.1, 25]], r = (t: Record<string, string>) => roadRow(1, t, l);
     for (const t of [{ highway: "motorway" } as Record<string, string>, { highway: "trunk", motorroad: "yes" }, { highway: "footway" }, { highway: "path", bicycle: "no" }, { highway: "construction" }]) expect(r(t)).toBeNull();
     expect(r({ highway: "footway", bicycle: "yes" })![2]).toBe(1); expect(r({ highway: "trunk", ref: "台2" })).toEqual([1, "台2", 0, l]);
   });
-  it("分格只留三市和外圍一格", () => {
-    const { rows, area } = importOsm(put(encodePbf({ nodes, ways, relations }))), far = roadRow(99, { highway: "primary" }, [[121.6, 25.5], [121.61, 25.5]])!;
-    const t = tile([...rows, far], area); expect([...t.values()].flat().some((r) => r[0] === 10)).toBe(true); expect([...t.values()].flat().some((r) => r[0] === 99)).toBe(false);
+  it("分格後跨格的路每一格都找得到", () => {
+    const far = roadRow(99, { highway: "primary" }, [[120.2, 23], [120.25, 23]])!, t = tile([far]); expect([...t.values()].every((l) => l[0]![0] === 99)).toBe(true); expect(t.size).toBeGreaterThan(1);
   });
 });

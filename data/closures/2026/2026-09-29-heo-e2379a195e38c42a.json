@@ -5,7 +5,7 @@
  "status": "confirmed",
  "basis": "government",
  "severity": "unknown",
- "bicycleAccess": "unknown",
+ "bicycleAccess": "closed",
  "windows": [
   {
    "start": "2026-09-30T22:00:00+08:00",
@@ -52,5 +52,6 @@
   }
  ],
  "verification": "verified",
- "verifiedAt": "2026-12-28T14:35:00+08:00"
+ "verifiedAt": "2026-12-28T14:35:00+08:00",
+ "notes": "自行車：公告寫明封閉自行車道，並請車友改道、切勿強行穿越工區，所以標為不能騎。"
 }

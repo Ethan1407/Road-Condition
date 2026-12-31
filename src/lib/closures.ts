@@ -1,16 +1,35 @@
-import type { Closure, Segment } from "./schema.ts";
-import { addDays, atMinutes, dayRange, ms, toIso, type Window } from "./time.ts";
+import type { Closure, Daily, Segment } from "./schema.ts";
+import { addDays, atMinutes, dayRange, ms, toIso, weekday, type Window } from "./time.ts";
 
 export const CATEGORY = { race: "賽事", event: "大型活動", riverside: "河濱", roadwork: "道路施工", mountain: "山區道路", floodgate: "水門" } as const;
 export type Category = keyof typeof CATEGORY;
 export const isCategory = (s: string): s is Category => Object.hasOwn(CATEGORY, s);
 
-/** 封路在某天的時段。沒有結束日的每日管制在這裡才展開。 */
+type Timed = { windows?: Window[]; daily?: Daily };
+/** 路段有自己的時間就用自己的，不混用整筆的 */
+export const timing = (c: { windows: Window[]; daily?: Daily }, s: Timed): { windows: Window[]; daily: Daily | undefined } => (s.windows || s.daily ? { windows: s.windows ?? [], daily: s.daily } : { windows: c.windows, daily: c.daily });
+/** 一筆封路的所有時段和重複規則，不分路段 */
+export const allTimes = (c: { windows: Window[]; daily?: Daily; segments: Timed[] }) => ({ windows: [...c.windows, ...c.segments.flatMap((s) => s.windows ?? [])], rules: [c.daily, ...c.segments.map((s) => s.daily)].filter((d) => d !== undefined) });
+export const recursOn = (r: Daily, day: string): boolean => day >= r.from && (!r.until || day <= r.until) && !r.except?.includes(day) && (!r.weekdays || r.weekdays.includes(weekday(day)) || !!r.extra?.includes(day));
+export const ruleWindows = (r: Daily, day: string): Window[] => (recursOn(r, day) ? r.closed.map((w) => ({ start: toIso(at(day, w.start)), end: toIso(at(day, w.end)) })) : []);
+/** 規則從 day 起（含當天）最近的一天；到 until 還沒有就是 null */
+export function nextDay(r: Daily, day: string, until: string): string | null {
+  const last = r.until && r.until < until ? r.until : until;
+  for (let d = r.from > day ? r.from : day, n = 0; d <= last && n < 800; d = addDays(d, 1), n++) if (recursOn(r, d)) return d;
+  return null;
+}
+const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0], DAY_NAME = "日一二三四五六";
+/** 「每天」「每週六、日和指定日期」 */
+export function ruleText(r: Daily): string {
+  if (!r.weekdays || r.weekdays.length === 7) return "每天";
+  const d = DAY_ORDER.filter((x) => r.weekdays!.includes(x)), run = d.length > 2 && d.every((x, i) => !i || DAY_ORDER.indexOf(x) === DAY_ORDER.indexOf(d[i - 1]!) + 1);
+  return `每週${run ? `${DAY_NAME[d[0]!]}到${DAY_NAME[d.at(-1)!]}` : d.map((x) => DAY_NAME[x]).join("、")}${r.extra ? "和指定假日" : ""}`;
+}
+
+/** 封路在某天的時段。重複的管制在這裡才展開。 */
 export function windowsOn(c: Closure, seg: Segment, day: string): Window[] {
-  const [s, e] = dayRange(day);
-  const list: Window[] = [...(seg.windows ?? c.windows)];
-  if (c.daily && !seg.windows && day >= c.daily.from && (!c.daily.until || day <= c.daily.until))
-    for (const w of c.daily.closed) list.push({ start: toIso(at(day, w.start)), end: toIso(at(day, w.end)) });
+  const [s, e] = dayRange(day), t = timing(c, seg);
+  const list: Window[] = [...t.windows, ...(t.daily ? ruleWindows(t.daily, day) : [])];
   return list.filter((w) => ms(w.start) < e && ms(w.end) > s).sort((a, b) => ms(a.start) - ms(b.start));
 }
 const at = (day: string, t: string) => { const [h, m] = t.split(":").map(Number); return atMinutes(day, h! * 60 + m!); };
@@ -49,13 +68,14 @@ export function activeOn(closures: Closure[], day: string, minute: number | null
 export const RANGES = { week: ["接下來一週", 7], month: ["接下來一個月", 30], half: ["接下來半年", 183] } as const;
 export type Range = keyof typeof RANGES;
 export const isRange = (s: string | null): s is Range => !!s && Object.hasOwn(RANGES, s);
-/** 從 now（看今天以外的日期時是那天零時）到 to 當天結束，還沒結束的封路。每日管制只取最近一天的時段，畫面上寫「每天」。 */
+/** 從 now（看今天以外的日期時是那天零時）到 to 當天結束，還沒結束的封路。重複的管制只取最近一天的時段，畫面上寫「每天」或「每週六、日」。 */
 export function activeBetween(closures: Closure[], now: number, to: string, categories: Category[] = []): ActiveClosure[] {
   const end = dayRange(to)[1], today = toIso(now).slice(0, 10);
   return collect(closures, categories, (c, s) => {
-    const list = (s.windows ?? c.windows).filter((w) => ms(w.start) < end && ms(w.end) > now);
-    if (c.daily && !s.windows) for (let d = c.daily.from > today ? c.daily.from : today, n = 0; n < 2 && d <= to && (!c.daily.until || d <= c.daily.until); d = addDays(d, 1), n++) {
-      const day = c.daily.closed.map((w) => ({ start: toIso(at(d, w.start)), end: toIso(at(d, w.end)) }));
+    const t = timing(c, s), list = t.windows.filter((w) => ms(w.start) < end && ms(w.end) > now);
+    // 今天的已經結束就找下一個符合的日子
+    for (let d = t.daily ? nextDay(t.daily, today, to) : null; d; d = nextDay(t.daily!, addDays(d, 1), to)) {
+      const day = ruleWindows(t.daily!, d);
       if (day.some((w) => ms(w.end) > now)) { list.push(...day); break; }
     }
     return list.sort((a, b) => ms(a.start) - ms(b.start));
@@ -73,9 +93,10 @@ export function distinctWindows(a: ActiveClosure): Window[] {
 export function monthsOf(c: Closure): { months: string[]; openFrom: string | null } {
   const months = new Set<string>();
   const add = (from: string, to: string) => { for (let d = from.slice(0, 7) + "-01"; d <= to; d = addDays(d, 32).slice(0, 7) + "-01") months.add(d.slice(0, 7)); };
-  for (const w of [...c.windows, ...c.segments.flatMap((s) => s.windows ?? [])]) add(toIso(ms(w.start)).slice(0, 10), toIso(ms(w.end) - 1).slice(0, 10));
-  if (c.daily?.until) add(c.daily.from, c.daily.until);
-  return { months: [...months].sort(), openFrom: c.daily && !c.daily.until ? c.daily.from.slice(0, 7) : null };
+  const { windows, rules } = allTimes(c);
+  for (const w of windows) add(toIso(ms(w.start)).slice(0, 10), toIso(ms(w.end) - 1).slice(0, 10));
+  for (const r of rules) if (r.until) add(r.from, r.until);
+  return { months: [...months].sort(), openFrom: rules.filter((r) => !r.until).map((r) => r.from.slice(0, 7)).sort()[0] ?? null };
 }
 
 export const STATUS_TEXT = (c: Closure, style: Style): string => {
@@ -83,5 +104,41 @@ export const STATUS_TEXT = (c: Closure, style: Style): string => {
   if (style === "estimated") return c.basis === "organizer" ? "主辦單位公布，尚無政府公告" : "依賽事路線推測，尚未正式公告";
   return style === "full" ? "已公告，全線封閉" : "已公告，部分管制";
 };
-export const ACCESS_TEXT = { closed: "不能通行", open: "可以通行", unknown: "公告沒有說明能否通行" } as const;
+export const ACCESS_TEXT = { closed: "不能騎", walk: "只能牽行", open: "可以騎", unknown: "公告沒寫自行車能否通行，建議改道" } as const;
+export type Access = keyof typeof ACCESS_TEXT;
+export const cannotRide = (a: Access) => a === "closed" || a === "walk";
+/** 清單最先寫出的結論。各路段不同時，以不能騎的為準 */
+export function verdict(a: ActiveClosure): { kind: Access; text: string } {
+  const all = new Set(a.segments.map((s) => s.bicycleAccess)), only = all.size === 1 ? [...all][0]! : null;
+  if (only) return { kind: only, text: only === "unknown" ? "公告沒寫" : ACCESS_TEXT[only] };
+  if (all.has("closed")) return { kind: "closed", text: "部分路段不能騎" };
+  return all.has("walk") ? { kind: "walk", text: "部分路段只能牽行" } : { kind: "unknown", text: "部分路段公告沒寫" };
+}
+
+export type Tier = "now" | "later" | "unclear" | "other" | "over";
+const TIERS: Tier[] = ["now", "later", "unclear", "other", "over"];
+/** 車友看清單的順序。now 是現在時刻；看別天時傳 null，就不分「正在封」和「稍後」 */
+export function tierOf(a: ActiveClosure, now: number | null): Tier {
+  const kind = verdict(a).kind, bad = a.segments.filter((s) => cannotRide(s.bicycleAccess));
+  if (now === null) return bad.length ? "now" : kind === "unknown" ? "unclear" : "other";
+  const on = (s: ActiveSegment) => s.windows.some((w) => ms(w.start) <= now && ms(w.end) > now), soon = (s: ActiveSegment) => s.windows.some((w) => ms(w.start) > now);
+  if (bad.some(on)) return "now";
+  if (bad.some(soon)) return "later";
+  if (!a.segments.some((s) => on(s) || soon(s))) return "over";
+  if (kind === "open") return "other";
+  return a.segments.some(on) ? "unclear" : "later";
+}
+const LONG = 30 * 86_400_000;
+/** 超過 30 天、又沒有寫明不能騎的管制，收合成一組 */
+export function isLong(a: ActiveClosure): boolean {
+  if (a.segments.some((s) => cannotRide(s.bicycleAccess))) return false;
+  const { windows, rules } = allTimes(a.closure); if (rules.some((r) => !r.until)) return true;
+  const from = [...windows.map((w) => ms(w.start)), ...rules.map((r) => dayRange(r.from)[0])], to = [...windows.map((w) => ms(w.end)), ...rules.map((r) => dayRange(r.until!)[1])];
+  return Math.max(...to) - Math.min(...from) > LONG;
+}
+/** 依車友需要排序，並把長期管制分開 */
+export function arrange(items: ActiveClosure[], now: number | null): { main: ActiveClosure[]; long: ActiveClosure[] } {
+  const rank = new Map(items.map((i) => [i, TIERS.indexOf(tierOf(i, now)) * 2 + (cannotRide(verdict(i).kind) ? 0 : 1)])), sorted = [...items].sort((a, b) => rank.get(a)! - rank.get(b)!); // sort 是穩定的，同級維持時間順序
+  return { main: sorted.filter((i) => !isLong(i)), long: sorted.filter(isLong) };
+}
 export const SEVERITY_TEXT = { full: "全線封閉", partial: "部分管制", unknown: "公告沒有說明" } as const;

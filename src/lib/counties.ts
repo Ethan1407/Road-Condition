@@ -23,6 +23,7 @@ export const REGIONS = {
   islands: ["penghu", "kinmen", "lienchiang"],
 } as const satisfies Record<string, readonly CountyCode[]>;
 export type Region = keyof typeof REGIONS;
+export const REGION_TEXT: Record<Region, string> = { north: "北部", central: "中部", south: "南部", east: "東部", islands: "離島" };
 export const REGION_NAMES = Object.keys(REGIONS) as Region[];
 export const regionOf = (c: CountyCode): Region => REGION_NAMES.find((r) => (REGIONS[r] as readonly string[]).includes(c))!;
 

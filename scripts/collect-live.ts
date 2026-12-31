@@ -12,6 +12,6 @@ const FILE = path.join(process.env.REVIEW_ROOT ?? "data", "status/live-roads.jso
 try {
   // 不用抓取工具的 6 小時暫存，否則會讀到舊資料。來源偶爾回不完整的內容，和網站一樣隔 3 秒再試一次
   const http = new Fetcher({ cache: null }), read = async () => readFeed(JSON.parse(await http.text(LIVE.feed)), Date.now(), true);
-  const { items } = await read().catch(async () => { await new Promise((r) => setTimeout(r, LIVE.gapMs)); return read(); }), log = addLog(readJson<LogItem[]>(FILE) ?? [], items.filter((i) => i.ours), LAUNCH_DATE);
+  const { items } = await read().catch(async () => { await new Promise((r) => setTimeout(r, LIVE.gapMs)); return read(); }), log = addLog(readJson<LogItem[]>(FILE) ?? [], items, LAUNCH_DATE);
   writeJson(FILE, log); console.log(`省道封閉紀錄 ${log.length} 筆`);
 } catch (e) { console.error(`省道封閉沒有記錄到：${why(e)}`); process.exitCode = 1; }

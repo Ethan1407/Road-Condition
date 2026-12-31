@@ -29,7 +29,7 @@ jobs:
       - name: 收集全台賽事
         continue-on-error: true
         run: node scripts/collect-events.ts
-      - name: 收集雙北桃園封路
+      - name: 收集機關公告
         continue-on-error: true
         run: node scripts/collect-closures.ts
       - name: 收集 TDX 道路事件

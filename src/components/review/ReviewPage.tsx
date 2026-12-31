@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { ReviewAction } from "../../app/api/review/route.dev.ts";
 import { useUrl } from "../../lib/client.ts";
 import { confidence, dueSoon, firstDate } from "../../lib/draft.ts";
+import { allTimes } from "../../lib/closures.ts";
 import { localReminder } from "../../lib/closure-status.ts";
 import { pbsReminder } from "../../lib/pbs-status.ts";
 import type { ReviewList } from "../../lib/review-store.ts";
@@ -13,7 +14,7 @@ import { EventsReview } from "./EventsReview.tsx";
 
 const LEVEL = { high: "可直接看", medium: "請留意", low: "缺資料" };
 type Item = ReviewList["drafts"][number];
-const lastDate = ({ file: { closure: c } }: Item) => (c.daily ? (c.daily.until ?? "9999") : [...c.windows, ...c.segments.flatMap((s) => s.windows ?? [])].filter((w) => w.end).map((w) => isoDate(toIso(ms(w.end) - 1))).sort().at(-1) ?? "9999");
+const lastDate = ({ file: { closure: c } }: Item) => { const t = allTimes(c); return [...t.windows.filter((w) => w.end).map((w) => isoDate(toIso(ms(w.end) - 1))), ...t.rules.map((r) => r.until ?? "9999")].sort().at(-1) ?? "9999"; };
 
 export function ReviewPage() {
   const { params, set } = useUrl(), id = params.get("id"), tab = params.get("tab") === "events" ? "events" : "closures";

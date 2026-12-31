@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import type { ReviewAction } from "../../app/api/review/route.dev.ts";
 import { CATEGORY } from "../../lib/closures.ts";
-import { CLOSURE_CITIES } from "../../lib/config.ts";
+import { COUNTIES, COUNTY_CODES } from "../../lib/counties.ts";
 import { inspect, similarTo, type DraftFile, type DraftSegment } from "../../lib/draft.ts";
 import type { LngLat } from "../../lib/gpx.ts";
 import type { ReviewList } from "../../lib/review-store.ts";
@@ -13,7 +13,7 @@ import type { Drawing } from "./ReviewMap.tsx";
 
 const ReviewMap = dynamic(() => import("./ReviewMap.tsx").then((m) => m.ReviewMap), { ssr: false, loading: () => <div className="map" /> });
 const STATUS = { confirmed: "已公告", estimated: "推測，尚未公告", cancelled: "已取消" }, BASIS = { government: "政府公告", organizer: "主辦單位", route: "依路線推測" };
-const SEVERITY = { full: "全線封閉", partial: "部分管制", unknown: "沒有說明" }, ACCESS = { closed: "不能通行", open: "可以通行", unknown: "沒有說明" };
+const SEVERITY = { full: "全線封閉", partial: "部分管制", unknown: "沒有說明" }, ACCESS = { closed: "不能騎", walk: "只能牽行", open: "可以騎", unknown: "沒有說明" };
 const LEVEL = { ground: "平面道路", bridge: "橋上", elevated: "高架", riverside: "河濱", tunnel: "隧道", unknown: "不確定" }, DIRECTION = { both: "雙向", forward: "只有起到終", backward: "只有終到起", unknown: "沒有說明" };
 const EXTENT = { exact: "起訖點明確", approximate: "概略，實際可能較短" };
 type C = DraftFile["closure"];
@@ -139,7 +139,7 @@ export function Editor({ list, file, rev, act, busy, onDirty }: Props) {
             <Pick label="整筆影響程度" value={c.severity} options={SEVERITY} onChange={(v) => set({ severity: v })} /><Pick label="整筆自行車" value={c.bicycleAccess} options={ACCESS} onChange={(v) => set({ bicycleAccess: v })} />
             <label>對應活動<select value={c.eventId ?? ""} onChange={(e) => set({ eventId: e.target.value || undefined })}><option value="">沒有</option>{list.events.map((e) => <option key={e.id} value={e.id}>{e.startDate}　{e.name}</option>)}</select></label>
           </div>
-          <fieldset><legend>縣市</legend><div className="chips">{(Object.keys(CLOSURE_CITIES) as (keyof typeof CLOSURE_CITIES)[]).map((k) => <label key={k} className="check"><input type="checkbox" checked={c.city.includes(k)} onChange={(e) => set({ city: e.target.checked ? [...c.city, k] : c.city.filter((x) => x !== k) })} />{CLOSURE_CITIES[k]}</label>)}</div></fieldset>
+          <fieldset><legend>縣市</legend><div className="chips">{COUNTY_CODES.map((k) => <label key={k} className="check"><input type="checkbox" checked={c.city.includes(k)} onChange={(e) => set({ city: e.target.checked ? [...c.city, k] : c.city.filter((x) => x !== k) })} />{COUNTIES[k]}</label>)}</div></fieldset>
           <Windows label="封閉時段" value={c.windows} onChange={(w) => set({ windows: w })} />
           {c.daily ? <fieldset><legend>每天固定時段</legend><div className="win"><input type="date" aria-label="每日管制起始日" value={c.daily.from} onChange={(e) => e.target.value && set({ daily: { ...c.daily!, from: e.target.value } })} /><span>到</span><input type="date" aria-label="每日管制結束日，空白代表尚未公布" value={c.daily.until ?? ""} onChange={(e) => set({ daily: { ...c.daily!, until: e.target.value || null } })} /></div>
             {c.daily.closed.map((w, i) => <div key={i} className="win">{(["start", "end"] as const).map((k) => <input key={k} aria-label={`每日時段 ${i + 1} ${k === "start" ? "開始" : "結束"}`} defaultValue={w[k]} pattern="([01]\d|2[0-3]):[0-5]\d|24:00" placeholder="08:00" onBlur={(e) => { if (e.target.validity.valid && e.target.value) set({ daily: { ...c.daily!, closed: c.daily!.closed.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)) } }); else e.target.value = w[k]; }} />)}{c.daily!.closed.length > 1 && <button type="button" className="chip" onClick={() => set({ daily: { ...c.daily!, closed: c.daily!.closed.filter((_, j) => j !== i) } })}>刪除</button>}</div>)}

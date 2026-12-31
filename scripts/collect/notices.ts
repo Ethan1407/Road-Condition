@@ -1,11 +1,12 @@
 // 機關公告列表。水利處、新工處的施工公告會做成草稿；其他只留標題、日期和連結，提醒可能漏掉的封路。
 import type { DraftFile } from "../../src/lib/draft.ts";
+import type { CountyCode } from "../../src/lib/counties.ts";
 import { ms } from "../../src/lib/time.ts";
 import { text } from "./events.ts";
 import { isFast, parseTimes, scrub } from "./pbs.ts";
 
 export type Notice = { title: string; url: string; date: string };
-export type NoticeSource = { id: string; name: string; enabled: boolean; url: string; draft: boolean; city: "taipei" | "new_taipei" | "taoyuan"; /** 只談公車改道的來源不產生更新草稿 */ bus?: boolean; /** 從 GitHub 連不上，只在使用者的電腦抓 */ local?: boolean; parse: (h: string, page: string) => Notice[] };
+export type NoticeSource = { id: string; name: string; enabled: boolean; url: string; draft: boolean; city: CountyCode; /** 只談公車改道的來源不產生更新草稿 */ bus?: boolean; /** 從 GitHub 連不上，只在使用者的電腦抓 */ local?: boolean; parse: (h: string, page: string) => Notice[] };
 /** 臺北市各機關共用的列表格式 */
 export function parseNotices(h: string, page: string): Notice[] {
   return h.split(/<tr\b/).slice(1).flatMap((r) => {

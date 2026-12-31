@@ -59,14 +59,14 @@ test("檔案裡的文字不會被當成程式執行", async ({ page }) => {
   await expect(page.locator(".file")).toContainText("<img src=x"); expect(await page.evaluate(() => "hacked" in window)).toBe(false);
 });
 test("超出範圍和軌跡中斷會寫明", async ({ page }) => {
-  await text(page, gpx([[[24.70, 121.76], [24.705, 121.76], [24.71, 121.76]]])); await expect(page.locator(".none")).toContainText("都在雙北桃園以外"); await expect(page.locator(".outcome")).not.toContainText("目前沒有查到");
+  await text(page, gpx([[[24.70, 122.76], [24.705, 122.76], [24.71, 122.76]]])); await expect(page.locator(".none")).toContainText("都在台灣的縣市範圍外"); await expect(page.locator(".outcome")).not.toContainText("目前沒有查到");
   await text(page, gpx([[[25.03, 121.5], [25.035, 121.5]], [[25.06, 121.5], [25.065, 121.5]]])); await expect(page.locator(".outcome")).toContainText(/第 0\.6 公里處軌跡中斷，直線距離約 2\.8 公里/);
-  const line = Array.from({ length: 60 }, (_, i): [number, number] => [25.13, 121.60 + i * 0.003]); await text(page, gpx([line])); await expect(page.locator(".outcome")).toContainText(/公里在雙北桃園以外，沒有封路資料/);
+  const line = Array.from({ length: 60 }, (_, i): [number, number] => [25.13, 121.75 + i * 0.003]); await text(page, gpx([line])); await expect(page.locator(".outcome")).toContainText(/公里在海上或台灣以外，沒有封路資料/);
 });
 test("封路資料載入失敗時不下結論", async ({ page }) => {
-  await page.route("**/data/closures/open.json", (r) => r.abort()); await real(page, "test-riverside");
+  await page.route("**/data/closures/north/open.json", (r) => r.abort()); await real(page, "test-riverside");
   await expect(page.getByRole("alert").filter({ hasText: "無法判斷" })).toBeVisible(); await expect(page.locator(".summary")).toHaveCount(0);
-  await page.unroute("**/data/closures/open.json"); await page.getByRole("button", { name: "重新載入" }).click(); await expect(page.locator(".summary")).toBeVisible();
+  await page.unroute("**/data/closures/north/open.json"); await page.getByRole("button", { name: "重新載入" }).click(); await expect(page.locator(".summary")).toBeVisible();
 });
 test("不合理的均速會提示，不顯示舊結果", async ({ page }) => {
   await real(page, "test-riverside"); await expect(page.locator(".summary")).toBeVisible();
@@ -114,4 +114,30 @@ test("底圖圖磚卡住時，路線和封路標記照樣顯示", async ({ page 
   await when(page, "2027-01-23", "06:00"); await real(page, "test-riverside");
   await mapReady(page); await expect(page.locator(".marker").first()).toBeVisible();
   await page.goto("/?date=2026-12-20"); await mapReady(page);
+});
+test("範例路線：不用檔案也能看結果，列出經過縣市和資料完整程度", async ({ page }) => {
+  await page.getByRole("button", { name: /看範例路線/ }).click(); await expect(page.locator(".file")).toContainText("範例：仰德大道到新北投"); const c = page.locator(".route-counties"); await expect(c).toContainText(/臺北市 1\d\.\d 公里/); await expect(c).toContainText("完整收集");
+});
+test("找最好的出發時間：預設這個週末每 30 分，點一格就套用，和單獨檢查的結果一致", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 }); await real(page, "test-riverside"); await page.locator(".finder > summary").click(); const cells = page.locator(".cells td button"); await expect(cells).toHaveCount(26); await expect(page.locator(".top3 li")).toHaveCount(3); await expect(page.locator(".best")).not.toContainText(/安全|暢通|保證/);
+  await page.getByLabel("從哪天").fill("2027-01-23"); await expect(page.locator(".cells")).toContainText("1/23"); const cell = page.getByRole("button", { name: /^週六 1\/23 06:00 出發/ }); await expect(cell).toContainText("2 處請確認"); await page.screenshot({ path: "test-results/shots/best-1440.png" });
+  await cell.click(); await expect(page.getByLabel("日期", { exact: true })).toHaveValue("2027-01-23"); await expect(page.locator(".conflicts > .conflict.confirm")).toHaveCount(2); await expect(cell).toHaveAttribute("aria-pressed", "true");
+  await page.getByLabel("最晚出發").fill("04:00"); await expect(page.locator(".best .warn")).toContainText("最晚出發"); await page.getByLabel("最晚出發").fill("06:00"); await page.getByLabel("比較幾天").selectOption("7"); await expect(cells).toHaveCount(21);
+});
+test("分享結果只有文字摘要：先看得到內容，沒有座標、檔名和起終點", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]); await page.addInitScript(() => { Object.defineProperty(navigator, "share", { value: undefined, configurable: true }); }); await page.reload();
+  await when(page, "2027-01-23", "06:00"); await real(page, "test-riverside"); const box = page.locator(".share-box"); await box.locator("summary").click(); const shown = (await box.locator("pre").textContent())!; await box.getByRole("button").click(); await expect(box).toContainText("已複製");
+  expect((await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r\n", "\n")).toBe(shown); expect(shown).toContain("2027/1/23（六） 06:00 出發"); expect(shown).toContain("請確認："); expect(shown).toContain("封路資料更新"); expect(shown).not.toMatch(/\d\.\d{3,}|gpx|test-riverside|大稻埕|公里/i);
+});
+test("今天出發：路線 300 公尺內的即時通報另外列出，不算進數量", async ({ page }) => {
+  const at = (id: string, point: [number, number]) => ({ id, title: `通報 ${id}`, area: "", reason: "", kind: "", start: "2026-12-27T08:00:00+08:00", end: null, updatedAt: "2026-12-27T08:10:00+08:00", point, county: "taipei" });
+  await page.route("**/api/live", (r) => r.fulfill({ json: { roads: { state: "unavailable" }, radio: { state: "ok", dataAt: "2026-12-27T09:50:00+08:00", items: [at("near", [121.502, 25.03]), at("far", [121.52, 25.03])] } } }));
+  await page.reload(); await when(page, "2026-12-27", "07:00"); await text(page, gpx([[[25.03, 121.5], [25.035, 121.5]]])); const box = page.locator(".check-panel .live-box"); await expect(box).toContainText("路線附近有即時通報"); await expect(box).toContainText("通報 near"); await expect(box).not.toContainText("通報 far"); await expect(box).toContainText("不是封閉範圍");
+  await page.getByLabel("日期", { exact: true }).fill("2026-12-29"); await expect(box).toHaveCount(0);
+});
+test("300 公里、26 格：CPU 降速 4 倍，3 秒內算完", async ({ page }) => {
+  await page.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext as (...a: unknown[]) => unknown; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...a: unknown[]) { return /webgl/.test(String(a[0])) ? null : get.apply(this, a); } as never; });
+  await page.goto("/check"); const pts: [number, number][] = []; for (let i = 0; i < 30_000; i++) { const row = Math.floor(i / 1000), x = i % 1000; pts.push([24.98 + row * 0.004, 121.45 + (row % 2 ? 999 - x : x) * 0.0001]); }
+  await text(page, gpx([pts], "長路線")); await expect(page.locator(".summary")).toBeVisible({ timeout: 15_000 }); const cdp = await page.context().newCDPSession(page); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  const ms = await page.evaluate(async () => { const t = performance.now.bind(performance), a = t(); document.querySelector<HTMLElement>(".finder > summary")!.click(); while (document.querySelectorAll(".cells td").length < 26) await new Promise((k) => requestAnimationFrame(k)); return t() - a; }); console.log("300 公里比較 26 格", Math.round(ms)); expect(ms).toBeLessThan(3000);
 });

@@ -10,10 +10,11 @@ const feed = (entry: unknown, updated = "2026-12-28T10:02:00+08:00") => ({ updat
 const cap = (at: string) => `<alert><info><parameter><valueName>RoadClose_type</valueName><value>預警性封閉</value></parameter><area><circle>${at} 10.0</circle></area></info></alert>`;
 describe("讀取示警", () => {
   it("上午、下午的時間", () => { expect(twTime("2026/12/27 下午 05:00:07")).toBe("2026-12-27T17:00:07+08:00"); expect(twTime("2026/12/28 上午 12:05:00")).toBe("2026-12-28T00:05:00+08:00"); expect(twTime("2026/12/28 下午 12:05:00")).toBe("2026-12-28T12:05:00+08:00"); expect(twTime("明天")).toBeNull(); });
-  it("拆出道路、地點和原因", () => { expect(read(e("1"))).toMatchObject([{ id: "live-1", title: "台7線 48K+0~50K+0 道路封閉", area: "桃園市 復興區", reason: "邊坡落石，雙向封閉。", start: "2026-12-27T17:00:07+08:00", end: "2026-12-28T18:00:00+08:00", ours: true }]); });
+  it("拆出道路、地點和原因", () => { expect(read(e("1"))).toMatchObject([{ id: "live-1", title: "台7線 48K+0~50K+0 道路封閉", area: "桃園市 復興區", reason: "邊坡落石，雙向封閉。", start: "2026-12-27T17:00:07+08:00", end: "2026-12-28T18:00:00+08:00", county: "taoyuan" }]); });
   it("同一處只留最新一則；最新的是取消就不顯示", () => { const late = { updated: "2026-12-28T09:00:00+08:00" }; expect(read(e("1"), e("1", { ...late, expires: "2026/12/28 下午 08:00:00" }))).toMatchObject([{ end: "2026-12-28T20:00:00+08:00" }]); expect(read(e("1"), e("1", { ...late, msgType: "Cancel" }))).toEqual([]); });
-  it("過期、測試、外縣市、汽車專用道路、其他示警都不收", () => {
-    expect(read(e("1", { expires: "2026/12/28 上午 10:00:00" }), e("2", { status: "Test" }), e("3", {}, "花蓮縣 秀林鄉 台14甲線 32K+782~41K+533。受損狀況/管制原因: 結冰"), e("4", {}, "桃園市 大園區 台61線 30K+0。受損狀況/管制原因: 事故"), { category: { "@term": "低溫" } })).toEqual([]);
+  it("過期、測試、汽車專用道路、其他示警都不收；其他縣市照收", () => {
+    expect(read(e("1", { expires: "2026/12/28 上午 10:00:00" }), e("2", { status: "Test" }), e("4", {}, "桃園市 大園區 台61線 30K+0。受損狀況/管制原因: 事故"), { category: { "@term": "低溫" } })).toEqual([]);
+    expect(read(e("3", {}, "花蓮縣 秀林鄉 台14甲線 32K+782~41K+533。受損狀況/管制原因: 結冰"))).toMatchObject([{ county: "hualien" }]);
     expect(read(e("5", {}, "桃園市復興區-宜蘭縣大同鄉 台7線 60K+0~70K+0。受損狀況/管制原因: 坍方"))).toHaveLength(1);
   });
   it("沒有示警時 entry 可能是空的或只有一則", () => { expect(readFeed(feed(undefined), NOW).items).toEqual([]); expect(readFeed(feed(e("1")), NOW).items).toHaveLength(1); });
@@ -24,13 +25,13 @@ describe("伺服器暫存", () => {
   const run = (files: Record<string, string>, entries: unknown[]) => { let now = NOW, down = false; const calls: string[] = []; const src = liveSource(async (u) => { calls.push(u); if (down) throw new Error("x"); if (u.endsWith(".ashx")) return JSON.stringify(feed(entries, new Date(now).toISOString())); const f = files[u.split("/").at(-1)!]; if (!f) throw new Error("404"); return f; }, () => now, async () => 0); return { src, calls, later: (n: number) => { now += n; }, fail: () => { down = true; } }; };
   it("5 分鐘內不管多少人看都只抓一次；示警檔不重抓", async () => { const r = run({ "1.cap": cap("24.72,121.4") }, [e("1")]); const [a] = await Promise.all([r.src(), r.src(), r.src()]); expect(a).toMatchObject({ state: "ok", items: [{ point: [121.4, 24.72], kind: "預警性封閉" }] }); expect(r.calls).toHaveLength(2); r.later(5 * 60_000); await r.src(); expect(r.calls).toHaveLength(3); });
   it("回傳內容不帶內部欄位", async () => { const l = await run({}, [e("1")]).src(); expect(JSON.stringify(l)).not.toMatch(/Capstorage|ours/); expect(l).toMatchObject({ items: [{ point: null }] }); });
-  it("沒寫縣市的，座標在雙北桃園才收", async () => { const t = "台7線 48K+0。受損狀況/管制原因: 坍方"; expect(await run({ "1.cap": cap("24.72,121.4"), "2.cap": cap("24.14,121.28") }, [e("1", {}, t), e("2", {}, t)]).src()).toMatchObject({ items: [{ id: "live-1" }] }); });
+  it("沒寫縣市的，用座標判斷", async () => { const t = "台7線 48K+0。受損狀況/管制原因: 坍方"; expect(await run({ "1.cap": cap("24.72,121.4"), "2.cap": cap("24.14,121.28") }, [e("1", {}, t), e("2", {}, t)]).src()).toMatchObject({ items: [{ id: "live-1", county: "taoyuan" }, { id: "live-2", county: "nantou" }] }); });
   it("來源失敗就說無法取得，之後會再試", async () => { const r = run({}, []); expect(await r.src()).toMatchObject({ state: "ok", items: [] }); r.fail(); r.later(5 * 60_000); const n = r.calls.length; expect(await r.src()).toEqual({ state: "unavailable" }); expect(r.calls).toHaveLength(n + 2); await r.src(); expect(r.calls).toHaveLength(n + 2); r.later(60_000); await r.src(); expect(r.calls).toHaveLength(n + 4); });
   it("偶爾回不完整的內容，隔 3 秒重試一次", async () => { let n = 0; const waits: number[] = [], src = liveSource(async () => (n++ ? JSON.stringify(feed([])) : "{}"), () => NOW, async (ms) => { waits.push(ms); }); expect(await src()).toMatchObject({ state: "ok" }); expect(waits).toEqual([3000]); });
   it("示警檔連結不是官方網址就不抓", async () => { const r = run({}, [e("1", { link: { "@href": "http://127.0.0.1/x" } })]); await r.src(); expect(r.calls).toHaveLength(1); });
 });
 describe("畫面判斷", () => {
-  const l: Live = { state: "ok", dataAt: "2026-12-28T10:02:00+08:00", items: [{ id: "a", title: "", area: "", reason: "", kind: "", start: "2026-12-28T17:00:00+08:00", end: "2026-12-29T07:00:00+08:00", updatedAt: "2026-12-28T10:00:00+08:00", point: null }] };
+  const l: Live = { state: "ok", dataAt: "2026-12-28T10:02:00+08:00", items: [{ id: "a", title: "", area: "", reason: "", kind: "", start: "2026-12-28T17:00:00+08:00", end: "2026-12-29T07:00:00+08:00", updatedAt: "2026-12-28T10:00:00+08:00", point: null, county: null }] };
   it("網頁開太久，舊資料變成無法取得", () => { expect(freshLive(l, NOW)).toBe(l); expect(freshLive(l, NOW + 2 * H)).toEqual({ state: "unavailable" }); });
   it("依今天和時間軸過濾", () => { if (l.state !== "ok") return; const on = (t: number | null) => liveOn(l.items, "2026-12-28", t, NOW).length; expect(on(null)).toBe(1); expect(on(NOW)).toBe(0); expect(on(NOW + 8 * H)).toBe(1); });
 });

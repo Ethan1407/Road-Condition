@@ -1,7 +1,8 @@
 // 即時封閉的格式與判斷，瀏覽器和伺服器共用。
+import type { CountyCode } from "./counties.ts";
 import { dayRange, ms } from "./time.ts";
 
-export type LiveItem = { id: string; title: string; area: string; reason: string; /** 例如「預警性封閉」 */ kind: string; start: string; /** 警廣沒有預計結束時間 */ end: string | null; updatedAt: string; /** 公告給的代表點，不是整段範圍 */ point: [number, number] | null };
+export type LiveItem = { id: string; title: string; area: string; reason: string; /** 例如「預警性封閉」 */ kind: string; start: string; /** 警廣沒有預計結束時間 */ end: string | null; updatedAt: string; /** 公告給的代表點，不是整段範圍 */ point: [number, number] | null; /** 來源沒寫縣市、也沒有座標時是 null */ county: CountyCode | null };
 /** roads：省道封閉示警；radio：警廣通報的坍方和道路中斷 */
 export type LiveAll = { roads: Live; radio: Live };
 export type Live = { state: "ok"; /** 來源產生資料的時間 */ dataAt: string; items: LiveItem[] } | { state: "unavailable" };

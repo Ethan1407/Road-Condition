@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { Checked } from "./checked.ts";
+import { REGION_NAMES, type Region } from "./counties.ts";
 import type { DataIndex, EventRoads, EventSites } from "./dataset.ts";
 import { freshLive, LIVE, RADIO, type LiveAll } from "./live-types.ts";
 import { indexPlaces, type PlaceFile, type PlaceIndex } from "./places.ts";
@@ -20,24 +21,24 @@ function get<T>(file: string): Promise<T> {
   return p;
 }
 export const loadIndex = () => get<DataIndex>("index.json");
-/** 只載入所選月份，加上沒有結束日或橫跨很久的封路 */
-export async function loadClosures(month: string): Promise<Closure[]> {
-  const always = get<Closure[]>("closures/open.json"), index = await loadIndex(); // 兩個檔案同時抓
-  const [m, open] = await Promise.all([index.closureMonths.includes(month) ? get<Closure[]>(`closures/${month}.json`) : [], always]);
-  return [...m, ...open];
-}
-export async function loadClosuresBetween(from: string, to: string): Promise<Closure[]> {
-  const months = (await loadIndex()).closureMonths.filter((m) => m >= from && m <= to), all = (await Promise.all([from, ...months].map(loadClosures))).flat();
-  return [...new Map(all.map((c) => [c.id, c])).values()]; // 跨月的封路每個月都有一份
+/** 只載入所選區域和月份，加上沒有結束日或橫跨很久的封路 */
+export async function loadClosures(from: string, to = from, regions: readonly Region[] = REGION_NAMES): Promise<Closure[]> {
+  const index = await loadIndex(), files = regions.flatMap((r) => { const f = index.regions[r]; return f ? [...f.months.filter((m) => m >= from && m <= to), ...(f.open ? ["open"] : [])].map((m) => `closures/${r}/${m}.json`) : []; });
+  const all = (await Promise.all(files.map((f) => get<Closure[]>(f)))).flat();
+  return [...new Map(all.map((c) => [c.id, c])).values()]; // 跨月、跨區的封路每個檔案都有一份
 }
 export async function loadEvents(pick: (month: string) => boolean): Promise<SportsEvent[]> {
   const index = await loadIndex();
   return (await Promise.all(index.eventMonths.filter(pick).map((m) => get<SportsEvent[]>(`events/${m}.json`)))).flat();
 }
 
-/** 地名索引約 280 KB（壓縮後），點了搜尋框才下載 */
-let places: Promise<PlaceIndex> | null = null;
-export const loadPlaces = () => (places ??= fetch("/places.json").then(async (r) => { if (!r.ok) throw new Error(`places ${r.status}`); return indexPlaces((await r.json()) as PlaceFile); }).catch((e: unknown) => { places = null; throw e; }));
+/** 地名索引分成全台常用（top）和各區全部，點了搜尋框、需要時才下載 */
+const places = new Map<Region | "top", Promise<PlaceIndex>>();
+export function loadPlaces(part: Region | "top"): Promise<PlaceIndex> {
+  let p = places.get(part);
+  if (!p) { p = fetch(`/places/${part}.json`).then(async (r) => { if (!r.ok) throw new Error(`places ${r.status}`); return indexPlaces((await r.json()) as PlaceFile); }); p.catch(() => places.delete(part)); places.set(part, p); }
+  return p;
+}
 export const loadEventSites = () => get<EventSites>("event-sites.json");
 export const loadEventRoads = () => get<EventRoads>("event-roads.json");
 
@@ -57,13 +58,16 @@ export function useLoad<T>(key: string, load: () => Promise<T>): Loaded<T> {
   return r.failed ? { state: "error", retry } : { state: "ready", data: r.data as T };
 }
 
+const NO_LIVE: LiveAll = { roads: { state: "unavailable" }, radio: { state: "unavailable" } };
 /** 看「今天」時才向伺服器要即時資料，之後每 5 分鐘更新；更新期間保留上一次的結果。null 代表還沒有結果 */
 export function useLive(on: boolean, now: number): LiveAll | null {
   const [live, set] = useState<LiveAll | null>(null);
   useEffect(() => {
     if (!on) return; let stop = false;
-    const load = () => void fetch("/api/live").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<LiveAll>; }).then((l) => { if (!stop) set(l); }, () => { if (!stop) set((old) => old ?? { roads: { state: "unavailable" }, radio: { state: "unavailable" } }); });
-    load(); const t = setInterval(load, LIVE.keepMs); return () => { stop = true; clearInterval(t); };
+    const load = () => { if (!navigator.onLine) return set(NO_LIVE); /* 瀏覽器可能還留著一分鐘內的回應 */ void fetch("/api/live").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<LiveAll>; }).then((l) => { if (!stop) set(l); }, () => { if (!stop) set((old) => (navigator.onLine && old ? old : NO_LIVE)); }); };
+    // 離線時一律寫無法取得，不留著舊的通報
+    const lost = () => set(NO_LIVE); window.addEventListener("offline", lost); window.addEventListener("online", load);
+    load(); const t = setInterval(load, LIVE.keepMs); return () => { stop = true; clearInterval(t); window.removeEventListener("offline", lost); window.removeEventListener("online", load); };
   }, [on]);
   return on && live ? { roads: freshLive(live.roads, now), radio: freshLive(live.radio, now, RADIO.staleMs) } : null;
 }

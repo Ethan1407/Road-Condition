@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { ReviewAction } from "../../app/api/review/route.dev.ts";
-import { CITY_NAMES, COVERED_CITY_NAMES } from "../../lib/config.ts";
+import { COUNTY_NAMES } from "../../lib/counties.ts";
 import { inspectEvent, isReady, type EventDraft } from "../../lib/event-draft.ts";
 import type { ReviewList } from "../../lib/review-store.ts";
 import type { SportsEvent } from "../../lib/schema.ts";
@@ -20,7 +20,7 @@ export function EventsReview({ list, act, busy, onDirty, dirty }: { list: Review
   const pick = (id: string, on: boolean) => setPicked((s) => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n; });
   const run = async (a: ReviewAction, done: string) => { if (await act(a, done)) { setPicked(new Set()); setReason(""); } };
   const edit = (id: string | null) => { if (dirty && !window.confirm("有還沒儲存的修改，要放棄嗎？")) return; onDirty(false); setEditing(id); };
-  const tracking = [...list.approvedEvents, ...list.eventDrafts.map((d) => d.file.event)].filter((e) => lastDay(e) >= today && e.venue.city && COVERED_CITY_NAMES.includes(e.venue.city) && e.status !== "cancelled" && ![...list.approved, ...list.drafts.map((d) => d.file.closure)].some((c) => c.eventId === e.id)).sort((a, b) => a.startDate.localeCompare(b.startDate));
+  const tracking = [...list.approvedEvents, ...list.eventDrafts.map((d) => d.file.event)].filter((e) => lastDay(e) >= today && e.venue.city && e.status !== "cancelled" && ![...list.approved, ...list.drafts.map((d) => d.file.closure)].some((c) => c.eventId === e.id)).sort((a, b) => a.startDate.localeCompare(b.startDate));
   const failed = list.status?.sources.filter((s) => !s.ok) ?? [];
   const rows = (xs: Item[]) => <ul className="ev-rows">{xs.map((x) => { const e = x.file.event, r = inspectEvent(x.file, today); return (
     <li key={e.id}><div className="ev-row">
@@ -36,7 +36,7 @@ export function EventsReview({ list, act, busy, onDirty, dirty }: { list: Review
     {!!list.status?.updates.length && <div className="warn"><b>已核准的活動，來源日期不同</b><ul>{list.status.updates.map((u) => <li key={u.id}>{u.name}：{u.text}</li>)}</ul></div>}
     {!!list.status?.gone?.length && <div className="warn"><b>來源網站已經找不到的活動，可能改期或取消</b><ul>{list.status.gone.filter((g) => list.eventDrafts.some((d) => d.file.event.id === g.id)).map((g) => <li key={g.id}>{g.id.slice(0, 10)}　{g.name}</li>)}</ul></div>}
     <div className="ev-filter">
-      <label>縣市<select value={city} onChange={(e) => setCity(e.target.value)}><option value="">全台</option>{CITY_NAMES.map((c) => <option key={c}>{c}</option>)}<option value="none">沒有縣市</option></select></label>
+      <label>縣市<select value={city} onChange={(e) => setCity(e.target.value)}><option value="">全台</option>{COUNTY_NAMES.map((c) => <option key={c}>{c}</option>)}<option value="none">沒有縣市</option></select></label>
       <label>運動<select value={sport} onChange={(e) => setSport(e.target.value)}><option value="">全部</option>{Object.entries(SPORTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
       <label>時間<select value={time} onChange={(e) => setTime(e.target.value)}><option value="next">還沒結束</option><option value="past">已經結束</option><option value="all">全部</option></select></label>
     </div>
@@ -50,7 +50,7 @@ export function EventsReview({ list, act, busy, onDirty, dirty }: { list: Review
     <h2>資料齊全 {ready.length} 場</h2>{ready.length > 0 && <div>{all(ready)}</div>}{rows(ready)}
     <h2>要先看過 {check.length} 場</h2>{rows(check)}
     {!!list.status?.undated.length && <details><summary>網站還沒寫日期 {list.status.undated.length} 場</summary><ul>{list.status.undated.map((u) => <li key={u.url}><a href={u.url} target="_blank" rel="noopener noreferrer">{u.name}</a></li>)}</ul></details>}
-    <details><summary>雙北桃園還沒有封路資料的活動 {tracking.length} 場</summary><ul>{tracking.map((e) => <li key={e.id}>{e.startDate}　{e.name}</li>)}</ul></details>
+    <details><summary>還沒有封路資料的活動 {tracking.length} 場</summary><ul>{tracking.map((e) => <li key={e.id}>{e.startDate}　{e.name}</li>)}</ul></details>
     <details><summary>已核准 {list.approvedEvents.length} 場</summary><ul className="done">{list.approvedEvents.map((e) => <li key={e.id}><span>{e.name}<small>{when(e)}</small></span><button type="button" className="chip" disabled={busy || dirty} onClick={() => { if (window.confirm(`要把「${e.name}」移回草稿修改嗎？重新核准前，它不會出現在正式網站。`)) void run({ action: "event-reopen", id: e.id }, "已移回草稿"); }}>修改</button></li>)}</ul></details>
     <details><summary>已退回 {list.rejectedEvents.length} 場</summary><ul className="done">{list.rejectedEvents.map((r) => <li key={r.event.id}><span>{r.event.name}<small>{r.rejected.reason || "沒有寫原因"}</small></span><button type="button" className="chip" disabled={busy || dirty} onClick={() => void run({ action: "event-restore", id: r.event.id }, "已復原成草稿")}>復原</button></li>)}</ul></details>
     {list.status && <details><summary>各網站抓取結果</summary><ul>{list.status.sources.map((s) => <li key={s.id}>{s.name}：{!s.enabled ? "已停用" : s.ok ? `${s.count} 筆` : `失敗，${s.error}`}</li>)}</ul></details>}
@@ -66,7 +66,7 @@ function Form({ item, act, busy, onDirty }: { item: Item; act: Act; busy: boolea
     <label>開始日期<input type="date" value={e.startDate} onChange={(v) => set({ startDate: v.target.value })} /></label>
     <label>結束日期（只有一天就留白）<input type="date" value={e.endDate ?? ""} onChange={(v) => set({ endDate: v.target.value || undefined })} /></label>
     <label>開始時間<input type="time" value={e.startTime ?? ""} onChange={(v) => set({ startTime: v.target.value || undefined })} /></label>
-    <label>縣市<select value={e.venue.city ?? ""} onChange={(v) => set({ venue: { ...e.venue, city: (v.target.value || undefined) as SportsEvent["venue"]["city"] } })}><option value="">請選擇</option>{CITY_NAMES.map((c) => <option key={c}>{c}</option>)}</select></label>
+    <label>縣市<select value={e.venue.city ?? ""} onChange={(v) => set({ venue: { ...e.venue, city: (v.target.value || undefined) as SportsEvent["venue"]["city"] } })}><option value="">請選擇</option>{COUNTY_NAMES.map((c) => <option key={c}>{c}</option>)}</select></label>
     <label>地點<input value={e.venue.name} onChange={(v) => set({ venue: { ...e.venue, name: v.target.value } })} /></label>
     <label>運動<select value={e.sport} onChange={(v) => set({ sport: v.target.value as SportsEvent["sport"] })}>{Object.entries(SPORTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
     <label>狀態<select value={e.status} onChange={(v) => set({ status: v.target.value as SportsEvent["status"] })}>{Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>

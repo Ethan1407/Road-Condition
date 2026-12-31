@@ -1,10 +1,6 @@
 // 警廣路況的欄位和文字處理，自動收集和網站的即時狀況共用。
-import { CITY_NAMES, COVERED_CITY_NAMES } from "./config.ts";
-
 export type PbsRow = { UID: string; srcdetail: string; roadtype: string; areaNm: string; road: string; comment: string; happendate: string; happentime: string; modDttm: string; x1: string; y1: string; direction: string };
 export const FAST = /國道|高速公路|快速|台\s*(61|62|64|65|66|68)\s*(甲|乙)?\s*線|市民高架|水快|水源快速|洲美快|洲美高架|環快|建國高架|新生高架/;
-/** 座標有時會填錯，文字提到其他縣市就不收 */
-export const ELSEWHERE = new RegExp([...CITY_NAMES.filter((c) => !COVERED_CITY_NAMES.includes(c)), "高楠公路", "南區養護", "中區養護", "東區養護"].join("|"));
 /** 「主任王小明說明」這種寫法，只留職稱 */
 export const NAMED = /(主任|處長|科長|局長|所長|隊長|股長|組長|司長|工程司|發言人)(?!說明|表示|指出|強調|提醒|呼籲|補充)[\p{Script=Han}○]{2,3}?(說明|表示|指出|強調|提醒|呼籲|補充|說(?=[,，:：])|(?=[\s,，、(（]|$))/gu;
 /** 「王小明主任」：姓名在職稱前面，前面是單位名（處、局、所…）的不算 */

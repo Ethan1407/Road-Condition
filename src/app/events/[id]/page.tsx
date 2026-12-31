@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { closureText, eventDates, NONE, Notice } from "../../../components/EventBits.tsx";
 import { EventActions, EventMap } from "../../../components/EventLive.tsx";
-import { SPORT } from "../../../lib/events.ts";
+import { CLOSURE_STATUS, SPORT } from "../../../lib/events.ts";
+import { OPEN_GRAPH } from "../../../lib/config.ts";
 import { publishedClosures, publishedEvents } from "../../../lib/published.ts";
 import { clock, isoDate, longDate, toIso, ms } from "../../../lib/time.ts";
 
@@ -12,7 +13,11 @@ type Props = { params: Promise<{ id: string }> };
 export const generateStaticParams = () => publishedEvents().flatMap((e) => [e.id, ...(e.aliases ?? [])].map((id) => ({ id })));
 export const dynamicParams = false;
 const find = async (params: Props["params"]) => { const { id } = await params; return publishedEvents().find((e) => e.id === id || e.aliases?.includes(id)); };
-export async function generateMetadata({ params }: Props): Promise<Metadata> { return { title: (await find(params))?.name ?? "找不到活動" }; }
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const e = await find(params); if (!e) return { title: "找不到活動" };
+  const description = `${eventDates(e)}，${[e.venue.city, e.venue.name].filter(Boolean).join(" ")}。${CLOSURE_STATUS[e.closureStatus]}。`;
+  return { title: e.name, description, alternates: { canonical: `/events/${e.id}` }, openGraph: { ...OPEN_GRAPH, title: e.name, description, url: `/events/${e.id}` } };
+}
 
 const moment = (iso?: string, none = "尚未公布") => { if (!iso) return none; const t = toIso(ms(iso)); return `${longDate(t.slice(0, 10))} ${clock(Number(t.slice(11, 13)) * 60 + Number(t.slice(14, 16)))}`; };
 export default async function Page({ params }: Props) {
@@ -38,6 +43,7 @@ export default async function Page({ params }: Props) {
       </dl>
       <h2>封路</h2><p>{closureText(e)}</p>
       {closures.length > 0 && <EventMap closures={closures} day={e.startDate} />}
+      {e.pastClosures?.map((p) => <p key={p.year + p.text} className="notice-line">往年曾封閉（{p.year} 年）：{p.text}。{closures.length ? "" : "今年尚未公告。"}只供參考，<a href={p.source.url} target="_blank" rel="noopener noreferrer">來源：{p.source.name}</a></p>)}
       <h2>資料來源</h2>
       <ul>{e.sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a><span className="muted">　擷取：{longDate(isoDate(s.fetchedAt))}</span></li>)}</ul>
     </article>

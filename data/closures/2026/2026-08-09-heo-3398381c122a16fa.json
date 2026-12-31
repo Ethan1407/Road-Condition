@@ -5,7 +5,7 @@
  "status": "confirmed",
  "basis": "government",
  "severity": "full",
- "bicycleAccess": "unknown",
+ "bicycleAccess": "closed",
  "windows": [
   {
    "start": "2026-08-10T01:00:00+08:00",
@@ -47,5 +47,5 @@
  ],
  "verification": "verified",
  "verifiedAt": "2026-12-28T16:12:34+08:00",
- "notes": "遇雨順延，實際施工日可能延後。範圍依公告附圖描繪。公告封閉的是汽機車走的巡防道路，沒有說自行車能不能通行。"
+ "notes": "遇雨順延，實際施工日可能延後。範圍依公告附圖描繪。公告封閉的是汽機車走的巡防道路，沒有說自行車能不能通行。 自行車：公告請車友改道、切勿強行穿越工區，所以標為不能騎。"
 }

@@ -1,5 +1,6 @@
 // 各賽事網站的解析。只取事實：名稱、日期、地點、距離、主辦、報名期間、連結。
-import { CITY_NAMES, HISTORY_START } from "../../src/lib/config.ts";
+import { HISTORY_START } from "../../src/lib/config.ts";
+import { COUNTY_NAMES } from "../../src/lib/counties.ts";
 import { addDays, isDate } from "../../src/lib/time.ts";
 import type { SportsEvent } from "../../src/lib/schema.ts";
 import { unzip, type Fetcher } from "./http.ts";
@@ -15,7 +16,7 @@ const pad = (n: string | number) => String(n).padStart(2, "0"), ymd = (y: string
 const upcoming = (m: string, d: string, base: string) => { const y = +base.slice(0, 4), a = ymd(y, m, d); return a >= base ? a : ymd(y + 1, m, d); };
 export function cityOf(s: string): string | undefined {
   const t = s.replaceAll("台", "臺"); let best: [number, string] | undefined;
-  for (const c of CITY_NAMES) { const i = t.indexOf(c); if (i >= 0 && (!best || i < best[0])) best = [i, c]; }
+  for (const c of COUNTY_NAMES) { const i = t.indexOf(c); if (i >= 0 && (!best || i < best[0])) best = [i, c]; }
   return best?.[1] ?? (/屏東市/.test(t) ? "屏東縣" : /花蓮市/.test(t) ? "花蓮縣" : /臺東市/.test(t) ? "臺東縣" : /宜蘭市/.test(t) ? "宜蘭縣" : undefined);
 }
 /** 名稱裡有明確地名時補縣市；跨縣市或不確定的不猜 */

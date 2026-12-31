@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SITE_NAME } from "../lib/config.ts";
+import { Logo } from "./Logo.tsx";
+import { ThemePicker } from "./ThemePicker.tsx";
 const TABS = [["/", "地圖"], ["/check", "路線檢查"], ["/events", "活動"], ["/about", "關於"]] as const;
 // 審核工具只在本機開發模式存在，正式建置會把這個連結移除
 const LOCAL = process.env.NODE_ENV === "development" ? ([["/review", "審核"]] as const) : [];
@@ -9,7 +11,7 @@ export function Nav() {
   const path = usePathname();
   return (
     <header className="top">
-      <Link href="/" className="brand">{SITE_NAME}</Link>
+      <Link href="/" className="brand"><Logo />{SITE_NAME}</Link>
       <nav aria-label="主要分頁">
         {[...TABS, ...LOCAL].map(([href, label]) => {
           const current = (href === "/" ? path === "/" : path.startsWith(href)) ? "page" as const : undefined;
@@ -17,6 +19,7 @@ export function Nav() {
           return href === "/check" ? <a key={href} href={href} aria-current={current}>{label}</a> : <Link key={href} href={href} prefetch={false} aria-current={current} data-local={href === "/review" || undefined}>{label}</Link>;
         })}
       </nav>
+      <ThemePicker />
     </header>
   );
 }

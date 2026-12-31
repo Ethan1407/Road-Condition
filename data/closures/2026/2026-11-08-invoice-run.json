@@ -2,7 +2,7 @@
  "status": "confirmed",
  "basis": "government",
  "severity": "full",
- "bicycleAccess": "unknown",
+ "bicycleAccess": "closed",
  "windows": [
   {
    "start": "2026-11-07T23:00:00+08:00",
@@ -196,7 +196,8 @@
      "end": "2026-11-08T08:30:00+08:00"
     }
    ],
-   "severity": "partial"
+   "severity": "partial",
+   "bicycleAccess": "unknown"
   },
   {
    "name": "凱達格蘭大道（東段）",
@@ -577,7 +578,8 @@
      "end": "2026-11-08T07:00:00+08:00"
     }
    ],
-   "severity": "partial"
+   "severity": "partial",
+   "bicycleAccess": "unknown"
   },
   {
    "name": "金山南路1段",
@@ -663,7 +665,8 @@
      "end": "2026-11-08T07:00:00+08:00"
     }
    ],
-   "severity": "partial"
+   "severity": "partial",
+   "bicycleAccess": "unknown"
   },
   {
    "name": "濱江街",
@@ -717,7 +720,8 @@
      "end": "2026-11-08T08:00:00+08:00"
     }
    ],
-   "severity": "partial"
+   "severity": "partial",
+   "bicycleAccess": "unknown"
   },
   {
    "name": "中山橋",
@@ -771,7 +775,8 @@
      "end": "2026-11-08T08:00:00+08:00"
     }
    ],
-   "severity": "partial"
+   "severity": "partial",
+   "bicycleAccess": "unknown"
   },
   {
    "name": "北安路",
@@ -1071,7 +1076,7 @@
    ]
   }
  ],
- "notes": "另有新生高架道路與大直橋匝道口管制，因為自行車不能走或無法標示位置，沒有畫在地圖上。",
+ "notes": "另有新生高架道路與大直橋匝道口管制，因為自行車不能走或無法標示位置，沒有畫在地圖上。 自行車：警方寫「禁止車輛通行」，自行車依道路交通管理處罰條例屬於車輛，所以全線封閉的路段標為不能騎；只封部分車道的路段，公告沒寫自行車能否走其他車道。",
  "verification": "verified",
  "verifiedAt": "2026-12-27T16:08:44+08:00"
 }

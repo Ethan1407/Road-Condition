@@ -3,6 +3,7 @@ import inside from "@turf/boolean-point-in-polygon";
 import type { MultiPolygon, Polygon, Position } from "geojson";
 import { CHECK } from "./check-config.ts";
 import { windowsOn } from "./closures.ts";
+import { COUNTY_CODES, type CountyCode } from "./counties.ts";
 import { meters, type LngLat } from "./gpx.ts";
 import type { Closure, Segment } from "./schema.ts";
 import { addDays, dayRange, ms, today, type Window } from "./time.ts";
@@ -50,46 +51,59 @@ export type Encounter = {
 };
 export type CheckOptions = { start: number; speedKmh: number };
 
-type Target = { closure: Closure; index: number; segment: Segment; windows: Window[]; area: Polygon | MultiPolygon | null; length: number };
+type Target = { closure: Closure; index: number; segment: Segment; area: Polygon | MultiPolygon | null; length: number };
+/** 路線和一個封路路段相遇的一次。只看位置，和時間無關，所以換出發時間不用重算 */
+export type Contact = { closure: Closure; index: number; place: Place; reasons: string[] };
 type Hit = { i: number; d: number; /** 路線方向與封路線方向的內積 */ dot: number; in: boolean };
 const COS = Math.cos((CHECK.alignedDeg * Math.PI) / 180), CELL = 50;
 const key = (cx: number, cy: number) => cx * 1_000_000 + cy;
 
-export function checkRoute(t: Track, closures: Closure[], o: CheckOptions): Encounter[] {
+/** 空間比對：路線會碰到哪些封路路段 */
+export function findContacts(t: Track, closures: Closure[]): Contact[] {
+  if (!t.n) return [];
+  const replaced = new Set(closures.filter((c) => c.status !== "cancelled").flatMap((c) => c.supersedes ?? [])), targets: Target[] = [];
+  for (const closure of closures) {
+    if (closure.status === "cancelled" || replaced.has(closure.id)) continue;
+    closure.segments.forEach((segment, index) => targets.push({ closure, index, segment, area: segment.geometry.type === "Polygon" || segment.geometry.type === "MultiPolygon" ? segment.geometry : null, length: 0 }));
+  }
+  const hits = findHits(t, targets);
+  return targets.flatMap((g, k) => splitRuns(t, hits[k]!).flatMap((run) => { const p = place(t, g, run); return p ? [{ closure: g.closure, index: g.index, place: p, reasons: doubts(g, p) }] : []; }));
+}
+/** 依出發時間和均速，判斷每次相遇時有沒有封閉 */
+export function timeContacts(t: Track, contacts: Contact[], o: CheckOptions): Encounter[] {
   if (!t.n) return [];
   const timeAt = (m: number) => o.start + (m / 1000 / o.speedKmh) * 3600_000;
   const bufferAt = (m: number) => Math.max(CHECK.bufferMin * 60_000, (timeAt(m) - o.start) * CHECK.bufferRatio);
   // 緩衝可能跨到前一天或後一天，所以多取幾天的時段；最後只列出騎乘當天的
   const end = timeAt(t.totalM), firstDay = today(o.start), lastDay = today(end), days: string[] = [];
   for (let d = today(o.start - bufferAt(0)); d <= today(end + bufferAt(t.totalM)); d = addDays(d, 1)) days.push(d);
-  const ridden = [dayRange(firstDay)[0], dayRange(lastDay)[1]] as const;
-
-  // 先用日期篩選
-  const replaced = new Set(closures.filter((c) => c.status !== "cancelled").flatMap((c) => c.supersedes ?? [])), targets: Target[] = [];
-  for (const closure of closures) {
-    if (closure.status === "cancelled" || replaced.has(closure.id)) continue;
-    closure.segments.forEach((segment, index) => {
-      const w = new Map(days.flatMap((d) => windowsOn(closure, segment, d)).map((v) => [v.start + v.end, v]));
-      const area = segment.geometry.type === "Polygon" || segment.geometry.type === "MultiPolygon" ? segment.geometry : null;
-      if (w.size) targets.push({ closure, index, segment, windows: [...w.values()].sort((a, b) => ms(a.start) - ms(b.start)), area, length: 0 });
-    });
+  const ridden = [dayRange(firstDay)[0], dayRange(lastDay)[1]] as const, known = new Map<Segment, Window[]>(), out: Encounter[] = [];
+  const windowsOf = (c: Closure, s: Segment) => { let w = known.get(s); if (!w) { w = [...new Map(days.flatMap((d) => windowsOn(c, s, d)).map((v) => [v.start + v.end, v])).values()].sort((a, b) => ms(a.start) - ms(b.start)); known.set(s, w); } return w; };
+  for (const { closure, index, place: p, reasons: doubt } of contacts) {
+    const all = windowsOf(closure, closure.segments[index]!); if (!all.length) continue;
+    const passFrom = timeAt(p.fromM), passTo = timeAt(p.toM), b0 = bufferAt(p.fromM), b1 = bufferAt(p.toM);
+    const overlaps = (w: Window, a: number, b: number) => ms(w.start) <= b && ms(w.end) > a;
+    const near = all.filter((w) => overlaps(w, passFrom - b0, passTo + b1)), now = near.some((w) => overlaps(w, passFrom, passTo));
+    const windows = all.filter((w) => near.includes(w) || overlaps(w, ridden[0], ridden[1] - 1));
+    if (!windows.length) continue;
+    const reasons = near.length ? [...(now ? [] : ["經過時間和封閉時段很接近"]), ...doubt] : [];
+    out.push({ closureId: closure.id, segmentIndex: index, kind: p.kind, result: !near.length ? "clear" : reasons.length ? "confirm" : "hit", reasons, fromM: p.fromM, toM: p.toM, passFrom, passTo, windows });
   }
-  const hits = findHits(t, targets), out: Encounter[] = [];
-  targets.forEach((g, k) => {
-    for (const run of splitRuns(t, hits[k]!)) {
-      const p = place(t, g, run); if (!p) continue;
-      const passFrom = timeAt(p.fromM), passTo = timeAt(p.toM), b0 = bufferAt(p.fromM), b1 = bufferAt(p.toM);
-      const overlaps = (w: Window, a: number, b: number) => ms(w.start) <= b && ms(w.end) > a;
-      const near = g.windows.filter((w) => overlaps(w, passFrom - b0, passTo + b1)), now = near.some((w) => overlaps(w, passFrom, passTo));
-      const windows = g.windows.filter((w) => near.includes(w) || overlaps(w, ridden[0], ridden[1] - 1));
-      if (!windows.length) continue;
-      const reasons = near.length ? doubts(g, p) : [];
-      if (near.length && !now) reasons.unshift("經過時間和封閉時段很接近");
-      out.push({ closureId: g.closure.id, segmentIndex: g.index, kind: p.kind, result: !near.length ? "clear" : reasons.length ? "confirm" : "hit", reasons, fromM: p.fromM, toM: p.toM, passFrom, passTo, windows });
-    }
-  });
   return dropEchoes(out).sort((a, b) => a.fromM - b.fromM || a.toM - b.toM);
 }
+export const checkRoute = (t: Track, closures: Closure[], o: CheckOptions): Encounter[] => timeContacts(t, findContacts(t, closures), o);
+
+/** 一個出發時間的結果。數量和逐一檢查時畫面上列的項目數相同 */
+export type Cell = { start: number; hit: number; confirm: number; /** 會遇到和請確認的路段合計（公尺），重疊的只算一次 */ meters: number };
+export function compareStarts(t: Track, contacts: Contact[], starts: number[], speedKmh: number): Cell[] {
+  return starts.map((start) => {
+    const groups = groupEncounters(timeContacts(t, contacts, { start, speedKmh })).filter((g) => g.result !== "clear"), spans = groups.flatMap((g) => g.items.map((e) => [e.fromM, e.toM] as const)).sort((a, b) => a[0] - b[0]);
+    let meters = 0, to = -1; for (const [a, b] of spans) { meters += Math.max(0, b - Math.max(a, to)); to = Math.max(to, b); }
+    return { start, hit: groups.filter((g) => g.result === "hit").length, confirm: groups.filter((g) => g.result === "confirm").length, meters: Math.round(meters) };
+  });
+}
+/** 先比會遇到的數量，再比請確認的數量，再比受影響的長度；都一樣就早的在前 */
+export const rankCells = (cells: Cell[]) => [...cells].sort((a, b) => a.hit - b.hit || a.confirm - b.confirm || a.meters - b.meters || a.start - b.start);
 
 /** 用網格索引找出每個封路路段附近的取樣點 */
 function findHits(t: Track, targets: Target[]): Hit[][] {
@@ -206,7 +220,7 @@ function doubts({ closure: c, segment: s }: Target, p: Place): string[] {
   else if (p.kind === "along" && (s.level === "elevated" || s.level === "tunnel")) r.push(s.level === "elevated" ? "封閉的是高架道路，你可能走下方的平面道路" : "封閉的是隧道，你可能走上方的道路");
   if (c.status === "estimated") r.push(c.basis === "organizer" ? "主辦單位公布，尚無政府公告" : "依賽事路線推測，尚未正式公告");
   if (c.verification === "unverified") r.push("這筆封路尚未審核");
-  if (access === "unknown") r.push("公告沒有說明自行車能否通行");
+  if (access === "unknown") r.push("公告沒寫自行車能否通行，建議改道");
   if (access === "open") r.push("公告說自行車可以通行，但現場可能有管制");
   if (s.direction === "unknown" && severity !== "full" && p.kind === "along") r.push("公告沒有說明封閉哪個方向");
   return r;
@@ -236,16 +250,20 @@ export function groupEncounters(all: Encounter[]): Group[] {
   return groups.sort((a, b) => a.fromM - b.fromM);
 }
 
-/** 路線有哪幾段在封路資料的涵蓋範圍外 */
-export function uncovered(t: Track, coverage: MultiPolygon): { fromM: number; toM: number }[] {
-  const spans: { out: boolean; fromM: number; toM: number }[] = [];
+/** 路線經過哪些縣市、各多長，以及哪幾段不在任何縣市內。at 傳進來是為了不讓這個檔案帶著 259 KB 的界線 */
+export function along(t: Track, at: (p: LngLat) => CountyCode | null): { counties: { code: CountyCode; meters: number }[]; outside: { fromM: number; toM: number }[] } {
+  const spans: { code: CountyCode | null; fromM: number; toM: number }[] = [], total = new Map<CountyCode, number>();
+  let last: CountyCode | null = null, prev = 0;
   for (let i = 0; i < t.n; i = i === t.n - 1 ? t.n : Math.min(i + 10, t.n - 1)) {
-    const out = !inside([t.lng[i]!, t.lat[i]!], coverage), m = t.dist[i]!, last = spans.at(-1);
-    if (last) last.toM = m;
-    if (last?.out !== out) spans.push({ out, fromM: m, toM: m });
+    const code = at([t.lng[i]!, t.lat[i]!]), m = t.dist[i]!, s = spans.at(-1);
+    if (i && last) total.set(last, (total.get(last) ?? 0) + m - prev);
+    if (code && !total.has(code)) total.set(code, 0);
+    if (s) s.toM = m;
+    if (s?.code !== code || !s) spans.push({ code, fromM: m, toM: m });
+    last = code; prev = m;
   }
   // 兩段超出之間只短暫回到範圍內時合併
   const merged: { fromM: number; toM: number }[] = [];
-  for (const s of spans) if (s.out) { const l = merged.at(-1); if (l && s.fromM - l.toM < CHECK.outsideMinM) l.toM = s.toM; else merged.push({ fromM: s.fromM, toM: s.toM }); }
-  return merged.filter((s) => s.toM - s.fromM >= Math.min(CHECK.outsideMinM, t.totalM));
+  for (const s of spans) if (!s.code) { const l = merged.at(-1); if (l && s.fromM - l.toM < CHECK.outsideMinM) l.toM = s.toM; else merged.push({ fromM: s.fromM, toM: s.toM }); }
+  return { counties: [...total].filter(([c, m]) => COUNTY_CODES.includes(c) && (m >= 100 || total.size === 1)).map(([code, meters]) => ({ code, meters })), outside: merged.filter((s) => s.toM - s.fromM >= Math.min(CHECK.outsideMinM, t.totalM)) };
 }

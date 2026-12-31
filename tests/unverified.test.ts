@@ -14,7 +14,7 @@ beforeEach(() => { root = fs.mkdtempSync(path.join(os.tmpdir(), "unv-")); });
 afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
 const draft = (o: Partial<DraftFile["closure"]> = {}, issues: string[] = []): DraftFile => { const d = toDraft(closure({ id: ID })); return { issues, closure: { ...d.closure, ...o } }; };
 const put = (rel: string, v: unknown) => { const f = path.join(root, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(v)); }, has = (rel: string) => fs.existsSync(path.join(root, rel));
-const store = (now = BEFORE) => new ReviewStore(root, () => now), shown = (now = BEFORE) => store(now).publicData().closures["2026-12"]?.map((c) => c.verification) ?? [], rev = () => store().list().drafts[0]!.rev;
+const store = (now = BEFORE) => new ReviewStore(root, () => now), shown = (now = BEFORE) => store(now).publicData().closures.north?.months["2026-12"]?.map((c) => c.verification) ?? [], rev = () => store().list().drafts[0]!.rev;
 
 describe("未確認公告自動公開", () => {
   it("前一天還沒審核就公開並標未確認；草稿留著等審核，重跑不重寫", () => {

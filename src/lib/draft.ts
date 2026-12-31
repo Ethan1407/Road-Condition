@@ -1,13 +1,15 @@
 // 封路草稿的格式與審核規則。瀏覽器和伺服器端共用，所以不能用到 fs。
-import inside from "@turf/boolean-point-in-polygon";
-import type { MultiPolygon, Position } from "geojson";
+import type { Position } from "geojson";
 import { z } from "zod";
 import { HISTORY_START } from "./config.ts";
-import coverage from "./coverage.json" with { type: "json" };
-import { access, closureSchema, date, geometry, hm, id, iso, severity, source, type Closure } from "./schema.ts";
+import { allTimes, recursOn } from "./closures.ts";
+import { countyAt } from "./county-at.ts";
+import { access, cities, closureSchema, date, geometry, hm, id, iso, severity, source, type Closure } from "./schema.ts";
 import { addDays, isoDate, ms, toIso } from "./time.ts";
 
 const blank = z.union([iso, z.literal("")]), win = z.strictObject({ start: blank, end: blank });
+/** 填到一半也要能存，所以不檢查先後順序；核准時由 closureSchema 檢查 */
+const daily = z.strictObject({ from: date, until: date.nullable(), weekdays: z.array(z.number().int().min(0).max(6)).min(1).optional(), extra: z.array(date).min(1).optional(), except: z.array(date).min(1).optional(), closed: z.array(z.strictObject({ start: hm, end: hm })).min(1) }).optional();
 const draftSegment = z.strictObject({
   name: z.string(), geometry: geometry.nullable(),
   /** 程式對到的幾條可能路線，由使用者選 */
@@ -15,7 +17,7 @@ const draftSegment = z.strictObject({
   /** 為什麼對不到，或哪裡不確定 */
   problem: z.string().max(300).optional(),
   extent: z.enum(["exact", "approximate"]), level: z.enum(["ground", "bridge", "elevated", "riverside", "tunnel", "unknown"]), direction: z.enum(["both", "forward", "backward", "unknown"]),
-  severity: severity.optional(), bicycleAccess: access.optional(), windows: z.array(win).min(1).optional(),
+  severity: severity.optional(), bicycleAccess: access.optional(), windows: z.array(win).min(1).optional(), daily,
 });
 export const draftSchema = z.strictObject({
   /** 抽取所需的短片段。repo 是公開的，不能放全文、姓名或電話 */
@@ -24,8 +26,8 @@ export const draftSchema = z.strictObject({
   closure: z.strictObject({
     id, eventId: id.optional(), title: z.string().max(100), category: z.enum(["race", "event", "riverside", "roadwork", "mountain", "floodgate"]),
     status: z.enum(["confirmed", "estimated", "cancelled"]), basis: z.enum(["government", "organizer", "route"]), severity, bicycleAccess: access,
-    windows: z.array(win), daily: z.strictObject({ from: date, until: date.nullable(), closed: z.array(z.strictObject({ start: hm, end: hm })).min(1) }).optional(),
-    segments: z.array(draftSegment), city: z.array(z.enum(["taipei", "new_taipei", "taoyuan"])),
+    windows: z.array(win), daily,
+    segments: z.array(draftSegment), city: cities,
     sources: z.array(source.extend({ readFrom: z.array(z.enum(["text", "image"])).min(1).optional() })),
     rainPolicy: z.string().max(100).optional(), supersedes: z.array(id).optional(), notes: z.string().max(500).optional(),
   }),
@@ -42,13 +44,13 @@ export function toDraft(c: Closure): DraftFile { const { verification, verifiedA
 
 const allWindows = (d: DraftFile) => [...d.closure.windows, ...d.closure.segments.flatMap((s) => s.windows ?? [])].filter((w) => w.start && w.end);
 export function firstDate(d: DraftFile): string | null {
-  return [...allWindows(d).map((w) => isoDate(w.start)), ...(d.closure.daily ? [d.closure.daily.from] : [])].sort()[0] ?? null;
+  return [...allWindows(d).map((w) => isoDate(w.start)), ...allTimes(d.closure).rules.map((r) => r.from)].sort()[0] ?? null;
 }
 /** 今天或明天有封閉時段 */
 export function dueSoon(d: DraftFile, today: string): boolean {
   if (d.closure.status === "cancelled") return false;
-  const tomorrow = addDays(today, 1), y = d.closure.daily;
-  return allWindows(d).some((w) => isoDate(w.start) <= tomorrow && isoDate(toIso(ms(w.end) - 1)) >= today) || (!!y && y.from <= tomorrow && (!y.until || y.until >= today));
+  const tomorrow = addDays(today, 1);
+  return allWindows(d).some((w) => isoDate(w.start) <= tomorrow && isoDate(toIso(ms(w.end) - 1)) >= today) || allTimes(d.closure).rules.some((r) => recursOn(r, today) || recursOn(r, tomorrow));
 }
 
 const vertices = (g: NonNullable<DraftSegment["geometry"]>): Position[] => (g.type === "LineString" ? g.coordinates : g.type === "MultiPolygon" ? g.coordinates.flat(2) : g.coordinates.flat());
@@ -57,7 +59,7 @@ export type Inspection = { blocking: string[]; warnings: string[] };
 export function inspect(d: DraftFile, o: { today: string }): Inspection {
   const c = d.closure, blocking: string[] = [], warnings: string[] = [], latest = addDays(o.today, 550);
   if (!c.title.trim()) blocking.push("沒有名稱");
-  if (!c.windows.length && !c.daily) blocking.push("沒有封閉時間");
+  if (!c.windows.length && !c.daily && !(c.segments.length && c.segments.every((s) => s.windows || s.daily))) blocking.push("沒有封閉時間");
   const times = (list: { start: string; end: string }[], who: string) => {
     for (const w of list) {
       if (!w.start || !w.end) { blocking.push(`${who}時間沒有填完`); continue; }
@@ -68,17 +70,17 @@ export function inspect(d: DraftFile, o: { today: string }): Inspection {
     }
   };
   times(c.windows, "");
-  if (c.daily) {
-    if (c.daily.from > latest || (c.daily.until ?? c.daily.from) < HISTORY_START) blocking.push(`每日管制的日期不合理（${c.daily.from}）`);
-    if (c.daily.until && c.daily.until < c.daily.from) blocking.push("每日管制的結束日必須晚於開始日");
-    if (c.daily.closed.some((w) => w.end <= w.start)) blocking.push("每日管制的結束時間必須晚於開始時間；跨午夜請分成兩段");
+  for (const r of allTimes(c).rules) {
+    if (r.from > latest || (r.until ?? latest) < HISTORY_START) blocking.push(`每日管制的日期不合理（${r.from}）`);
+    if (r.until && r.until < r.from) blocking.push("每日管制的結束日必須晚於開始日");
+    if (r.closed.some((w) => w.end <= w.start)) blocking.push("每日管制的結束時間必須晚於開始時間；跨午夜請分成兩段");
   }
   if (!c.segments.length) blocking.push("沒有路段");
   c.segments.forEach((s, i) => {
     const name = s.name.trim() ? `「${s.name.trim()}」` : `第 ${i + 1} 個路段`;
     if (!s.name.trim()) blocking.push(`${name}沒有名稱`);
     if (!s.geometry) blocking.push(`${name}還沒有路線`);
-    else if (!vertices(s.geometry).some((p) => inside(p, coverage as MultiPolygon))) blocking.push(`${name}不在雙北桃園`);
+    else if (!vertices(s.geometry).some((p) => countyAt(p, 300))) blocking.push(`${name}不在台灣的縣市範圍內`);
     else if (s.extent === "approximate") warnings.push(`${name}是概略範圍`);
     if (s.windows) times(s.windows, name);
   });

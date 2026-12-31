@@ -14,7 +14,7 @@ const setup = (reply: (m: Request, worker: number) => object | null | "crash") =
   return { client, workers };
 };
 const ok = (m: Request) => (m.type === "load" ? { route: { name: "r" } } : { groups: [(m as { options: { start: number } }).options.start] });
-const bytes = async () => new ArrayBuffer(8), check = (start: number) => ({ type: "check" as const, closures: [], options: { start, speedKmh: 20 } });
+const bytes = async () => new ArrayBuffer(8), check = (start: number) => ({ type: "check" as const, key: "k", closures: [], options: { start, speedKmh: 20 } });
 beforeEach(() => { vi.useFakeTimers(); }); afterEach(() => { vi.useRealTimers(); });
 const settle = async <T>(p: Promise<T>) => { await vi.advanceTimersByTimeAsync(TIMEOUT_MS * 3); return p; };
 

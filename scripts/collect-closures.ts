@@ -2,7 +2,6 @@
 // npm run collect:closures：機關公告。水利處、新工處的施工封閉寫成草稿，其他列成可能漏掉的線索。GitHub 每天執行。
 // 加 --local 只抓 GitHub 連不上的來源，以及 GitHub 最近一次沒抓到的，由 npm run update 在使用者的電腦上執行，狀態另存一個檔。
 import path from "node:path";
-import { COVERED_CITY_NAMES } from "../src/lib/config.ts";
 import type { EventDraft } from "../src/lib/event-draft.ts";
 import type { Closure, SportsEvent } from "../src/lib/schema.ts";
 import type { LocalStatus } from "../src/lib/closure-status.ts";
@@ -19,7 +18,7 @@ const LOCAL = process.argv.includes("--local"); if (LOCAL && process.env.GITHUB_
 const root = process.env.REVIEW_ROOT ?? "data", now = Date.now(), today = todayOf(now), at = toIso(now), STATUS = path.join(root, LOCAL ? "status/closures-local.json" : "status/closures.json"), f = new Fetcher();
 const before = readJson<LocalStatus>(STATUS), { keep, out, all: every } = keeper(root), leads: ClosureStatus["leads"] = [], skipped: Record<string, number> = {};
 const missed = new Set(LOCAL ? readJson<ClosureStatus>(path.join(root, "status/closures.json"))?.sources.filter((s) => s.enabled && !s.ok).map((s) => s.id) : []);
-const covered = (e: SportsEvent) => !!e.venue.city && (COVERED_CITY_NAMES as readonly string[]).includes(e.venue.city) && e.status === "scheduled";
+const covered = (e: SportsEvent) => !!e.venue.city && e.status === "scheduled";
 const mine = every<SportsEvent>("events"), closures = every<Closure>("closures"), events = [...mine, ...every<EventDraft>("drafts/events").map((d) => d.event)].filter(covered), checks: NonNullable<ClosureStatus["official"]>["checks"] = [], found = new Set<string>();
 const skip = (w: string) => { skipped[w] = (skipped[w] ?? 0) + 1; };
 const sources = await Promise.all(NOTICE_SOURCES.filter((s) => (LOCAL ? s.local || missed.has(s.id) : !s.local)).map(async (s): Promise<ClosureStatus["sources"][number]> => {

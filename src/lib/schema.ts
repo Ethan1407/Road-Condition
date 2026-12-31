@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CITY_NAMES } from "./config.ts";
+import { COUNTY_CODES, COUNTY_NAMES } from "./counties.ts";
 import { isDate } from "./time.ts";
 
 export const iso = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+08:00$/, "時間必須是帶 +08:00 的 ISO 8601").refine((s) => !Number.isNaN(Date.parse(s)) && isDate(s.slice(0, 10)), "不是有效的時間");
@@ -19,7 +19,16 @@ export const geometry = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("MultiPolygon"), coordinates: z.array(z.array(ring).min(1)).min(1) }),
 ]);
 export const severity = z.enum(["full", "partial", "unknown"]);
-export const access = z.enum(["closed", "open", "unknown"]);
+/** walk：公告寫明只能牽行 */
+export const access = z.enum(["closed", "walk", "open", "unknown"]);
+/** 重複的管制：沒寫 weekdays 就是每天。extra 是星期以外也要管制的日子（例如國定假日），except 是例外不管制的日子 */
+export const daily = z.strictObject({
+  from: date, until: date.nullable(),
+  weekdays: z.array(z.number().int().min(0).max(6)).min(1).optional(), extra: z.array(date).min(1).optional(), except: z.array(date).min(1).optional(),
+  closed: z.array(z.strictObject({ start: hm, end: hm }).refine((w) => w.end > w.start, "結束必須晚於開始")).min(1),
+}).refine((d) => !d.until || d.until >= d.from, "結束日必須晚於開始日").refine((d) => [...(d.extra ?? []), ...(d.except ?? [])].every((x) => x >= d.from && (!d.until || x <= d.until)), "例外日期要在起訖日期之間");
+export type Daily = z.infer<typeof daily>;
+export const cities = z.array(z.enum(COUNTY_CODES));
 export const source = z.strictObject({ name: z.string().min(1), url, publishedAt: z.union([iso, date]).optional(), fetchedAt: iso });
 
 export const closureSchema = z.strictObject({
@@ -32,19 +41,17 @@ export const closureSchema = z.strictObject({
   severity,
   bicycleAccess: access,
   windows: z.array(win),
-  daily: z.strictObject({
-    from: date, until: date.nullable(),
-    closed: z.array(z.strictObject({ start: hm, end: hm }).refine((w) => w.end > w.start, "結束必須晚於開始")).min(1),
-  }).refine((d) => !d.until || d.until >= d.from, "結束日必須晚於開始日").optional(),
+  daily: daily.optional(),
   segments: z.array(z.strictObject({
     name: z.string().min(1), geometry,
     extent: z.enum(["exact", "approximate"]),
     level: z.enum(["ground", "bridge", "elevated", "riverside", "tunnel", "unknown"]),
     direction: z.enum(["both", "forward", "backward", "unknown"]),
     severity: severity.optional(), bicycleAccess: access.optional(),
-    windows: z.array(win).min(1).optional(),
+    /** 這個路段自己的時間；有寫就不看整筆的 windows 和 daily */
+    windows: z.array(win).min(1).optional(), daily: daily.optional(),
   })).min(1),
-  city: z.array(z.enum(["taipei", "new_taipei", "taoyuan"])).min(1),
+  city: cities.min(1),
   sources: z.array(source.extend({ readFrom: z.array(z.enum(["text", "image"])).min(1).optional() })).min(1),
   rainPolicy: z.string().optional(),
   supersedes: z.array(id).optional(),
@@ -53,7 +60,7 @@ export const closureSchema = z.strictObject({
   notes: z.string().optional(),
 }).superRefine((c, ctx) => {
   const bad = (message: string, path: string) => ctx.addIssue({ code: "custom", message, path: [path] });
-  if (!c.windows.length && !c.daily) bad("windows 和 daily 至少要有一個", "windows");
+  if (!c.windows.length && !c.daily && !c.segments.every((s) => s.windows || s.daily)) bad("windows 和 daily 至少要有一個", "windows");
   if (c.status === "confirmed" && c.basis !== "government") bad("只有政府公告可以標成 confirmed", "status");
   if (c.verification === "verified" && !c.verifiedAt) bad("已審核的資料必須有 verifiedAt", "verifiedAt");
 });
@@ -69,13 +76,15 @@ export const eventSchema = z.strictObject({
   otherDate: date.optional(),
   previousDates: z.array(z.strictObject({ startDate: date, changedAt: iso })).optional(),
   startTime: hm.optional(),
-  venue: z.strictObject({ name: z.string().min(1), city: z.enum(CITY_NAMES).optional(), lat: z.number().min(21).max(27).optional(), lng: z.number().min(118).max(123).optional() }),
+  venue: z.strictObject({ name: z.string().min(1), city: z.enum(COUNTY_NAMES).optional(), lat: z.number().min(21).max(27).optional(), lng: z.number().min(118).max(123).optional() }),
   distances: z.array(z.string().min(1)),
   organizer: z.string().optional(),
   registration: z.strictObject({ url: url.optional(), opensAt: iso.optional(), closesAt: iso.optional(), soldOut: z.boolean().optional(), /** 來源寫已截止，但沒有寫日期 */ closed: z.boolean().optional() }),
   officialUrl: url.optional(),
   status: z.enum(["scheduled", "postponed", "cancelled"]),
   closureStatus: z.enum(["announced", "estimated", "not_announced", "none"]),
+  /** 往年同一場賽事的管制，只當參考：不畫在地圖上，也不算進路線檢查的結果 */
+  pastClosures: z.array(z.strictObject({ year: z.number().int().min(2015).max(2100), text: z.string().min(1).max(400), source })).min(1).optional(),
   sources: z.array(source).min(1),
 }).refine((e) => !e.endDate || e.endDate >= e.startDate, { message: "結束日必須晚於開始日", path: ["endDate"] });
 

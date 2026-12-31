@@ -18,7 +18,7 @@ describe("審核規則", () => {
     ["沒有時間", draft({ windows: [] }), "沒有封閉時間"], ["結束早於開始", draft({ windows: [{ start: "2027-01-10T10:00:00+08:00", end: "2027-01-10T06:00:00+08:00" }] }), "結束時間"],
     ["時間沒填完", draft({ windows: [{ start: "2027-01-10T10:00:00+08:00", end: "" }] }), "沒有填完"], ["沒有路段", draft({ segments: [] }), "沒有路段"],
     ["路段沒有線", draft({ segments: [{ ...seg, geometry: null }] }), "「測試路」還沒有路線"], ["日期太早", draft({ windows: [{ start: "2020-01-10T06:00:00+08:00", end: "2020-01-10T10:00:00+08:00" }] }), "日期"],
-    ["日期太遠", draft({ windows: [{ start: "2030-01-10T06:00:00+08:00", end: "2030-01-10T10:00:00+08:00" }] }), "日期"], ["不在三市", draft({ segments: [{ ...seg, geometry: { type: "LineString", coordinates: [[120.3, 22.6], [120.31, 22.6]] } }] }), "雙北桃園"],
+    ["日期太遠", draft({ windows: [{ start: "2030-01-10T06:00:00+08:00", end: "2030-01-10T10:00:00+08:00" }] }), "日期"], ["在海上", draft({ segments: [{ ...seg, geometry: { type: "LineString", coordinates: [[119, 24], [119.01, 24]] } }] }), "台灣的縣市範圍"],
     ["沒有來源", draft({ sources: [] }), "來源"], ["沒有縣市", draft({ city: [] }), "縣市"], ["主辦單位卻標成已公告", draft({ basis: "organizer" }), "政府"], ["沒有名稱", draft({ title: " " }), "名稱"],
   ])("%s 不能核准", (_, d, word) => { expect(blocked(d)).toContain(word); expect(confidence(d, TODAY)).toBe("low"); });
   it("路段自己的時間也會檢查", () => { expect(blocked(draft({ segments: [{ ...seg, windows: [{ start: "2027-01-10T10:00:00+08:00", end: "2027-01-10T06:00:00+08:00" }] }] }))).toContain("測試路"); });
@@ -58,7 +58,7 @@ describe("存檔", () => {
   it("標為重複：記下是哪一筆的重複", () => { put("closures/2027/2027-01-10-other.json", closure({ id: "2027-01-10-other" })); store.reject("2027-01-10-sample", rev(), "重複", "2027-01-10-other"); expect(read(R)).toMatchObject({ rejected: { duplicateOf: "2027-01-10-other" } }); });
   it("標為取代舊資料：網站上只剩新的", () => {
     put("closures/2027/2027-01-08-old.json", closure({ id: "2027-01-08-old" })); store.approve(draft({ supersedes: ["2027-01-08-old"] }), rev());
-    expect(read<Closure>(A).supersedes).toEqual(["2027-01-08-old"]); expect(store.publicData().closures["2027-01"]!.map((c) => c.id)).toEqual(["2027-01-10-sample"]);
+    expect(read<Closure>(A).supersedes).toEqual(["2027-01-08-old"]); expect(store.publicData().closures.north!.months["2027-01"]!.map((c) => c.id)).toEqual(["2027-01-10-sample"]);
   });
   it("取代不存在的資料會失敗並復原", () => { expect(() => store.approve(draft({ supersedes: ["2020-nope"] }), rev())).toThrow("2020-nope"); expect(exists(A)).toBe(false); expect(exists(D)).toBe(true); });
   it("核准有活動的封路時，活動的封路狀態一起更新；移回草稿時還原", () => {

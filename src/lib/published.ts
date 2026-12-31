@@ -10,9 +10,8 @@ export const publishedIndex = () => read<DataIndex>("index.json");
 export const publishedEvents = () => publishedIndex().eventMonths.flatMap((m) => read<SportsEvent[]>(`events/${m}.json`));
 export const publishedClosures = (eventId: string) => allClosures().filter((c) => c.eventId === eventId);
 export function allClosures(): Closure[] {
-  const files = [...publishedIndex().closureMonths.map((m) => `closures/${m}.json`), "closures/open.json"];
-  const all = files.flatMap((f) => read<Closure[]>(f));
-  return [...new Map(all.map((c) => [c.id, c])).values()]; // 跨月的封路會出現在兩個檔案
+  const all = Object.entries(publishedIndex().regions).flatMap(([r, f]) => [...f.months, ...(f.open ? ["open"] : [])].flatMap((m) => read<Closure[]>(`closures/${r}/${m}.json`)));
+  return [...new Map(all.map((c) => [c.id, c])).values()]; // 跨月、跨區的封路會出現在好幾個檔案
 }
 /** 建置當下起，未來半年的前幾筆封路 */
 export function firstClosures(now = Date.now()): FirstItem[] {

@@ -1,0 +1,2 @@
+/** 標誌：U 形的港灣，和一條開進港裡的路 */
+export const Logo = ({ size = 28 }: { size?: number }) => <svg className="logo" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0b5a6b" /><path d="M14 25v7a18 18 0 0 0 36 0v-7" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" /><path d="M32 12v5M32 25v5M32 38v1" stroke="#ffb37a" strokeWidth="5" strokeLinecap="round" /></svg>;

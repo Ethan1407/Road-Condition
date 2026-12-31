@@ -1,0 +1,3 @@
+export const THEME_KEY = "theme", THEME_COLOR = { light: "#ffffff", dark: "#12191e" };
+/** 放進 <head> 的程式，要能單獨執行 */
+export const THEME_SCRIPT = `(function(){var d=document.documentElement,m=matchMedia("(prefers-color-scheme: dark)");function f(){var c;try{c=localStorage.getItem("${THEME_KEY}")}catch(e){}var t=c==="dark"||c==="light"?c:m.matches?"dark":"light";d.dataset.theme=t;var k=document.querySelector("meta[name=theme-color]");if(k)k.content=t==="dark"?"${THEME_COLOR.dark}":"${THEME_COLOR.light}";dispatchEvent(new Event("themechange"))}f();m.addEventListener("change",f);addEventListener("storage",f);addEventListener("themechoice",f)})()`;

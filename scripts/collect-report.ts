@@ -4,7 +4,7 @@ import type { CollectStatus } from "../src/lib/event-draft.ts";
 import { verdict } from "./collect/guard.ts";
 const read = (n: string) => { try { return JSON.parse(fs.readFileSync(`data/status/${n}.json`, "utf8")) as Pick<CollectStatus, "at" | "sources">; } catch { return null; } };
 const clean = (s: string) => s.replace(/[\r\n|<>%]/g, " "), out: string[] = []; let broken = false;
-for (const [n, title] of [["events", "全台賽事"], ["closures", "雙北桃園封路"], ["tdx", "TDX 道路事件"]] as const) {
+for (const [n, title] of [["events", "全台賽事"], ["closures", "機關公告"], ["tdx", "TDX 道路事件"]] as const) {
   const s = read(n); if (!s && n === "tdx") continue; // 還沒設定金鑰
   if (!s) { broken = true; out.push(`## ${title}\n\n沒有狀態檔`); continue; }
   const stale = Date.now() - Date.parse(s.at) > 3600_000, v = verdict(s.sources); broken ||= stale || v.broken;

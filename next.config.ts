@@ -6,7 +6,7 @@ import { UMAMI_ORIGIN, UMAMI_WEBSITE_ID } from "./src/lib/config.ts";
 const CSP = ["default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https://tiles.openfreemap.org", "font-src 'self'", "connect-src 'self' https://tiles.openfreemap.org", "worker-src 'self' blob:", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'"].join("; ");
 // 其他頁可以連到瀏覽統計；路線檢查頁維持原樣
 const CSP_STATS = UMAMI_WEBSITE_ID ? CSP.replace("script-src 'self'", `script-src 'self' ${UMAMI_ORIGIN}`).replace("connect-src 'self'", `connect-src 'self' ${UMAMI_ORIGIN}`) : CSP;
-const headers = (csp: string) => [["Content-Security-Policy", csp], ["X-Content-Type-Options", "nosniff"], ["Referrer-Policy", "strict-origin-when-cross-origin"], ["Permissions-Policy", "camera=(), microphone=(), geolocation=()"]].map(([key, value]) => ({ key: key!, value: value! }));
+const headers = (csp: string) => [["Content-Security-Policy", csp], ["X-Content-Type-Options", "nosniff"], ["Referrer-Policy", "strict-origin-when-cross-origin"], ["Permissions-Policy", "camera=(), microphone=(), geolocation=(self)"]].map(([key, value]) => ({ key: key!, value: value! }));
 
 const config = (phase: string): NextConfig => ({
   // 練習模式用自己的資料夾，才能和 npm run dev 同時開

@@ -1,8 +1,5 @@
 // TDX 預告性道路事件 → 封路草稿。欄位依官方規格（道路事件 v1）。路線一律由人確認。
 import { createHash } from "node:crypto";
-import inside from "@turf/boolean-point-in-polygon";
-import type { MultiPolygon } from "geojson";
-import coverage from "../../src/lib/coverage.json" with { type: "json" };
 import type { DraftFile } from "../../src/lib/draft.ts";
 import type { LngLat } from "../../src/lib/gpx.ts";
 import { isoDate, ms, toIso } from "../../src/lib/time.ts";
@@ -42,7 +39,7 @@ export function tdxDraft(e: TdxEvent, s: TdxSource, today: string, fetchedAt: st
   if (!rules.some((r) => r === 1 || r === 2) && e.Impact?.Severity !== 2 && !/封閉|封路|管制|禁止|改道/.test(title + body)) return { skip: "沒有封閉或管制" };
   if (isFast(title) || (roads.length > 0 && roads.every((r) => isFast(r.Road!)))) return { skip: "汽車專用道路" };
   const from = time(e.EffectiveTime), to = time(e.ExpireTime); if (to && ms(to) <= ms(`${today}T00:00:00+08:00`)) return { skip: "已結束" };
-  const shape = wktLines(e.Geometry).filter((l) => l.length > 1), at = wktLines(e.Positions)[0]?.[0] ?? shape[0]?.[0]; if (s.city === null && !at) return { skip: "省道事件沒有座標，無法判斷縣市" }; if (at && !inside(at, coverage as MultiPolygon)) return { skip: "不在雙北桃園" };
+  const shape = wktLines(e.Geometry).filter((l) => l.length > 1), at = wktLines(e.Positions)[0]?.[0] ?? shape[0]?.[0]; if (s.city === null && !at) return { skip: "省道事件沒有座標，無法判斷縣市" }; if (at && !cityOf(at).length) return { skip: "座標不在台灣" };
   // 時間：先用文字裡寫明的時段，再用來源的欄位；只有起訖日期而沒有每天時段時留白，不當成整段封閉
   const base = from ? isoDate(from) : today, read = parseTimes(body, base), d = e.Impact?.Duration, a = clock(d?.StartTime), b = clock(d?.EndTime); let windows = "windows" in read ? read.windows : [], daily: DraftFile["closure"]["daily"], note = "時間是程式從文字讀出，請對照片段";
   if (!windows.length && from) {

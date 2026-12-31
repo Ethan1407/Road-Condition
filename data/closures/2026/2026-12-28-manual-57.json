@@ -6,7 +6,7 @@
  "status": "estimated",
  "basis": "route",
  "severity": "unknown",
- "bicycleAccess": "unknown",
+ "bicycleAccess": "open",
  "windows": [
   {
    "start": "2026-10-04T06:00:00+08:00",
@@ -185,5 +185,5 @@
  ],
  "verification": "verified",
  "verifiedAt": "2026-12-28T21:24:21+08:00",
- "notes": "主辦寫路線是一般開放道路，車輛照常行駛，重要路口有人指揮。路線圖是示意圖，線形只是概略位置；海岸回程和北側折返段沒有畫。"
+ "notes": "主辦寫路線是一般開放道路，車輛照常行駛，重要路口有人指揮。路線圖是示意圖，線形只是概略位置；海岸回程和北側折返段沒有畫。 自行車：主辦單位說明是開放道路、車輛照常行駛，所以標為可以騎。"
 }

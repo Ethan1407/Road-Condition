@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { CLOSURE_STATUS, isCovered, isPast, REG, regStatus } from "../lib/events.ts";
+import { countyCode } from "../lib/counties.ts";
+import { LEVEL_TEXT, levelOf } from "../lib/coverage-levels.ts";
+import { CLOSURE_STATUS, isPast, REG, regStatus } from "../lib/events.ts";
+import { eventLinks } from "../lib/links.ts";
 import type { SportsEvent } from "../lib/schema.ts";
 import { longDate } from "../lib/time.ts";
 
@@ -20,10 +23,15 @@ export function RegText({ event: e, now, today }: { event: SportsEvent; now: num
   return isPast(e, today) ? <>{held ? "活動已結束" : "原訂日期沒有舉行"}</> : <>{s === "closed" ? "" : "報名："}{REG[s]}</>;
 }
 export function Actions({ event: e, now, today }: { event: SportsEvent; now: number; today: string }) {
-  const past = isPast(e, today), reg = regStatus(e, now), on = e.status !== "cancelled";
+  const { links, missing } = eventLinks(e, now, today);
   return <>
-    {!past && on && e.registration.url && (reg === "open" || reg === "unknown") && <a className="button" href={e.registration.url} target="_blank" rel="noopener noreferrer">{reg === "open" ? "報名" : "報名網頁"}</a>}
+    {links.map((l) => <a key={l.url} className={l.look === "plain" ? "plain-link" : l.look === "second" ? "button second" : "button"} href={l.url} target="_blank" rel="noopener noreferrer">{l.text}</a>)}
+    {missing && <span className="muted">還沒找到報名網址</span>}
     {(e.closureStatus === "announced" || e.closureStatus === "estimated") && <Link className="button second" href={`/?date=${e.startDate}&event=${e.id}`}>看封路</Link>}
   </>;
 }
-export const closureText = (e: SportsEvent) => (isCovered(e) ? CLOSURE_STATUS[e.closureStatus] : "目前封路資料只涵蓋雙北桃園");
+/** 還沒公布時，順便說明那個縣市的資料收集到什麼程度 */
+export function closureText(e: SportsEvent): string {
+  const c = e.venue.city && countyCode(e.venue.city), l = c && levelOf(c);
+  return CLOSURE_STATUS[e.closureStatus] + (e.closureStatus === "not_announced" && l && l !== "full" ? `（${e.venue.city}${LEVEL_TEXT[l]}）` : "");
+}

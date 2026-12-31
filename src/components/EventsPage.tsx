@@ -1,15 +1,18 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { CITY_NAMES } from "../lib/config.ts";
+import { COUNTY_NAMES } from "../lib/counties.ts";
 import { loadEventRoads, loadEvents, useLoad, useNow, useUrl } from "../lib/client.ts";
 import { filterEvents, REG, SPORT, type EventFilter } from "../lib/events.ts";
+import { saved } from "../lib/saved.ts";
 import type { SportsEvent } from "../lib/schema.ts";
 import { addDays, datedWindow, isDate, longDate, shortDate, today as todayOf, weekday, weekdayName } from "../lib/time.ts";
 import { Actions, closureText, NONE, Notice, RegText } from "./EventBits.tsx";
 
-const CITY_KEY = "events-city";
-const store = { get: () => { try { return localStorage.getItem(CITY_KEY); } catch { return null; } }, set: (v: string) => { try { if (v) localStorage.setItem(CITY_KEY, v); else localStorage.removeItem(CITY_KEY); } catch { /* 無痕模式可能禁止儲存 */ } } };
+const CITY_KEY = "events-city", SPORT_KEY = "events-sport";
+const store = { get: () => saved.get(CITY_KEY), set: (v: string) => saved.set(CITY_KEY, v) };
+/** 車友最常看自行車，放在最前面 */
+const QUICK = [["cycling", "自行車"], ["running", "路跑"], ["triathlon", "鐵人"], ["", "全部"]] as const;
 
 export function EventsPage({ coming, first }: { coming: SportsEvent[]; first: SportsEvent[] }) {
   const now = useNow();
@@ -22,15 +25,16 @@ function Loaded({ now, coming }: { now: number; coming: SportsEvent[] }) {
   const { params, set } = useUrl(), today = todayOf(now), p = (k: string) => params.get(k) ?? "";
   const tab = p("tab") === "past" ? "past" : "upcoming", view = p("view") === "month" ? "month" : "list";
   const from = isDate(p("from")) ? p("from") : "", to = isDate(p("to")) ? p("to") : "";
-  const f: EventFilter = { tab, from, to, sport: Object.hasOwn(SPORT, p("sport")) ? p("sport") : "", city: (CITY_NAMES as readonly string[]).includes(p("city")) ? p("city") : "", reg: Object.hasOwn(REG, p("reg")) ? p("reg") : "", q: p("q") };
+  const f: EventFilter = { tab, from, to, sport: Object.hasOwn(SPORT, p("sport")) ? p("sport") : "", city: (COUNTY_NAMES as readonly string[]).includes(p("city")) ? p("city") : "", reg: Object.hasOwn(REG, p("reg")) ? p("reg") : "", q: p("q") };
   const month = today.slice(0, 7);
   // 過去活動要看時才下載
   const history = useLoad(tab + month, () => (tab === "past" ? loadEvents((m) => m <= month) : Promise.resolve([]))), data = tab === "past" ? history : { state: "ready" as const, data: coming };
   const events = data.state === "ready" ? filterEvents(data.data, f, today, now) : [];
   const [open, setOpen] = useState(false);
 
-  // 只有網址沒帶任何條件時才套用上次選的縣市，分享來的連結維持原樣
-  useEffect(() => { const c = store.get(); if (c && !window.location.search && (CITY_NAMES as readonly string[]).includes(c)) set({ city: c }); }, [set]);
+  // 只有網址沒帶任何條件時才套用上次選的縣市和運動，分享來的連結維持原樣
+  useEffect(() => { if (window.location.search) return; const c = store.get(), s = saved.get(SPORT_KEY); set({ ...(c && (COUNTY_NAMES as readonly string[]).includes(c) ? { city: c } : {}), ...(s && Object.hasOwn(SPORT, s) ? { sport: s } : {}) }); }, [set]);
+  const setSport = (v: string) => { saved.set(SPORT_KEY, v); set({ sport: v }); };
   const extra = [from || to, f.sport, f.city, f.reg].filter(Boolean).length;
   const pick = (key: string, label: string, options: readonly (readonly [string, string])[], value: string, onChange = (v: string) => set({ [key]: v })) => (
     <label>{label}<select value={value} onChange={(e) => onChange(e.target.value)}><option value="">全部</option>{options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
@@ -39,6 +43,7 @@ function Loaded({ now, coming }: { now: number; coming: SportsEvent[] }) {
   return (
     <div className="page events">
       <h1>活動行事曆</h1>
+      <div className="chips sports" role="group" aria-label="運動類型">{QUICK.map(([k, t]) => <button key={k} type="button" className="chip" aria-pressed={f.sport === k} onClick={() => setSport(k)}>{t}</button>)}</div>
       <div className="bar">
         <div className="chips" role="group" aria-label="活動時間">{([["upcoming", "即將舉行"], ["past", "過去活動"]] as const).map(([k, t]) => <button key={k} type="button" className="chip" aria-pressed={tab === k} onClick={() => set({ tab: k === "past" ? k : null, month: null, day: null })}>{t}</button>)}</div>
         <div className="chips" role="group" aria-label="顯示方式">{([["list", "列表"], ["month", "月曆"]] as const).map(([k, t]) => <button key={k} type="button" className="chip" aria-pressed={view === k} onClick={() => set({ view: k === "month" ? k : null, day: null })}>{t}</button>)}</div>
@@ -47,12 +52,12 @@ function Loaded({ now, coming }: { now: number; coming: SportsEvent[] }) {
         <label className="search">搜尋名稱<input type="search" value={p("q")} onChange={(e) => set({ q: e.target.value })} /></label>
         <button type="button" className="chip filter-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>篩選{extra > 0 && ` ${extra}`}</button>
         <div className="more">
-          {pick("sport", "運動", Object.entries(SPORT), f.sport!)}
-          {pick("city", "縣市", CITY_NAMES.map((c) => [c, c] as const), f.city!, (v) => { store.set(v); set({ city: v }); })}
+          {pick("sport", "運動", Object.entries(SPORT), f.sport!, setSport)}
+          {pick("city", "縣市", COUNTY_NAMES.map((c) => [c, c] as const), f.city!, (v) => { store.set(v); set({ city: v }); })}
           {tab === "upcoming" && pick("reg", "報名", Object.entries(REG), f.reg!)}
           <label>從<input type="date" value={from} onChange={(e) => set({ from: e.target.value })} /></label>
           <label>到<input type="date" value={to} min={from || undefined} onChange={(e) => set({ to: e.target.value })} /></label>
-          {(extra > 0 || f.q) && <button type="button" className="chip" onClick={() => { store.set(""); set({ sport: null, city: null, reg: null, from: null, to: null, q: null }); }}>清除篩選</button>}
+          {(extra > 0 || f.q) && <button type="button" className="chip" onClick={() => { store.set(""); saved.set(SPORT_KEY, ""); set({ sport: null, city: null, reg: null, from: null, to: null, q: null }); }}>清除篩選</button>}
         </div>
       </div>
       {tab === "past" && <p className="history"><b>歷史資料</b>　可能不完整</p>}
@@ -68,14 +73,14 @@ function Loaded({ now, coming }: { now: number; coming: SportsEvent[] }) {
 /** 一次畫太多場，手機會卡 */
 const PAGE = 30;
 function List({ events, now, today }: { events: SportsEvent[]; now: number; today: string }) {
-  const [shown, setShown] = useState(PAGE), roads = useLoad("roads", loadEventRoads);
+  const [shown, setShown] = useState(PAGE), roads = useLoad("roads", loadEventRoads), roadsOf = (id: string) => (roads.state === "ready" ? roads.data[id] : undefined);
   return <><ul className="event-list">{events.slice(0, shown).map((e) => (
     <li key={e.id} data-cancelled={e.status === "cancelled" || undefined}>
       <p className="d"><time dateTime={e.startDate}>{shortDate(e.startDate)}</time><small>{weekdayName(e.startDate)}</small><small>{e.startDate.slice(0, 4)}</small></p>
       <div><h2><Link href={`/events/${e.id}`} prefetch={false}>{e.name}</Link></h2><Notice event={e} />
         <p>{SPORT[e.sport]}　{e.venue.city ?? NONE}　{e.venue.name}</p>
         <p className="muted">{e.distances.length ? e.distances.join("、") : `距離${NONE}`}　<RegText event={e} now={now} today={today} /></p>
-        <p className="muted">封路：{closureText(e)}</p>
+        <p className="muted">封路：{closureText(e)}{e.pastClosures && !roadsOf(e.id) && `，${e.pastClosures[0]!.year} 年曾封閉`}</p>
         {roads.state === "ready" && roads.data[e.id] && <details className="event-roads"><summary>封閉路段（{roads.data[e.id]!.length} 段）</summary><ul>{roads.data[e.id]!.map((r) => <li key={r.name}>{r.name}<small>{r.windows.map(datedWindow).join("、")}</small></li>)}</ul></details>}</div>
       <div className="actions"><Actions event={e} now={now} today={today} /></div>
     </li>))}</ul>

@@ -5,7 +5,7 @@
  "status": "confirmed",
  "basis": "government",
  "severity": "partial",
- "bicycleAccess": "unknown",
+ "bicycleAccess": "closed",
  "windows": [
   {
    "start": "2026-12-19T02:00:00+08:00",
@@ -291,7 +291,8 @@
      "start": "2026-12-19T05:50:00+08:00",
      "end": "2026-12-19T07:30:00+08:00"
     }
-   ]
+   ],
+   "bicycleAccess": "unknown"
   },
   {
    "name": "仁愛路四段（敦化南路至一號道路）",
@@ -337,7 +338,8 @@
      "start": "2026-12-19T05:50:00+08:00",
      "end": "2026-12-19T08:10:00+08:00"
     }
-   ]
+   ],
+   "bicycleAccess": "unknown"
   }
  ],
  "city": [
@@ -356,6 +358,6 @@
  ],
  "verification": "verified",
  "verifiedAt": "2026-12-28T15:04:57+08:00",
- "notes": "仁愛路管制中間快車道和公車專用道。",
+ "notes": "仁愛路管制中間快車道和公車專用道。 自行車：警方寫「禁止車輛通行」，自行車依道路交通管理處罰條例屬於車輛，所以全線封閉的路段標為不能騎；只封部分車道的路段，公告沒寫自行車能否走其他車道。",
  "eventId": "2026-12-19-2a2cd2"
 }

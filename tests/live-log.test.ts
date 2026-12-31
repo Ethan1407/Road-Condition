@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { addLog } from "../src/lib/live-log.ts";
 import { readRadio } from "../src/lib/live-radio.ts";
 import { readFeed } from "../src/lib/live.ts";
-import { SOURCE_COVERAGE } from "../src/lib/source-coverage.ts";
-import { CATEGORY } from "../src/lib/closures.ts";
+import { NOTICE_SOURCES } from "../scripts/collect/notices.ts";
+import { allLevels, levelOf, LOCAL_SOURCES } from "../src/lib/coverage-levels.ts";
+import type { CountyCode } from "../src/lib/counties.ts";
 import { ms } from "../src/lib/time.ts";
 const NOW = ms("2026-12-28T10:10:00+08:00"), i = (id: string, end: string | null, start = "2026-12-27T08:00:00+08:00") => ({ id, title: id, start, end });
 describe("坍方與省道封閉紀錄", () => {
@@ -20,5 +21,8 @@ describe("坍方與省道封閉紀錄", () => {
     const r = { UID: "1151228-1", srcdetail: "北分局", roadtype: "交通障礙", areaNm: "(北橫公路)-台７線", road: "", comment: "在49公里*0900北分局:排除*.落石", happendate: "2026-12-28", happentime: "08:00:00.0", modDttm: "2026-12-28 09:00:00.0", x1: "121.40469", y1: "24.67498", direction: "" };
     expect(readRadio({ result: [r] }, NOW).items).toEqual([]); expect(readRadio({ result: [r] }, NOW, true).items).toMatchObject([{ end: "2026-12-28T09:00:00+08:00" }]);
   });
-  it("六種封路都有說明來源", () => { expect(Object.keys(SOURCE_COVERAGE).sort()).toEqual(Object.keys(CATEGORY).sort()); for (const c of Object.values(SOURCE_COVERAGE)) expect(Object.values(c).some(Boolean)).toBe(true); });
+  it("涵蓋等級：22 縣市都有，設定裡的地方來源都真的在收集，縣市也一致", () => {
+    expect(allLevels()).toHaveLength(22); expect(levelOf("taipei")).toBe("full"); expect(levelOf("kinmen")).toBe("basic");
+    for (const [c, list] of Object.entries(LOCAL_SOURCES) as [CountyCode, readonly { id: string }[]][]) for (const s of list) expect(NOTICE_SOURCES.find((n) => n.id === s.id)?.city, s.id).toBe(c);
+  });
 });

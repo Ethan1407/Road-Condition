@@ -13,7 +13,7 @@ describe("TDX 道路事件", () => {
   it("只有起訖日期時不當成整段封閉", () => { const d = ok(ev({ ExpireTime: "2027-06-30T00:00:00", Impact: { Regulations: [2] } })); expect(d.closure).toMatchObject({ windows: [], severity: "partial" }); expect(d.issues[0]).toContain("沒有清楚的封閉時段"); });
   it("不收的：事故、沒封閉、汽車專用道路、已結束、外縣市、不知道在哪的省道", () => {
     expect(skip(ev({ EventType: 1 }))).toBeTruthy(); expect(skip(ev({ Description: "施工", Impact: { Regulations: [0] } }))).toBe("沒有封閉或管制"); expect(skip(ev({ EventTitle: "台64線封閉", Location: null }))).toBe("汽車專用道路");
-    expect(skip(ev({ ExpireTime: "2026-12-27T17:00:00+08:00" }))).toBe("已結束"); expect(skip(ev({ Positions: "POINT(120.68 24.14)" }), highway)).toBe("不在雙北桃園"); expect(skip(ev(), highway)).toContain("沒有座標");
+    expect(skip(ev({ ExpireTime: "2026-12-27T17:00:00+08:00" }))).toBe("已結束"); expect(skip(ev({ Positions: "POINT(119 24)" }), highway)).toBe("座標不在台灣"); expect(ok(ev({ Positions: "POINT(120.68 24.14)" }), highway).closure.city).toEqual(["taichung"]); expect(skip(ev(), highway)).toContain("沒有座標");
   });
   it("範圍只當候選，座標不合理就不用", () => { expect(ok(ev({ Geometry: "LINESTRING(121.5 25.04, 121.51 25.04)" })).closure.segments[0]!.candidates).toMatchObject([{ extent: "approximate" }]); expect(wktLines("MULTILINESTRING((121 25,121.1 25),(121.2 25,121.3 25))")).toHaveLength(2); expect(wktLines("POINT(25 121)")).toEqual([]); expect(wktLines("<script>")).toEqual([]); });
   it("去掉電話、姓名和網頁標籤；不安全的網址不用", () => { const d = ok(ev({ Description: "<b>封閉</b> 聯絡人:王小明 0912-345-678", WebURL: "javascript:alert(1)" })); expect(JSON.stringify(d)).not.toMatch(/王小明|0912|<b>|javascript/); });

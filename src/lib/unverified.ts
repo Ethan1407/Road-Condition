@@ -2,10 +2,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { draftSchema, dueSoon, inspect, similarTo, toClosure, type DraftFile } from "./draft.ts";
+import { allTimes } from "./closures.ts";
 import { closureSchema, type Closure } from "./schema.ts";
 import { ms, today as todayOf } from "./time.ts";
 
-const lastEnd = (c: Pick<Closure, "windows" | "segments" | "daily">) => (c.daily ? (c.daily.until ? ms(`${c.daily.until}T23:59:59+08:00`) : Infinity) : Math.max(...[...c.windows, ...c.segments.flatMap((s) => s.windows ?? [])].map((w) => ms(w.end))));
+const lastEnd = (c: Pick<Closure, "windows" | "segments" | "daily">) => { const t = allTimes(c); return Math.max(...t.windows.map((w) => ms(w.end)), ...t.rules.map((r) => (r.until ? ms(`${r.until}T23:59:59+08:00`) : Infinity))); };
 /** 回傳不能自動公開的原因；空陣列代表可以 */
 export function whyNot(d: DraftFile, o: { now: number; approved: Closure[]; rejected: ReadonlySet<string> }): string[] {
   const today = todayOf(o.now), c = d.closure, r: string[] = [];

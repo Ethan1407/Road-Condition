@@ -1,5 +1,4 @@
 import type { SportsEvent } from "./schema.ts";
-import { COVERED_CITY_NAMES } from "./config.ts";
 import { ms } from "./time.ts";
 
 export const SPORT = { cycling: "自行車", running: "路跑", triathlon: "鐵人", other: "其他" } as const;
@@ -17,8 +16,7 @@ export function regStatus(e: SportsEvent, now = Date.now()): RegStatus {
   return opensAt || closesAt ? "open" : "unknown";
 }
 export const isPast = (e: SportsEvent, today: string) => (e.endDate ?? e.startDate) < today;
-export const isCovered = (e: SportsEvent) => !!e.venue.city && COVERED_CITY_NAMES.includes(e.venue.city);
-export const CLOSURE_STATUS = { announced: "已公告", estimated: "依路線或主辦單位資料推測", not_announced: "尚未公布", none: "確認沒有封路" } as const;
+export const CLOSURE_STATUS = { announced: "已公告封路", estimated: "推測會封路", not_announced: "還沒公布", none: "確認沒有封路" } as const;
 
 export type EventFilter = { tab: "upcoming" | "past"; from?: string; to?: string; sport?: string; city?: string; reg?: string; q?: string };
 export function filterEvents(events: SportsEvent[], f: EventFilter, today: string, now = Date.now()): SportsEvent[] {

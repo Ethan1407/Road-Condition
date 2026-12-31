@@ -79,9 +79,10 @@ describe("警廣施工", () => {
   const row = (o: Partial<PbsRow>): PbsRow => ({ UID: "1-0", srcdetail: "新工處", roadtype: "道路施工", areaNm: "", road: "", comment: "忠孝東路.封閉施工.時間:22:00~隔日06:00", happendate: "2026-12-27", happentime: "", modDttm: "2026-12-27 10:00", x1: "121.5654", y1: "25.033", direction: "", ...o }), run = (...r: PbsRow[]) => pbsDrafts(r, "2026-12-27", AT);
   it("路線留白並說明原因，不自己畫", () => { const d = run(row({})).drafts[0]!; expect(d.closure.segments[0]).toMatchObject({ geometry: null, name: "忠孝東路" }); expect(d.closure.city).toEqual(["taipei"]); });
   it("只封一個車道不算全線", () => { expect(run(row({ comment: "麥帥一橋.左側車道.封閉施工.時間:23:00~隔日06:00" })).drafts[0]!.closure.severity).toBe("partial"); });
-  it("排除外縣市、汽車專用道路、民眾回報、已結束", () => {
-    expect(run(row({ x1: "120.3", y1: "22.6" }), row({ UID: "2", areaNm: "國道1號" }), row({ UID: "3", srcdetail: "熱心聽眾" }), row({ UID: "4", comment: "高楠公路封閉施工" }), row({ UID: "5", happendate: "2026-12-20" })).drafts).toEqual([]);
+  it("排除座標和文字對不起來的、汽車專用道路、民眾回報、已結束", () => {
+    expect(run(row({ x1: "119", y1: "24" }), row({ UID: "6", srcdetail: "公路局南區養護工程分局" }), row({ UID: "8", areaNm: "臺中市-和平區" }), row({ UID: "2", areaNm: "國道1號" }), row({ UID: "3", srcdetail: "熱心聽眾" }), row({ UID: "4", comment: "高楠公路封閉施工" }), row({ UID: "5", happendate: "2026-12-20" })).drafts).toEqual([]);
   });
+  it("其他縣市也收，縣市由座標判斷", () => { expect(run(row({ x1: "120.3", y1: "22.63", srcdetail: "" })).drafts[0]!.closure.city).toEqual(["kaohsiung"]); });
   it("同一件事只留最新版", () => { expect(run(row({ UID: "7-0" }), row({ UID: "7-1", comment: "忠孝西路.封閉施工.時間:22:00~隔日05:00" })).drafts.map((d) => d.closure.segments[0]!.name)).toEqual(["忠孝西路"]); });
   it("去掉電話和記者姓名", () => { expect(scrub("洽02-2345-6789或0912-345-678")).toBe("洽（電話省略）或（電話省略）"); expect(JSON.stringify(run(row({ srcdetail: "新工處記者王小明" })).drafts)).not.toContain("王小明"); });
   it("交通局標題清單", () => { expect(parseNotices('<tr><td><a href="News_Content.aspx?n=1&amp;s=2" title="x">樂群三路管制</a></td><td>115-12-04</td></tr>', "https://dot.gov.taipei/News.aspx")).toEqual([{ title: "樂群三路管制", url: "https://dot.gov.taipei/News_Content.aspx?n=1&s=2", date: "2026-12-04" }]); });

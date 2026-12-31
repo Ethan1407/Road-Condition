@@ -1,9 +1,9 @@
-// 警廣即時路況 → 雙北桃園的施工與管制草稿。路線一律由人確認，這裡只提供候選。
-import inside from "@turf/boolean-point-in-polygon";
-import type { MultiPolygon } from "geojson";
-import coverage from "../../src/lib/coverage.json" with { type: "json" };
+// 警廣即時路況 → 施工與管制草稿。路線一律由人確認，這裡只提供候選。
+import { countyAt } from "../../src/lib/county-at.ts";
+import { regionOf, type Region } from "../../src/lib/counties.ts";
 import type { DraftFile } from "../../src/lib/draft.ts";
-import { agency, ELSEWHERE, FAST, roadName, scrub, type PbsRow } from "../../src/lib/pbs-text.ts";
+import { agency, FAST, roadName, scrub, type PbsRow } from "../../src/lib/pbs-text.ts";
+import { countyIn } from "../../src/lib/live.ts";
 import { addDays, isDate, ms } from "../../src/lib/time.ts";
 
 export { FAST, NAME_FIRST, NAMED, scrub, type PbsRow } from "../../src/lib/pbs-text.ts";
@@ -52,13 +52,15 @@ export function parseTimes(raw: string, base: string): { windows: Win[] } | { re
   return { windows: Array.from({ length: nights }, (_, i) => addDays(from, i)).map((d) => ({ start: iso(d, a), end: iso(cross ? addDays(d, 1) : d, b) })) };
 }
 
+/** 公路局分局的轄區。座標落在別的區，多半是系統的預設座標 */
+const OFFICE: [RegExp, Region[]][] = [[/北區養護/, ["north", "central", "east"]], [/中區養護/, ["central"]], [/南區養護/, ["south", "east"]], [/東區養護/, ["east"]]];
 export type PbsResult = { drafts: DraftFile[]; skipped: Record<string, number> };
 export function pbsDrafts(rows: PbsRow[], today: string, fetchedAt: string, near?: (p: [number, number], name: string) => DraftFile["closure"]["segments"][number]["candidates"]): PbsResult {
   const skipped: Record<string, number> = {}, skip = (why: string) => { skipped[why] = (skipped[why] ?? 0) + 1; return []; }, seen = new Set<string>();
   const drafts = [...rows].sort((a, b) => b.UID.localeCompare(a.UID, "en", { numeric: true })).flatMap((r): DraftFile[] => {
     const p: [number, number] = [+r.x1, +r.y1], body = scrub(r.comment), t = `${r.areaNm} ${r.road} ${body}`.normalize("NFKC");
-    if (!/施工|管制/.test(r.roadtype) || !p.every(Number.isFinite) || !inside(p, coverage as MultiPolygon)) return [];
-    if (ELSEWHERE.test(t.replaceAll("台", "臺"))) return skip("文字提到其他縣市，座標可能有誤"); if (/聽眾/.test(r.srcdetail)) return skip("民眾回報"); if (FAST.test(r.areaNm.normalize("NFKC")) || FAST.test(t.slice(0, 40))) return skip("汽車專用道路"); if (NOISE.test(body) && !/封閉/.test(body)) return skip("即時路況，不是預告"); if (!CLOSED.test(body)) return skip("沒有封閉或管制");
+    if (!/施工|管制/.test(r.roadtype) || !p.every(Number.isFinite)) return [];
+    const at = countyAt(p, 300), said = /高楠公路/.test(t) ? "kaohsiung" : countyIn(t), office = OFFICE.find(([re]) => re.test(`${r.srcdetail} ${t}`))?.[1]; if (!at) return []; if ((said && said !== at) || (office && !office.includes(regionOf(at)))) return skip("文字提到其他縣市，座標可能有誤"); if (/聽眾/.test(r.srcdetail)) return skip("民眾回報"); if (FAST.test(r.areaNm.normalize("NFKC")) || FAST.test(t.slice(0, 40))) return skip("汽車專用道路"); if (NOISE.test(body) && !/封閉/.test(body)) return skip("即時路況，不是預告"); if (!CLOSED.test(body)) return skip("沒有封閉或管制");
     const uid = r.UID.replace(/-\d+$/, ""); if (seen.has(uid)) return []; seen.add(uid); // 同一件事的舊版本
     const time = parseTimes(body, r.happendate), windows = "windows" in time ? time.windows : [], end = windows.at(-1)?.end;
     if (end && ms(end) <= ms(`${today}T00:00:00+08:00`)) return skip("已結束");
@@ -75,8 +77,4 @@ export function pbsDrafts(rows: PbsRow[], today: string, fetchedAt: string, near
   });
   return { drafts, skipped };
 }
-/** 界線檔依臺北、新北、桃園的順序存；同一市可能有好幾塊，所以用已知的點判斷 */
-const KNOWN = { taipei: [121.5654, 25.033], new_taipei: [121.4657, 25.0119], taoyuan: [121.301, 24.9937] } as const;
-const polys = (coverage as MultiPolygon).coordinates.map((coordinates) => ({ type: "Polygon" as const, coordinates }));
-const owner = polys.map((g) => (Object.keys(KNOWN) as (keyof typeof KNOWN)[]).find((k) => inside(KNOWN[k] as unknown as number[], g)));
-export function cityOf(p: [number, number]): DraftFile["closure"]["city"] { const i = polys.findIndex((g) => inside(p, g)); return i < 0 ? [] : [owner[i] ?? "new_taipei"]; }
+export function cityOf(p: [number, number]): DraftFile["closure"]["city"] { const c = countyAt(p, 300); return c ? [c] : []; }

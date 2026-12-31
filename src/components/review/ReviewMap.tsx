@@ -5,6 +5,7 @@ import type { GeoJSONSource, LayerSpecification, Map as MlMap } from "maplibre-g
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { DraftSegment } from "../../lib/draft.ts";
 import type { LngLat } from "../../lib/gpx.ts";
+import { BASEMAP_STYLE } from "../../lib/config.ts";
 import { animate, createMap } from "../../lib/map.ts";
 
 export type Drawing = { parts: LngLat[][]; points: LngLat[] } | null;
@@ -30,10 +31,10 @@ export function ReviewMap({ segments, active, drawing, onPoint, onSegment, onCan
   useEffect(() => { latest.current = { drawing, onPoint, onSegment, onCandidate }; });
   useEffect(() => {
     let dead = false, m: MlMap | undefined;
-    void createMap(box.current!, "草稿的路段", { doubleClickZoom: false }).then((c) => {
+    void createMap(box.current!, "草稿的路段", () => {}, { doubleClickZoom: false, style: BASEMAP_STYLE.light }).then((c) => {
       if (dead) { c.map.remove(); return; }
       m = c.map; map.current = m;
-      m.once("style.load", () => { // 不等圖磚載完：一片卡住時也要看得到路線
+      const start = () => { // 不等圖磚載完：一片卡住時也要看得到路線
         if (!m || dead) return;
         m.addSource("review", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         for (const l of LAYERS) m.addLayer({ ...l, source: "review" } as unknown as LayerSpecification);
@@ -44,7 +45,8 @@ export function ReviewMap({ segments, active, drawing, onPoint, onSegment, onCan
           if (hit?.kind === "candidate") now.onCandidate(Number(hit.index)); else if (hit) now.onSegment(Number(hit.index));
         });
         setReady(true);
-      });
+      };
+      if (m.isStyleLoaded()) start(); else m.once("style.load", start);
     }).catch(() => { if (!dead) setProblem(true); });
     return () => { dead = true; map.current = null; m?.remove(); };
   }, []);

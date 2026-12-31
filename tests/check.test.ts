@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
-import { checkRoute, groupEncounters, prepare, uncovered, type CheckOptions } from "../src/lib/check.ts";
+import { along, checkRoute, compareStarts, findContacts, groupEncounters, prepare, rankCells, type CheckOptions } from "../src/lib/check.ts";
 import { parseGpx } from "../src/lib/gpx.ts";
 import type { Closure, Segment } from "../src/lib/schema.ts";
 import { ms } from "../src/lib/time.ts";
@@ -88,8 +88,11 @@ describe("把握程度", () => {
 });
 
 describe("資料範圍", () => {
-  const box = { type: "MultiPolygon" as const, coordinates: [[([[0, -1000], [5000, -1000], [5000, 1000], [0, 1000], [0, -1000]] as P[]).map(at)]] };
-  const u = (p: P[]) => uncovered(prepare([p.map(at)]), box);
+  // 0 到 2500 公尺是臺北，2500 到 5000 是新北，其他地方是海上
+  const [x0] = at([0, 0]), [x1] = at([2500, 0]), [x2] = at([5000, 0]), [, y0] = at([0, -1000]), [, y1] = at([0, 1000]);
+  const code = (p: [number, number]) => (p[1] < y0 || p[1] > y1 || p[0] < x0 || p[0] > x2 ? null : p[0] < x1 ? "taipei" as const : "new_taipei" as const);
+  const all = (p: P[]) => along(prepare([p.map(at)]), code), u = (p: P[]) => all(p).outside;
+  it("列出經過的縣市和公里數", () => { const c = all([[100, 0], [4900, 0]]).counties; expect(c.map((x) => x.code)).toEqual(["taipei", "new_taipei"]); for (const x of c) expect(Math.abs(x.meters - 2400)).toBeLessThan(150); });
   it("全在範圍內", () => { expect(u([[100, 0], [4900, 0]])).toEqual([]); });
   it("列出超出的里程", () => { const [s] = u([[-3000, 0], [3000, 0]]); expect(s!.fromM).toBe(0); expect(Math.abs(s!.toM - 3000)).toBeLessThan(150); });
   it("整條都在外面", () => { expect(u([[-9000, 0], [-3000, 0]])).toHaveLength(1); });
@@ -114,4 +117,17 @@ it("300 公里、100 筆封路在桌機 0.5 秒內（手機約慢 4 倍）", () 
   const p: P[] = []; for (let i = 0; i <= 30_000; i++) p.push([(i % 2000) * 10, Math.floor(i / 2000) * 200 + Math.sin(i / 5) * 5]);
   const cs = Array.from({ length: 100 }, (_, i) => road({ id: `test-${i}`, segments: [seg(Array.from({ length: 100 }, (_, k): P => [k * 100, (i % 15) * 200 + i]))] }));
   const t = performance.now(), r = run(p, cs), took = performance.now() - t; expect(r.length).toBeGreaterThan(15); expect(took).toBeLessThan(500);
+});
+
+describe("比較出發時間", () => {
+  const closures = [...fs.readdirSync("data/closures/2026"), ...fs.readdirSync("data/closures/2027")].map((f) => JSON.parse(fs.readFileSync(`data/closures/${f.slice(0, 4)}/${f}`, "utf8")) as Closure), read = (n: string) => prepare(parseGpx(fs.readFileSync(`tests/fixtures/${n}.gpx`)).pieces);
+  it.each(["test-riverside", "test-yuanshan"])("%s：每一格和逐一檢查完全相同", (n) => {
+    const t = read(n), starts = ["2027-01-10", "2027-01-23", "2026-12-01", "2026-12-31"].flatMap((d) => Array.from({ length: 13 }, (_, i) => ms(`${d}T05:00:00+08:00`) + i * 1_800_000));
+    const cells = compareStarts(t, findContacts(t, closures), starts, 20); expect(cells.map((c) => c.start)).toEqual(starts); expect(cells.some((c) => c.hit + c.confirm > 0)).toBe(true);
+    for (const c of cells) { const g = groupEncounters(checkRoute(t, closures, { start: c.start, speedKmh: 20 })); expect([c.hit, c.confirm]).toEqual([g.filter((x) => x.result === "hit").length, g.filter((x) => x.result === "confirm").length]); }
+  });
+  it("排序：先少會遇到，再少請確認，再短，最後早出發", () => {
+    const c = (start: number, hit: number, confirm: number, meters: number) => ({ start, hit, confirm, meters });
+    expect(rankCells([c(1, 1, 0, 0), c(2, 0, 2, 10), c(3, 0, 1, 500), c(4, 0, 1, 90), c(5, 0, 1, 90)]).map((x) => x.start)).toEqual([4, 5, 3, 2, 1]);
+  });
 });

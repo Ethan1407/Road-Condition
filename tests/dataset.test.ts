@@ -44,8 +44,12 @@ describe("資料集", () => {
   it("橫跨 4 個月以上的封路只放在 open.json，月份仍然列出", () => {
     put("closures", closure()); const d = load(), base = d.closures[0]!, mk = (id: string, end: string) => ({ ...base, id, windows: [{ start: "2027-01-05T08:00:00+08:00", end }], segments: base.segments.map((g) => ({ ...g, windows: undefined })), daily: undefined, supersedes: undefined });
     const s = split({ ...d, closures: [mk("a-long", "2027-04-05T18:00:00+08:00"), mk("a-short", "2027-02-05T18:00:00+08:00")] as never });
-    expect(s.open.map((c) => c.id)).toEqual(["a-long"]); expect(s.index.closureMonths).toEqual(["2027-01", "2027-02", "2027-03", "2027-04"]);
-    expect(Object.values(s.closures).map((v) => v.map((c) => c.id))).toEqual([["a-short"], ["a-short"], [], []]);
+    expect(s.closures.north!.open.map((c) => c.id)).toEqual(["a-long"]); expect(s.index.regions.north).toEqual({ months: ["2027-01", "2027-02"], open: true }); expect(s.index.lastMonth).toBe("2027-04");
+    expect(Object.values(s.closures.north!.months).map((v) => v.map((c) => c.id))).toEqual([["a-short"], ["a-short"], [], []]);
+  });
+  it("跨區的封路每一區都有一份，其他區沒有", () => {
+    put("closures", closure()); const d = load(), s = split({ ...d, closures: [{ ...d.closures[0]!, city: ["new_taipei", "yilan"] }] as never });
+    expect(Object.keys(s.closures).sort()).toEqual(["east", "north"]); expect(Object.keys(s.index.regions).sort()).toEqual(["east", "north"]);
   });
   it("合併掉的活動不能還留著另一筆", () => {
     put("events", event({ id: "test-new", aliases: ["test-e"] })); expect(load().events).toHaveLength(1); put("events", event()); expect(() => load()).toThrow("還有另一筆資料");
@@ -53,7 +57,7 @@ describe("資料集", () => {
   it("依月份切分，被取代的不輸出", () => {
     put("closures", closure({ id: "test-old" })); put("closures", closure({ id: "test-new", supersedes: ["test-old"] })); put("events", event());
     const s = split(load());
-    expect(s.closures["2026-12"]!.map((c) => c.id)).toEqual(["test-new"]); expect(s.closures["2027-01"]).toHaveLength(1); expect(s.index.eventMonths).toEqual(["2027-01"]);
+    expect(s.closures.north!.months["2026-12"]!.map((c) => c.id)).toEqual(["test-new"]); expect(s.closures.north!.months["2027-01"]).toHaveLength(1); expect(s.index.eventMonths).toEqual(["2027-01"]);
   });
   it("專案裡的真實資料和草稿都通過驗證", () => { expect(() => loadDataset("data", { drafts: true })).not.toThrow(); expect(() => loadDataset("data", { drafts: false })).not.toThrow(); });
   it("正式建置會清掉先前預覽留下的草稿", () => {
@@ -67,7 +71,7 @@ describe("資料集", () => {
       const env = { ...process.env, VERCEL: "" }, run = (...a: string[]) => execFileSync(process.execPath, [path.resolve("scripts/build-data.ts"), ...a], { cwd, env });
       const names = () => list(path.join(cwd, "public/data")).map((f) => path.basename(f)).sort();
       run("--drafts"); expect(names()).toContain("sample.ics");
-      run(); expect(names()).toEqual(["event-roads.json", "event-sites.json", "index.json", "open.json"]);
+      run(); expect(names()).toEqual(["event-roads.json", "event-sites.json", "index.json"]);
     } finally { for (const f of list(cwd)) fs.unlinkSync(f); execFileSync(process.execPath, ["-e", "const fs=require('fs');const r=d=>{for(const x of fs.readdirSync(d))r(d+'/'+x);fs.rmdirSync(d)};r(process.argv[1])", cwd]); }
   });
 });
