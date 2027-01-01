@@ -1,0 +1,52 @@
+{
+ "id": "2026-12-23-tntraffic-haian-christmas",
+ "title": "2026台南海安聖誕節",
+ "category": "event",
+ "status": "confirmed",
+ "basis": "government",
+ "severity": "full",
+ "bicycleAccess": "unknown",
+ "windows": [
+  {
+   "start": "2026-12-25T14:00:00+08:00",
+   "end": "2026-12-26T00:00:00+08:00"
+  },
+  {
+   "start": "2026-12-26T14:00:00+08:00",
+   "end": "2026-12-27T00:00:00+08:00"
+  }
+ ],
+ "segments": [
+  {
+   "name": "海安路二段（中正路至民生路）",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [120.19619,22.9932],
+     [120.19601,22.99333],
+     [120.1965,22.99532]
+    ]
+   },
+   "extent": "exact",
+   "level": "ground",
+   "direction": "both"
+  }
+ ],
+ "city": [
+  "tainan"
+ ],
+ "sources": [
+  {
+   "name": "臺南市交通局",
+   "url": "https://traffic.tainan.gov.tw/Announcement/trafficcontrol?pageIndex=1&PageType=1&id=60c2113f-b893-47e6-9ccb-190f7259b7f3",
+   "publishedAt": "2026-12-23",
+   "fetchedAt": "2027-01-01T16:49:14+08:00",
+   "readFrom": [
+    "text"
+   ]
+  }
+ ],
+ "verification": "verified",
+ "verifiedAt": "2027-01-01T16:49:16+08:00",
+ "notes": "公告寫管制車輛通行，沒有說明自行車能否通過。"
+}

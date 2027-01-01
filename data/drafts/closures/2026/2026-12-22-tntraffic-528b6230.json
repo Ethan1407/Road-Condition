@@ -1,0 +1,52 @@
+{
+ "issues": [
+  "道路資料裡沒有「南屏路」這個名稱，看不出確切位置，請對照現場地圖畫線",
+  "管制只在活動開展日，開展日由主辦單位另外公布"
+ ],
+ "closure": {
+  "id": "2026-12-22-tntraffic-528b6230",
+  "title": "2027龍崎光節 汽車管制",
+  "category": "event",
+  "status": "confirmed",
+  "basis": "government",
+  "severity": "partial",
+  "bicycleAccess": "open",
+  "windows": [],
+  "daily": {
+   "from": "2026-12-19",
+   "until": "2027-02-14",
+   "closed": [
+    {
+     "start": "15:00",
+     "end": "22:00"
+    }
+   ]
+  },
+  "segments": [
+   {
+    "name": "南屏路（兩端與市道182線交接處），南162線至龍崎國中旁",
+    "geometry": null,
+    "problem": "道路資料沒有南屏路",
+    "extent": "approximate",
+    "level": "ground",
+    "direction": "both"
+   }
+  ],
+  "city": [
+   "tainan"
+  ],
+  "sources": [
+   {
+    "name": "臺南市交通局",
+    "url": "https://traffic.tainan.gov.tw/Announcement/trafficcontrol?pageIndex=1&PageType=1&id=528b6230-844f-41cf-9d13-562f47676d1e",
+    "publishedAt": "2026-12-22",
+    "fetchedAt": "2027-01-01T16:49:14+08:00",
+    "readFrom": [
+     "text",
+     "image"
+    ]
+   }
+  ],
+  "notes": "只禁止四輪以上車輛，自行車不在禁止範圍。"
+ }
+}

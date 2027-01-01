@@ -1,0 +1,31 @@
+{
+ "id": "2027-04-17-a8a800",
+ "name": "2027 ELLE RUN With Style",
+ "sport": "running",
+ "startDate": "2027-04-17",
+ "startTime": "04:30",
+ "venue": {
+  "name": "大佳河濱公園8號水門圓形廣場",
+  "city": "臺北市"
+ },
+ "distances": [
+  "21K",
+  "31接力",
+  "10K",
+  "5K"
+ ],
+ "organizer": "ELLE Taiwan、台灣赫斯特媒體(股)公司",
+ "registration": {
+  "url": "https://bao-ming.com/eb/content/7247#34538",
+  "closesAt": "2027-02-19T23:59:59+08:00"
+ },
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "跑者廣場全國賽會",
+   "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+   "fetchedAt": "2027-01-01T00:27:10+08:00"
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "id": "2026-12-29-penghu-new-year",
+ "title": "澎湖跨年晚會",
+ "category": "event",
+ "status": "confirmed",
+ "basis": "government",
+ "severity": "full",
+ "bicycleAccess": "closed",
+ "windows": [
+  {
+   "start": "2026-12-31T19:00:00+08:00",
+   "end": "2027-01-01T01:00:00+08:00"
+  }
+ ],
+ "segments": [
+  {
+   "name": "治平路（警察局前至忠孝路）",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [119.56578,23.56967],
+     [119.56643,23.56963],
+     [119.56703,23.56959]
+    ]
+   },
+   "extent": "exact",
+   "level": "ground",
+   "direction": "both"
+  },
+  {
+   "name": "中正路（樹德路以北）",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [119.56639,23.5689],
+     [119.56643,23.56963]
+    ]
+   },
+   "extent": "exact",
+   "level": "ground",
+   "direction": "both"
+  }
+ ],
+ "city": [
+  "penghu"
+ ],
+ "sources": [
+  {
+   "name": "澎湖縣政府警察局馬公分局",
+   "url": "https://www.phpb.gov.tw/home.jsp?id=331&act=view&dataserno=11512290015",
+   "publishedAt": "2026-12-29",
+   "fetchedAt": "2027-01-01T16:49:14+08:00",
+   "readFrom": [
+    "text"
+   ]
+  }
+ ],
+ "verification": "verified",
+ "verifiedAt": "2027-01-01T16:49:16+08:00",
+ "notes": "管制範圍是行人徒步區，公告寫明禁止汽機車和慢車通行。時間會依現場人潮調整。"
+}

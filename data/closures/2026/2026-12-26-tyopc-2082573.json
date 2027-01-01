@@ -5,7 +5,7 @@
  "status": "confirmed",
  "basis": "government",
  "severity": "partial",
- "bicycleAccess": "unknown",
+ "bicycleAccess": "open",
  "windows": [
   {
    "start": "2027-01-06T09:00:00+08:00",
@@ -53,7 +53,8 @@
    "publishedAt": "2026-12-26",
    "fetchedAt": "2026-12-28T09:13:29+08:00",
    "readFrom": [
-    "text"
+    "text",
+    "image"
    ]
   }
  ],
@@ -61,6 +62,6 @@
   "2026-12-18-tyopc-2071492"
  ],
  "verification": "verified",
- "verifiedAt": "2026-12-28T15:04:56+08:00",
- "notes": "只封閉南下慢車道，晚上開放。原訂 12 月 23 日起，公告改期。"
+ "verifiedAt": "2027-01-01T16:49:17+08:00",
+ "notes": "只封閉南下慢車道，晚上開放。公告附圖寫機慢車改走內側 3 線快車道，所以自行車可以通行，但會和汽車同車道。原訂 12 月 23 日起，公告改期。"
 }

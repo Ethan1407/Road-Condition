@@ -69,7 +69,7 @@ export const NOTICE_SOURCES: NoticeSource[] = [
   at("yilan", "yilan", "宜蘭縣政府", "https://www.e-land.gov.tw/News.aspx?n=2720&sms=12290&page=1&PageSize=60"),
   at("nantou", "sunmoon", "日月潭國家風景區管理處", "https://www.sunmoonlake.gov.tw/News/Articles?a=13"),
   at("hualien", "hlpolice", "花蓮縣警察局", "https://www.hlpb.gov.tw/subsystems/1/contents?node=16"),
-  at("tainan", "tntraffic", "臺南市交通局", "https://traffic.tainan.gov.tw/Announcement/trafficcontrol"),
+  { ...at("tainan", "tntraffic", "臺南市交通局", "https://traffic.tainan.gov.tw/Announcement/trafficcontrol"), draft: true }, // 每則都寫明時段和路段，直接做成草稿
   at("kaohsiung", "khtraffic", "高雄市交通局", "https://www.tbkc.gov.tw/Message/Bulletin/News"),
   at("taitung", "taitung", "臺東縣政府", "https://www.taitung.gov.tw/News.aspx?n=13370&sms=12652&page=1&PageSize=60"),
   at("hsinchu_city", "hctraffic", "新竹市交通處", "https://dep-traffic.hccg.gov.tw/ch/home.jsp?id=19&parentpath=0,3"),
@@ -82,7 +82,7 @@ export const NOTICE_SOURCES: NoticeSource[] = [
 ];
 /** 疏散門陸續開啟是解除，不是封閉 */
 export const isReopen = (n: Notice) => /開啟|恢復通行|開放通行/.test(n.title) && !/封閉|關閉|封路/.test(n.title.replace(/維持封閉/, ""));
-const HIT = /管制|陽明山花季|天燈節|交管|交通疏導|交通資訊|交通措施|改道|封閉|封路|銑鋪|禁止通行|升旗|路跑|馬拉松|繞圈/, NOT = /完工|完成|金質獎|採訪通知|動土|說明會|招標|澄清|查獲|停車格|解除|無人機|碰撞/;
+const HIT = /管制|封橋|刨鋪|夜間.{0,4}施工|陽明山花季|天燈節|交管|交通疏導|交通資訊|交通措施|改道|封閉|封路|銑鋪|禁止通行|升旗|路跑|馬拉松|繞圈/, NOT = /完工(?!倒數)|完成|金質獎|採訪通知|動土|說明會|招標|澄清|查獲|停車格|解除|無人機|碰撞/;
 export const isLead = (n: Notice) => HIT.test(n.title) && !NOT.test(n.title);
 
 /** 內文放在網頁給搜尋引擎看的結構化欄位裡 */
@@ -113,7 +113,7 @@ export function noticeDraft(n: Notice, body: string, s: NoticeSource, today: str
   const excerpt = gist(n.title, body), all = excerpt.normalize("NFKC"); if (!/封閉|封路|管制|禁止通行/.test(all)) return { skip: "沒有封閉或管制" }; if (isFast(n.title)) return { skip: "汽車專用道路" };
   const inTitle = parseTimes(n.title, n.date), time = "windows" in inTitle ? inTitle : parseTimes(excerpt.split("\n")[1] ?? "", n.date), windows = "windows" in time ? time.windows : [];
   const until = windows.at(-1)?.end ?? lastDate(n.title, n.date); if (until && ms(until.length === 10 ? `${until}T23:59:59+08:00` : until) <= ms(`${today}T00:00:00+08:00`)) return { skip: "已結束" };
-  const name = ((/只出不進/.test(n.title) ? undefined : /「([^」]{3,60})」/.exec(n.title)?.[1]) ?? n.title.replace(/[,，。].*$/, "")).slice(0, 60), key = (/[?&](?:s|dataserno|p0)=([0-9A-F]+)/i.exec(n.url)?.[1] ?? /[?&]id=(\d+)/.exec(n.url)?.[1] ?? "").toLowerCase(), gate = /疏散門|越堤/.test(n.title) && /只出不進|關閉/.test(n.title) || /只出不進/.test(n.title), river = !gate && /河濱|自行車道|堤外|水防道路|疏散門/.test(n.title), event = /馬拉松|路跑|RUN|市集|晚會|典禮|週年慶|活動/.test(n.title); if (!key) return { skip: "沒有編號" };
+  const name = ((/只出不進/.test(n.title) ? undefined : /「([^」]{3,60})」/.exec(n.title)?.[1]) ?? n.title.replace(/[,，。].*$/, "")).slice(0, 60), key = (/[?&](?:s|dataserno|p0)=([0-9A-F]+)/i.exec(n.url)?.[1] ?? /[?&]id=(\d+|[0-9a-f]{8})(?:-[0-9a-f-]{27})?(?:&|$)/.exec(n.url)?.[1] ?? "").toLowerCase(), gate = /疏散門|越堤/.test(n.title) && /只出不進|關閉/.test(n.title) || /只出不進/.test(n.title), river = !gate && /河濱|自行車道|堤外|水防道路|疏散門/.test(n.title), event = /馬拉松|路跑|RUN|市集|晚會|典禮|週年慶|活動/.test(n.title); if (!key) return { skip: "沒有編號" };
   return { excerpt, issues: ["windows" in time ? "時間是程式從文字讀出，請對照片段" : `${time.reason}，請看片段填寫`, "請對照原公告的起訖點畫線"], closure: {
     id: `${n.date}-${s.id}-${key}`, title: name, category: gate ? "floodgate" : river ? "riverside" : event ? "event" : "roadwork", status: "confirmed", basis: "government", severity: /全線封閉|全面封閉/.test(all) ? "full" : /車道封閉|部分車道|分段|單側|半側/.test(all) ? "partial" : "unknown", bicycleAccess: "unknown", windows,
     segments: [{ name, geometry: null, problem: "請依公告的起訖點畫線", extent: "approximate", level: river ? "riverside" : "ground", direction: "unknown" }], city: [s.city], sources: [{ name: s.name, url: n.url, publishedAt: n.date, fetchedAt, readFrom: ["text"] }],

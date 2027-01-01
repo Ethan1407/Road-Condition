@@ -1,0 +1,25 @@
+{
+ "id": "2027-07-04-8e2fff",
+ "name": "2027專鑄不凡-SIMHOPE x 大腳丫全國馬拉松接力賽",
+ "sport": "running",
+ "startDate": "2027-07-04",
+ "startTime": "06:00",
+ "venue": {
+  "name": "都會公園",
+  "city": "臺中市"
+ },
+ "distances": [
+  "5.25K × 8 棒接力"
+ ],
+ "organizer": "台灣大腳丫長跑協會",
+ "registration": {},
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "跑者廣場全國賽會",
+   "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+   "fetchedAt": "2027-01-01T00:27:10+08:00"
+  }
+ ]
+}

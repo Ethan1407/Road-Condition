@@ -1,0 +1,29 @@
+{
+ "id": "2027-06-06-c291d1",
+ "name": "2027 秀姑巒溪泛舟鐵人三項競賽",
+ "sport": "triathlon",
+ "startDate": "2027-06-06",
+ "venue": {
+  "name": "瑞穗鄉秀姑巒溪遊客中心",
+  "city": "花蓮縣"
+ },
+ "distances": [],
+ "organizer": "東部海岸國家風景區管理處",
+ "registration": {},
+ "officialUrl": "https://www.eastcoast-nsa.gov.tw/zh-tw/event/activity/6003/",
+ "status": "scheduled",
+ "closureStatus": "not_announced",
+ "sources": [
+  {
+   "name": "東部海岸國家風景區管理處",
+   "url": "https://www.eastcoast-nsa.gov.tw/zh-tw/event/activity/6003/",
+   "publishedAt": "2026-11-23",
+   "fetchedAt": "2027-01-01T16:51:57+08:00"
+  },
+  {
+   "name": "交通部觀光署活動資料",
+   "url": "https://data.gov.tw/dataset/7778",
+   "fetchedAt": "2026-12-31T09:44:29+08:00"
+  }
+ ]
+}
