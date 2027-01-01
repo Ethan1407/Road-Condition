@@ -9,6 +9,7 @@
   "scripts": {
     "data": "node scripts/build-data.ts",
     "icons": "node scripts/build-icons.ts",
+    "map-labels": "node scripts/build-map-labels.ts",
     "places": "node scripts/build-places.ts",
     "data:drafts": "node scripts/build-data.ts --drafts",
     "dev": "npm run data:drafts && next dev -H 127.0.0.1",
@@ -25,6 +26,7 @@
     "unverified": "node scripts/sync-unverified.ts",
     "live:once": "node scripts/publish-radio.ts",
     "live:install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/live-task.ps1 install",
+    "live:status": "node scripts/live-status.ts",
     "live:uninstall": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/live-task.ps1 uninstall",
     "collect:tdx": "node --env-file-if-exists=.env.local scripts/collect-tdx.ts",
     "collect:tdx-live": "node --env-file-if-exists=.env.local scripts/collect-tdx-live.ts",

@@ -9,12 +9,12 @@ import { FEED, RADIO } from "../src/lib/live-types.ts";
 import { radioFeed } from "../src/lib/radio-feed.ts";
 import { toIso } from "../src/lib/time.ts";
 import { Fetcher, why } from "./collect/http.ts";
+import type { RadioState as State } from "./collect/live-status.ts";
 import { checkBranch, LIVE_BRANCH } from "./collect/publish.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), STATE = path.join(root, ".cache/live-radio.json"), now = Date.now();
-type State = { pushedAt?: string; last: string; message: string };
 const before = ((): State | null => { try { return JSON.parse(fs.readFileSync(STATE, "utf8")) as State; } catch { return null; } })();
-const done = (ok: boolean, message: string) => { fs.mkdirSync(path.dirname(STATE), { recursive: true }); fs.writeFileSync(STATE, JSON.stringify({ pushedAt: ok ? toIso(now) : before?.pushedAt, last: toIso(now), message } satisfies State, null, 2)); console.log(message); if (!ok) process.exitCode = 1; };
+const done = (ok: boolean, message: string) => { fs.mkdirSync(path.dirname(STATE), { recursive: true }); fs.writeFileSync(STATE, JSON.stringify({ pushedAt: ok ? toIso(now) : before?.pushedAt, last: toIso(now), message, ...(ok ? { failedAt: before?.failedAt, error: before?.error } : { failedAt: toIso(now), error: message }) } satisfies State, null, 2)); console.log(message); if (!ok) process.exitCode = 1; };
 /** 不跳出登入視窗；沒有登入就直接失敗 */
 const git = (args: string[], cwd: string) => {
   const r = spawnSync("git", args, { cwd, encoding: "utf8", timeout: 60_000, windowsHide: true, env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never" } });

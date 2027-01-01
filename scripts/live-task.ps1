@@ -17,4 +17,4 @@ $how = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances Ignor
 $task = New-ScheduledTask -Action $do -Trigger $when -Principal $who -Settings $how -Description "每 30 分鐘把警廣的坍方和道路中斷通報送到 live-data 分支。移除：npm run live:uninstall"
 if ($Action -eq "check") { Write-Output "設定正確，沒有安裝。執行：$($task.Actions[0].Execute) $($task.Actions[0].Arguments)"; Write-Output "資料夾：$($task.Actions[0].WorkingDirectory)"; exit 0 }
 Register-ScheduledTask -TaskName $name -InputObject $task -Force | Out-Null
-Write-Output "已建立排程，每 30 分鐘執行一次。結果看 .cache/live-radio.json；移除用 npm run live:uninstall。"
+Write-Output "已建立排程，每 30 分鐘執行一次。要確認是否成功，過兩分鐘執行 npm run live:status；移除用 npm run live:uninstall。"

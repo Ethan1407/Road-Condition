@@ -14,6 +14,7 @@
 |---|---|
 | `npm run live:once` | 手動送一次。20 分鐘內送過就略過 |
 | `npm run live:install` | 在 Windows 工作排程器建立每 30 分鐘一次的工作，不會跳出視窗，只用你目前的權限，不需要系統管理員 |
+| `npm run live:status` | 顯示有沒有安裝、上次成功時間和上次錯誤，不會改動電腦 |
 | `npm run live:uninstall` | 移除上面的工作 |
 
 結果寫在 `.cache/live-radio.json`，裡面有上次成功的時間和錯誤訊息。電腦關機、睡眠或登出時不會送，網站會依下表顯示。
