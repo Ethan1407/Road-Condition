@@ -1,0 +1,41 @@
+{
+ "excerpt": "本府警察局歸仁分局「116年元旦二寮觀日出」交通疏導勤務周邊道路管制公告及改道行駛路線圖",
+ "issues": [
+  "公告沒有寫明時間，請看片段填寫",
+  "請對照原公告的起訖點畫線"
+ ],
+ "closure": {
+  "id": "2026-12-29-tntraffic-6f107d13",
+  "title": "116年元旦二寮觀日出",
+  "category": "roadwork",
+  "status": "confirmed",
+  "basis": "government",
+  "severity": "unknown",
+  "bicycleAccess": "unknown",
+  "windows": [],
+  "segments": [
+   {
+    "name": "116年元旦二寮觀日出",
+    "geometry": null,
+    "problem": "請依公告的起訖點畫線",
+    "extent": "approximate",
+    "level": "ground",
+    "direction": "unknown"
+   }
+  ],
+  "city": [
+   "tainan"
+  ],
+  "sources": [
+   {
+    "name": "臺南市交通局",
+    "url": "https://traffic.tainan.gov.tw/Announcement/trafficcontrol?pageIndex=1&PageType=1&id=6f107d13-09ad-43a9-8614-f0798b2a4715",
+    "publishedAt": "2026-12-29",
+    "fetchedAt": "2027-01-01T17:04:59+08:00",
+    "readFrom": [
+     "text"
+    ]
+   }
+  ]
+ }
+}
