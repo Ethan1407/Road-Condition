@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { liveSource, readCap, readFeed, twTime } from "../src/lib/live.ts";
-import { freshLive, liveOn, type Live } from "../src/lib/live-types.ts";
+import { freshLive, isAging, liveOn, type Live } from "../src/lib/live-types.ts";
 import { ms } from "../src/lib/time.ts";
 
 // 格式取自 2026-12-28 的真實示警，地點改成練習用
@@ -18,8 +18,24 @@ describe("讀取示警", () => {
     expect(read(e("5", {}, "桃園市復興區-宜蘭縣大同鄉 台7線 60K+0~70K+0。受損狀況/管制原因: 坍方"))).toHaveLength(1);
   });
   it("沒有示警時 entry 可能是空的或只有一則", () => { expect(readFeed(feed(undefined), NOW).items).toEqual([]); expect(readFeed(feed(e("1")), NOW).items).toHaveLength(1); });
-  it("資料過舊或格式改了要報錯，不能當成沒有封閉", () => { expect(() => readFeed(feed([], "2026-12-28T09:00:00+08:00"), NOW)).toThrow("過舊"); expect(() => readFeed({ error: "x" }, NOW)).toThrow(); expect(() => read(e("1", { effective: "2026-12-27" }))).toThrow(); expect(() => read(e("1", { summary: null }))).toThrow(); });
+  it("資料過舊或格式改了要報錯，不能當成沒有封閉", () => { expect(() => readFeed(feed([], "2026-12-27T10:00:00+08:00"), NOW)).toThrow("過舊"); expect(() => readFeed({ error: "x" }, NOW)).toThrow(); expect(() => read(e("1", { effective: "2026-12-27" }))).toThrow(); expect(() => read(e("1", { summary: null }))).toThrow(); });
   it("示警檔的座標是緯度在前", () => { expect(readCap(cap("24.7,121.4"))).toEqual({ kind: "預警性封閉", point: [121.4, 24.7] }); expect(readCap("<x/>")).toEqual({ kind: "", point: null }); });
+});
+// 2027-01-01 當天的真實示警。updated 是最新一則示警的時間，沒有新示警時不會動
+const real = (n: string, updated: string, text: string, end: string, msgType = "Alert") => e(n, { id: `THB-Bobe_635_${n}_43629_20270101171001`, updated, msgType, effective: "2027/1/1 下午 05:00:21", expires: end }, text);
+const HEHUAN = [real("24232", "2027-01-01T17:10:01+08:00", "花蓮縣 秀林鄉 台14甲線 32K+782~41K+533。受損狀況/管制原因: 為防範合歡山夜間低溫道路結冰。 ", "2027/1/2 上午 11:00:00", "Update"), real("24231", "2027-01-01T10:42:30+08:00", "南投縣 仁愛鄉 台14甲線 18K+0~32K+781。受損狀況/管制原因: 台14甲線18K翠峰至32.7K松雪樓路段，於今(1)日17時實施道路預警性封閉。 ", "2027/1/2 上午 11:01:00")];
+describe("沒有新示警時，封閉中的道路不能消失", () => {
+  const at = ms("2027-01-01T19:15:00+08:00"), src = (updated: string, now = at) => liveSource(async (u) => (u.endsWith(".ashx") ? JSON.stringify(feed(HEHUAN, updated)) : "<x/>"), () => now, async () => 0)();
+  it("2027-01-01 19:15 要列出兩段台14甲", async () => { const l = await src("2027-01-01T18:08:00+08:00"); expect(l).toMatchObject({ state: "ok", fetchedAt: "2027-01-01T19:15:00+08:00", dataAt: "2027-01-01T18:08:00+08:00" }); expect(l.state === "ok" && l.items.map((i) => i.title).sort()).toEqual(["台14甲線 18K+0~32K+781 道路封閉", "台14甲線 32K+782~41K+533 道路封閉"]); expect(freshLive(l, at)).toBe(l); });
+  it("最新示警是 65 分鐘或 350 分鐘前都讀得到", () => { for (const m of [65, 350]) expect(readFeed(feed(HEHUAN, new Date(at - m * 60_000).toISOString()), at).items, String(m)).toHaveLength(2); });
+  it("超過 24 小時沒有任何示警才算來源異常", async () => { expect(readFeed(feed(HEHUAN, "2026-12-31T19:20:00+08:00"), at).items).toHaveLength(2); expect(() => readFeed(feed(HEHUAN, "2026-12-31T19:10:00+08:00"), at)).toThrow("過舊"); });
+  it("瀏覽器看抓取時間：超過 60 分鐘就顯示無法取得，不看最新示警時間", async () => { const l = await src("2027-01-01T13:25:00+08:00"); expect(freshLive(l, at + 59 * 60_000)).toBe(l); expect(freshLive(l, at + 61 * 60_000)).toEqual({ state: "unavailable" }); });
+  it("直接抓的省道不會被當成轉送來的舊資料", async () => { expect(isAging(await src("2027-01-01T18:08:00+08:00"), at + 50 * 60_000)).toBe(false); });
+  it("抓取失敗時伺服器紀錄寫出原因，公開回應不寫", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined), fail = (get: () => Promise<string>) => liveSource(get, () => at, async () => 0)(), slow = Object.assign(new Error("The operation was aborted due to timeout"), { name: "TimeoutError" });
+    for (const [get, word] of [[async () => { throw slow; }, "逾時"], [async () => "<html>", "格式"], [async () => "{}", "格式"], [async () => JSON.stringify(feed([], "2026-12-25T00:00:00+08:00")), "過舊"], [async () => { throw new Error("503"); }, "503"]] as [() => Promise<string>, string][]) { log.mockClear(); expect(await fail(get)).toEqual({ state: "unavailable" }); expect(log).toHaveBeenCalledTimes(1); expect(String(log.mock.calls[0])).toContain(word); }
+    log.mockRestore();
+  });
 });
 describe("伺服器暫存", () => {
   const run = (files: Record<string, string>, entries: unknown[]) => { let now = NOW, down = false; const calls: string[] = []; const src = liveSource(async (u) => { calls.push(u); if (down) throw new Error("x"); if (u.endsWith(".ashx")) return JSON.stringify(feed(entries, new Date(now).toISOString())); const f = files[u.split("/").at(-1)!]; if (!f) throw new Error("404"); return f; }, () => now, async () => 0); return { src, calls, later: (n: number) => { now += n; }, fail: () => { down = true; } }; };

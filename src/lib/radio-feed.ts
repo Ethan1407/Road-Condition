@@ -1,7 +1,7 @@
 // 警廣從 GitHub 和 Vercel 都連不上，由台灣的電腦整理後送到 live-data 分支。這裡定義那個檔案的格式，產生和讀取共用。
 import { z } from "zod";
 import { readRadio } from "./live-radio.ts";
-import { shared } from "./live.ts";
+import { reason, shared } from "./live.ts";
 import { FEED, LIVE, RADIO, type Live, type LiveItem } from "./live-types.ts";
 import { COUNTY_CODES, type CountyCode } from "./counties.ts";
 import { ms, toIso } from "./time.ts";
@@ -33,7 +33,9 @@ export function readFeedFile(raw: string, now: number, via: "relay" | "tdx"): Li
 type Get = (url: string) => Promise<string>;
 /** 依序：直接連警廣 → 台灣的電腦送出的檔案 → TDX（沒有金鑰時沒有這個檔案）。都不行就是無法取得，不能當成沒有坍方 */
 export const radioSource = (get: Get, clock: () => number = Date.now) => shared(async () => {
-  try { return { state: "ok", ...readRadio(JSON.parse(await get(RADIO.feed)), clock()) }; } catch { /* 換下一個 */ }
-  try { return readFeedFile(await get(RADIO_FILE), clock(), "relay"); } catch { /* 換下一個 */ }
-  try { return readFeedFile(await get(TDX_FILE), clock(), "tdx"); } catch { return { state: "unavailable" }; }
+  const why: string[] = [];
+  try { return { state: "ok", ...readRadio(JSON.parse(await get(RADIO.feed)), clock()) }; } catch (e) { why.push(`直連 ${reason(e)}`); }
+  try { return readFeedFile(await get(RADIO_FILE), clock(), "relay"); } catch (e) { why.push(`轉送檔 ${reason(e)}`); }
+  try { return readFeedFile(await get(TDX_FILE), clock(), "tdx"); } catch (e) { why.push(`TDX ${reason(e)}`); }
+  console.error(`警廣即時通報抓取失敗：${why.join("；")}`); return { state: "unavailable" };
 }, clock);

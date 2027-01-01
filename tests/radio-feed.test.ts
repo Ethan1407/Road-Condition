@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { checkBranch } from "../scripts/collect/publish.ts";
 import { tdxLive } from "../scripts/collect/tdx-live.ts";
 import { mayCall, TDX_SOURCES, tdxToday } from "../scripts/collect/tdx.ts";
-import { FEED, freshLive, isAging, RADIO, type Live } from "../src/lib/live-types.ts";
+import { FEED, freshRadio, isAging, RADIO, type Live } from "../src/lib/live-types.ts";
 import { feedSchema, radioFeed, radioSource, readFeedFile, RADIO_FILE, TDX_FILE } from "../src/lib/radio-feed.ts";
 import { addDays, ms, toIso } from "../src/lib/time.ts";
 
@@ -34,7 +34,7 @@ describe("警廣的讀取順序", () => {
   });
   it("轉送檔壞掉、超過 3 小時、來源太久沒有新通報，都是無法取得", async () => { for (const f of ["{", "{}", file(NOW - 181 * MIN), file(NOW, NOW - RADIO.staleMs - MIN), file(NOW + 60 * MIN)]) expect(await radioSource(from({ [RADIO_FILE]: f }).get, () => NOW)()).toEqual({ state: "unavailable" }); });
   it("45 分鐘內正常，之後標過時，3 小時後不顯示", () => {
-    const l: Live = readFeedFile(file(NOW), NOW, "relay"); expect(isAging(l, NOW + 44 * MIN)).toBe(false); expect(isAging(l, NOW + 46 * MIN)).toBe(true); expect(freshLive(l, NOW + 179 * MIN, RADIO.staleMs).state).toBe("ok"); expect(freshLive(l, NOW + FEED.deadMs + 1, RADIO.staleMs).state).toBe("unavailable");
+    const l: Live = readFeedFile(file(NOW), NOW, "relay"); expect(isAging(l, NOW + 44 * MIN)).toBe(false); expect(isAging(l, NOW + 46 * MIN)).toBe(true); expect(freshRadio(l, NOW + 179 * MIN).state).toBe("ok"); expect(freshRadio(l, NOW + FEED.deadMs + 1).state).toBe("unavailable");
     expect(isAging({ state: "ok", dataAt: toIso(NOW), items: [] }, NOW + 90 * MIN)).toBe(false);
   });
 });

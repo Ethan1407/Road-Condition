@@ -257,7 +257,7 @@ test("即時封閉只在日期從今天開始時出現，清單和地圖都有",
   await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/"); const box = page.getByRole("region", { name: "即時狀況" });
   // 首頁先看到封路清單，即時狀況收成一行並寫出則數
   await expect(box.locator("summary")).toContainText("2 則通報"); await expect(box.getByRole("button", { name: /台7線/ })).toBeHidden(); await box.locator("summary").click(); await expect(box.getByRole("button", { name: /台7線/ })).toBeVisible(); await page.goto("/?date=2026-12-27"); await box.locator("summary").click();
-  await expect(box).toContainText("即時資料，未經人工確認"); await expect(box).toContainText("省道資料時間 09:52"); await expect(box).toContainText("警廣最新一則通報 09:50"); await box.getByRole("button", { name: /台9甲線/ }).click(); await expect(box).toContainText("現在可能已經排除"); await expect(box).toContainText("沒有座標，地圖上沒有標示"); await expect(box).toContainText("12/26 17:00 到 12/27 18:00"); await expect(box).toContainText("水門：即時狀態目前無法取得");
+  await expect(box).toContainText("即時資料，未經人工確認"); await expect(box).toContainText("最新示警時間 09:52"); await expect(box).toContainText("警廣最新一則通報 09:50"); await box.getByRole("button", { name: /台9甲線/ }).click(); await expect(box).toContainText("現在可能已經排除"); await expect(box).toContainText("沒有座標，地圖上沒有標示"); await expect(box).toContainText("12/26 17:00 到 12/27 18:00"); await expect(box).toContainText("水門：即時狀態目前無法取得");
   await box.getByRole("button", { name: /台7線/ }).click(); await expect(page).toHaveURL(/id=live-1/); await expect(box).toContainText("<b>邊坡落石</b>"); await expect(box).toContainText("只標代表點");
   await mapReady(page); await page.waitForTimeout(1500); await page.screenshot({ path: "test-results/shots/live-1440.png" });
   await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(500); await page.screenshot({ path: "test-results/shots/live-390.png" }); await page.setViewportSize({ width: 1440, height: 900 });
@@ -267,6 +267,9 @@ test("即時資料抓不到或過舊：明白說無法取得，一般封路照�
   const box = page.getByRole("region", { name: "即時狀況" });
   await live(page, { state: "unavailable" }); await page.goto("/"); await expect(box.locator("summary")).toContainText("部分資料目前無法取得"); await expect(box).toContainText("目前無法取得，不代表沒有封閉"); await expect(box).not.toContainText("沒有發布中的封閉"); await expect(box).toContainText("沒有坍方或道路中斷的通報"); await expect(count(page)).toBeVisible();
   await live(page, { state: "ok", dataAt: "2026-12-27T07:00:00+08:00", items: [] }); await page.reload(); await expect(box).toContainText("目前無法取得，不代表沒有封閉");
+  // 省道看檢查時間：很久沒有新示警是正常的，檢查時間太舊才是無法取得
+  await live(page, { ...quiet, dataAt: "2026-12-27T04:10:00+08:00", fetchedAt: "2026-12-27T09:58:00+08:00" }); await page.reload(); await expect(box).toContainText("省道：沒有發布中的封閉"); await expect(box).toContainText("檢查時間 09:58，最新示警時間 04:10");
+  await live(page, { ...quiet, fetchedAt: "2026-12-27T08:55:00+08:00" }); await page.reload(); await expect(box).toContainText("目前無法取得，不代表沒有封閉");
   await live(page, quiet, { state: "unavailable" }); await page.reload(); await expect(box).toContainText("警廣坍方與道路中斷通報：目前無法取得"); await expect(box).not.toContainText("沒有坍方或道路中斷的通報"); await expect(box).toContainText("省道：沒有發布中的封閉");
   // 由台灣的電腦轉送：45 分鐘內寫抓取時間，之後標過時，超過 3 小時不顯示；TDX 備援要寫清楚範圍
   await live(page, quiet, { ...quiet, via: "relay", fetchedAt: "2026-12-27T09:40:00+08:00" }); await page.reload(); await expect(box).toContainText("抓取時間 09:40"); await expect(box).not.toContainText("過時");

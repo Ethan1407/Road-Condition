@@ -12,7 +12,7 @@ export function LiveRoads({ now, live, items, day, selected, onSelect, roads, ga
       {roads && <><p className="muted">即時資料，未經人工確認。</p>
         {live === null ? <p className="muted">載入即時資料</p> : <>
           {live.roads.state === "unavailable" ? <p className="warn" role="status">省道即時封閉：目前無法取得，不代表沒有封閉。請查 <a href="https://168.thb.gov.tw/" target="_blank" rel="noopener noreferrer">公路局路況</a>。</p>
-            : <>{!items.some((i) => !OTHER.test(i.id)) && <p>省道：沒有發布中的封閉。</p>}{list(false)}<p className="muted">省道資料時間 {at(live.roads)}</p></>}
+            : <>{!items.some((i) => !OTHER.test(i.id)) && <p>省道：沒有發布中的封閉。</p>}{list(false)}<p className="muted">{live.roads.fetchedAt && `檢查時間 ${at({ dataAt: live.roads.fetchedAt })}，`}最新示警時間 {at(live.roads)}</p></>}
           {live.radio.state === "unavailable" ? <p className="warn" role="status">警廣坍方與道路中斷通報：目前無法取得，不代表沒有坍方。</p>
             : <>{live.radio.via === "tdx" && <p className="warn" role="status">警廣目前無法取得，改用 TDX 的省道通報，沒有包含市區和縣道。</p>}
               {isAging(live.radio, now) && <p className="warn" role="status">資料可能已過時，這是 {at({ dataAt: live.radio.fetchedAt! })} 抓取的內容。</p>}

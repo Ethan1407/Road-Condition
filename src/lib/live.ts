@@ -19,7 +19,7 @@ export function countyIn(text: string): CountyCode | null { const t = text.repla
 type Draft = Omit<LiveItem, "kind" | "point" | "end"> & { end: string; cap: string };
 /** 每處封閉只留最新一則；取消、過期、測試和汽車專用道路不收。格式看不懂就丟出錯誤，不能當成沒有封閉 */
 export function readFeed(raw: unknown, now: number, /** 連已結束和取消的也要，記錄用 */ past = false): { dataAt: string; items: Draft[] } {
-  const f = feed.parse(raw), at = ms(f.updated); if (Number.isNaN(at) || now - at > LIVE.staleMs) throw new Error("資料過舊");
+  const f = feed.parse(raw), at = ms(f.updated); if (Number.isNaN(at) || now - at > LIVE.quietMs) throw new Error("資料過舊：超過 24 小時沒有任何示警");
   const all = f.entry === undefined ? [] : Array.isArray(f.entry) ? f.entry : [f.entry], roads = all.filter((e) => (e as { category?: { "@term"?: unknown } })?.category?.["@term"] === "道路封閉").map((e) => one.parse(e)).filter((e) => e.status === "Actual");
   const latest = new Map<string, z.infer<typeof one>>(); for (const e of roads) { const k = /_(\d+)_\d+_\d{14}$/.exec(e.id)?.[1] ?? e.id, old = latest.get(k); if (!old || ms(e.updated) > ms(old.updated)) latest.set(k, e); }
   const items = [...latest].flatMap(([k, e]): Draft[] => {
@@ -36,6 +36,11 @@ export function readCap(xml: string): { point: [number, number] | null; kind: st
   return { kind, point: point && point[0] > 118 && point[0] < 123 && point[1] > 21 && point[1] < 27 ? point : null };
 }
 
+/** 失敗原因，只寫進伺服器紀錄 */
+export function reason(e: unknown): string {
+  if (!(e instanceof Error)) return "不明"; if (e.name === "TimeoutError" || e.name === "AbortError") return "逾時";
+  return e instanceof SyntaxError ? "格式不是 JSON" : e instanceof z.ZodError ? `格式改了：${e.issues.slice(0, 3).map((i) => i.path.join(".") || "整份").join("、")}` : `${e.message}${e.cause instanceof Error ? `（${e.cause.message}）` : ""}`.slice(0, 200);
+}
 type Get = (url: string) => Promise<string>;
 /** 不管多少人看，成功後 5 分鐘、失敗後 1 分鐘內都用同一份結果 */
 export function shared(load: () => Promise<Live>, clock: () => number = Date.now) {
@@ -48,12 +53,12 @@ export function liveSource(get: Get, clock: () => number = Date.now, wait: (ms: 
   const load = async (): Promise<Live> => {
     try {
       // 來源偶爾會回不完整的內容，隔 3 秒再試一次
-      const read = async () => readFeed(JSON.parse(await get(LIVE.feed)), clock()), { dataAt, items } = await read().catch(async () => { await wait(LIVE.gapMs); return read(); }), missing = items.filter((i) => i.cap && !caps.has(i.cap));
+      const read = async () => { const raw = await get(LIVE.feed), at = clock(); return { ...readFeed(JSON.parse(raw), at), fetchedAt: toIso(at) }; }, { dataAt, fetchedAt, items } = await read().catch(async () => { await wait(LIVE.gapMs); return read(); }), missing = items.filter((i) => i.cap && !caps.has(i.cap));
       // 位置是次要的：一次最多補 2 筆，其餘先只列在清單，下次再補
       for (const i of missing.slice(0, LIVE.details)) { try { await wait(LIVE.gapMs); caps.set(i.cap, readCap(await get(i.cap))); } catch { break; } }
       if (caps.size > 500) for (const k of [...caps.keys()].slice(0, 250)) caps.delete(k);
-      return { state: "ok", dataAt, items: items.map(({ cap, ...i }) => { const c = caps.get(cap), at = c?.point ? countyAt(c.point, 300) : null; return { ...i, kind: c?.kind ?? "", point: at ? c!.point : null, county: i.county ?? at }; }) };
-    } catch { return { state: "unavailable" }; }
+      return { state: "ok", dataAt, fetchedAt, items: items.map(({ cap, ...i }) => { const c = caps.get(cap), at = c?.point ? countyAt(c.point, 300) : null; return { ...i, kind: c?.kind ?? "", point: at ? c!.point : null, county: i.county ?? at }; }) };
+    } catch (e) { console.error(`省道即時封閉抓取失敗：${reason(e)}`); return { state: "unavailable" }; }
   };
   return shared(load, clock);
 }

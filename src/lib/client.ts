@@ -4,7 +4,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import type { Checked } from "./checked.ts";
 import { REGION_NAMES, type Region } from "./counties.ts";
 import type { DataIndex, EventRoads, EventSites } from "./dataset.ts";
-import { freshLive, LIVE, RADIO, type LiveAll } from "./live-types.ts";
+import { freshLive, freshRadio, LIVE, type LiveAll } from "./live-types.ts";
 import { indexPlaces, type PlaceFile, type PlaceIndex } from "./places.ts";
 import type { Closure, SportsEvent } from "./schema.ts";
 
@@ -69,7 +69,7 @@ export function useLive(on: boolean, now: number): LiveAll | null {
     const lost = () => set(NO_LIVE); window.addEventListener("offline", lost); window.addEventListener("online", load);
     load(); const t = setInterval(load, LIVE.keepMs); return () => { stop = true; clearInterval(t); window.removeEventListener("offline", lost); window.removeEventListener("online", load); };
   }, [on]);
-  return on && live ? { roads: freshLive(live.roads, now), radio: freshLive(live.radio, now, RADIO.staleMs) } : null;
+  return on && live ? { roads: freshLive(live.roads, now), radio: freshRadio(live.radio, now) } : null;
 }
 
 /** 上次成功檢查機關公告的時間。讀不到就是 null，畫面不寫 */
