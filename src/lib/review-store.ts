@@ -6,6 +6,7 @@ import { z } from "zod";
 import { loadDataset, split, type DataIndex } from "./dataset.ts";
 import { draftSchema, inspect, newDraft, toClosure, toDraft, type DraftFile } from "./draft.ts";
 import { eventDraftSchema, inspectEvent, type CollectStatus, type EventDraft } from "./event-draft.ts";
+import { findDuplicates, type Duplicate } from "./duplicates.ts";
 import { mergeStatus, type LocalStatus, type TdxStatus } from "./closure-status.ts";
 import type { MissingStatus } from "./missing.ts";
 import type { PbsStatus } from "./pbs-status.ts";
@@ -25,6 +26,8 @@ export type ReviewList = {
   status: CollectStatus | null; closureStatus: ClosureStatus | null; pbs: PbsStatus | null; /** 自動重查缺資料活動的結果 */ missing: MissingStatus | null; /** 使用者的電腦自己抓的來源 */ local: LocalStatus | null; now: number;
   /** 已經自動公開、標成「未確認」的封路編號 */
   unverified: string[];
+  /** 可能重複的已核准封路 */
+  duplicates: Duplicate[];
   /** 格式有問題、無法打開的檔案 */
   broken: string[];
 };
@@ -70,10 +73,11 @@ export class ReviewStore {
 
   list(): ReviewList {
     const broken: string[] = [], events = this.all("events", eventSchema, broken).map((x) => x.value), eventDrafts = this.all("drafts/events", eventDraftSchema, broken).map(({ value, rev }) => ({ rev, file: value }));
+    const approved = this.all("closures", closureSchema, broken).map((x) => x.value);
     return {
-      today: today(this.now()), practice: false,
+      today: today(this.now()), practice: false, duplicates: findDuplicates(approved),
       drafts: this.all("drafts/closures", draftSchema, broken).map(({ value, rev }) => ({ rev, file: value })),
-      approved: this.all("closures", closureSchema, broken).map((x) => x.value), rejected: this.all("rejected/closures", rejectedSchema, broken).map((x) => x.value),
+      approved, rejected: this.all("rejected/closures", rejectedSchema, broken).map((x) => x.value),
       events: [...events, ...eventDrafts.map((d) => d.file.event)].sort((a, b) => a.startDate.localeCompare(b.startDate)).map((e) => ({ id: e.id, name: e.name, startDate: e.startDate })),
       eventDrafts, approvedEvents: events, rejectedEvents: this.all("rejected/events", rejectedEventSchema, broken).map((x) => x.value), status: this.status("events"), closureStatus: mergeStatus(this.status("closures"), this.status("closures-local"), this.status<TdxStatus>("tdx")), local: this.status("closures-local"), pbs: this.status("pbs"), missing: this.status("missing"), now: this.now(), unverified: this.all("unverified", closureSchema, broken).map((x) => x.value.id), broken,
     };
@@ -113,6 +117,11 @@ export class ReviewStore {
     const by = this.list().approved.find((c) => c.supersedes?.includes(id));
     if (by) throw new ReviewError(`這筆已經被「${by.title}」取代，請先修改那一筆`);
     this.toDrafts(this.file("closures", id), id, (v) => toDraft(closureSchema.parse(v)));
+  }
+  /** 確認過是不同的管制，之後不再提醒 */
+  notDuplicate(id: string, other: string) {
+    const file = this.file("closures", id); if (!fs.existsSync(file) || !fs.existsSync(this.file("closures", other)) || id === other) throw new ReviewError("找不到這筆資料，請重新整理");
+    const c = closureSchema.parse(JSON.parse(fs.readFileSync(file, "utf8"))); this.write(file, { ...c, notDuplicates: [...new Set([...(c.notDuplicates ?? []), other])] });
   }
   private status<T>(name: string): T | null { try { return JSON.parse(fs.readFileSync(path.join(this.root, "status", `${name}.json`), "utf8")) as T; } catch { return null; } }
 

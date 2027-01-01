@@ -1,5 +1,5 @@
 // 「關於」頁的來源列表：同一個機關或網站合併成一列。只在建置時使用。
-import type { SourceGroup, SourceRow } from "./source-types.ts";
+import { REFERENCE, type SourceGroup, type SourceRow } from "./source-types.ts";
 
 type Info = [name: string, group: SourceGroup];
 const SITES: Record<string, Info> = {
@@ -20,8 +20,6 @@ const SITES: Record<string, Info> = {
   "n.yam.com": ["蕃新聞", "other"], "travel.yam.com": ["輕旅行", "other"], "mypeoplevol.com": ["民眾新聞網", "other"], "tw.news.yahoo.com": ["Yahoo 新聞", "other"], "hk.sports.yahoo.com": ["Yahoo 新聞", "other"], "scooptw.com": ["臺灣郵報", "other"], "peoplenews.tw": ["民報", "other"], "lifenews.com.tw": ["民生電子報", "other"],
   "contentplatform.info": ["報新聞", "other"], "ksnews.com.tw": ["更生新聞網", "other"], "taiwanreports.com": ["taiwanreports", "other"], "gnn.gamer.com.tw": ["巴哈姆特", "other"], "goutplay.com": ["走趣玩", "other"], "yololab.net": ["YOLO LAB", "other"],
 };
-/** 查證用的法條和行事曆，不是封路或活動的來源 */
-const REFERENCE = /處罰條例|安全規則|行政程序法|辦公日曆/;
 const ORDER: SourceGroup[] = ["gov", "organizer", "other"];
 
 function site(name: string, url: string): Info {

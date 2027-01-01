@@ -12,7 +12,7 @@ test("會遇到：里程、時間、原因和來源都有", async ({ page }) => 
   await when(page, "2026-12-01", "07:00"); await real(page, "test-yuanshan");
   const c = page.locator(".conflict.hit"); await expect(c).toHaveCount(1);
   await expect(c).toContainText("圓山觀景台"); await expect(c).toContainText(/第 4\.5 到 6\.3 公里/); await expect(c).toContainText("你大約 07:12"); await expect(c).toContainText("12/2 18:00");
-  await expect(c.getByRole("link", { name: /原始公告/ }).first()).toHaveAttribute("rel", /noopener/);
+  await expect(c.locator(".sources-of a").first()).toHaveAttribute("rel", /noopener/);
   await when(page, "2026-12-03", "07:00"); await expect(page.locator(".none")).toHaveText("目前沒有查到已公告的封路");
   await expect(page.locator(".outcome")).toContainText("封路資料更新"); await expect(page.locator("body")).not.toContainText(/暢通|安全/);
 });
@@ -25,10 +25,13 @@ test("請確認：去回分成兩組，改出發時間後部分變成時間錯�
 });
 test("點清單或地圖標記會移動地圖，可用鍵盤操作", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 }); await when(page, "2027-01-23", "06:00"); await real(page, "test-riverside"); await mapReady(page);
-  await page.waitForTimeout(1200); const m = page.locator(".marker").first(), before = (await m.boundingBox())!;
+  const m = page.locator(".marker").first();
+  /** 等地圖停下來再量，電腦忙的時候固定秒數會量到一半 */
+  const still = async () => { let last = "", now = JSON.stringify(await m.boundingBox()); do { last = now; await page.waitForTimeout(400); now = JSON.stringify(await m.boundingBox()); } while (last !== now); return JSON.parse(now) as { x: number; y: number }; };
+  await page.waitForTimeout(1200); const before = await still();
   await page.locator(".conflict summary").first().focus(); await page.keyboard.press("Enter");
   await page.locator(".legs button").first().focus(); await page.keyboard.press("Enter"); await page.waitForTimeout(1500);
-  const after = (await m.boundingBox())!; expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeGreaterThan(50);
+  const after = await still(); expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeGreaterThan(50);
   await page.locator(".legend").waitFor(); await m.click(); await expect(page.locator("#conflict-1")).toBeInViewport();
 });
 test("GPX 不離開瀏覽器：沒有上傳、網址和儲存空間都沒有路線", async ({ page }) => {
@@ -116,7 +119,7 @@ test("底圖圖磚卡住時，路線和封路標記照樣顯示", async ({ page 
   await page.goto("/?date=2026-12-20"); await mapReady(page);
 });
 test("範例路線：不用檔案也能看結果，列出經過縣市和資料完整程度", async ({ page }) => {
-  await page.getByRole("button", { name: /看範例路線/ }).click(); await expect(page.locator(".file")).toContainText("範例：仰德大道到新北投"); const c = page.locator(".route-counties"); await expect(c).toContainText(/臺北市 1\d\.\d 公里/); await expect(c).toContainText("完整收集");
+  await page.getByRole("button", { name: /看範例路線/ }).click(); await expect(page.locator(".file")).toContainText("範例：仰德大道到新北投"); const c = page.locator(".route-counties"); await expect(c).toContainText(/臺北市 1\d\.\d 公里/); await expect(c).toContainText("每天檢查");
 });
 test("找最好的出發時間：預設這個週末每 30 分，點一格就套用，和單獨檢查的結果一致", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 }); await real(page, "test-riverside"); await page.locator(".finder > summary").click(); const cells = page.locator(".cells td button"); await expect(cells).toHaveCount(26); await expect(page.locator(".top3 li")).toHaveCount(3); await expect(page.locator(".best")).not.toContainText(/安全|暢通|保證/);

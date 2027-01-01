@@ -67,6 +67,7 @@ function check(closures: Closure[], events: SportsEvent[], errors: string[], all
   }
   for (const c of closures) {
     for (const s of c.supersedes ?? []) if (!cid.has(s) || s === c.id) errors.push(`${c.id}：找不到被取代的公告 ${s}`);
+    for (const a of c.aliases ?? []) { if (cid.has(a)) errors.push(`${c.id}：別名 ${a} 還有另一筆資料`); if (closures.some((x) => x !== c && x.aliases?.includes(a) && !x.supersedes?.includes(c.id) && !c.supersedes?.includes(x.id))) errors.push(`${c.id}：別名 ${a} 用了兩次`); }
   }
   for (const e of events) {
     for (const a of e.aliases ?? []) if (eid.has(a)) errors.push(`${e.id}：別名 ${a} 還有另一筆資料`);

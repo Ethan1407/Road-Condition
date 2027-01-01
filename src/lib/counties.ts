@@ -35,5 +35,5 @@ export const COUNTY_BOUNDS: Record<CountyCode, [number, number, number, number]>
   chiayi: [120.08, 23.216, 120.955, 23.638], tainan: [120.026, 22.887, 120.657, 23.413], kaohsiung: [120.173, 22.46, 121.049, 23.472], pingtung: [120.394, 21.896, 120.905, 22.885],
   yilan: [121.316, 24.31, 121.965, 25.002], hualien: [120.987, 23.098, 121.774, 24.371], taitung: [120.742, 22.25, 121.62, 23.443], penghu: [119.31, 23.18, 119.73, 23.8], kinmen: [118.21, 24.38, 118.5, 24.54], lienchiang: [119.9, 25.93, 120.52, 26.39],
 };
-/** 全台主要範圍（本島） */
-export const TAIWAN_BOUNDS: [[number, number], [number, number]] = [[119.95, 21.85], [122.05, 25.35]];
+/** 全台主要範圍：只貼著本島，不含外島。外島有封路時地圖邊緣另外有按鈕 */
+export const TAIWAN_BOUNDS: [[number, number], [number, number]] = [[120.03, 21.89], [122.01, 25.3]];

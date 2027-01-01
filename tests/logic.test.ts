@@ -29,12 +29,16 @@ describe("台北日期", () => {
     expect(windowText({ start: "2027-01-01T08:00:00+08:00", end: "2027-01-02T09:00:00+08:00" }, "2027-01-01")).toBe("1/1 08:00 到 1/2 09:00"); // 超過 24 小時不算跨夜
     expect(datedWindow({ start: "2026-03-01T08:00:00+08:00", end: "2027-06-30T17:00:00+08:00" })).toBe("2026/3/1 08:00 到 2027/6/30 17:00");
   });
-  it("多個時段不寫成一整段，先列正在進行或最近的", () => {
+  it("兩個時段都列出；三個以上先寫正在封閉或最近的一個，不寫成一整段", () => {
     const at = (d: string) => ({ start: `${d}T13:00:00+08:00`, end: `${d}T18:00:00+08:00` }), c = closure({ windows: [at("2026-12-25"), at("2026-12-28"), at("2027-01-01")] }), now = Date.parse("2026-12-28T15:00:00+08:00");
     expect(closureWhen(activeBetween([c], Date.parse("2026-12-25T00:00:00+08:00"), "2027-01-05")[0]!, null)).toBe("12/25 13:00–18:00，另有 2 個時段");
-    expect(closureWhen(activeBetween([c], now, "2027-01-05")[0]!, null, now)).toBe("12/28 13:00–18:00，另有 1 個時段");
-    const s = c.segments[0]!, two = closure({ segments: [s, { ...s, name: "晚開放", windows: [{ start: "2026-12-31T06:00:00+08:00", end: "2026-12-31T08:00:00+08:00" }] }] });
-    expect(closureWhen(activeOn([two], "2026-12-31")[0]!, "2026-12-31", Date.parse("2026-12-31T09:00:00+08:00"))).toBe("22:00 到隔天 03:00，另有 1 個時段");
+    expect(closureWhen(activeBetween([c], now, "2027-01-05")[0]!, null, now)).toBe("12/28 13:00–18:00、1/1 13:00–18:00");
+  });
+  it("各路段時間不同時附上路段名稱；影響最長的先寫，正在封閉的優先", () => {
+    const s = closure().segments[0]!, seg = (name: string, km: number, a: string, b: string) => ({ ...s, name, geometry: { type: "LineString" as const, coordinates: [[121.5, 25], [121.5 + km / 100, 25]] as [number, number][] }, windows: [{ start: `2027-01-01T${a}:00+08:00`, end: `2027-01-01T${b}:00+08:00` }] });
+    const two = [seg("市府路（松高路口）", 0.1, "00:00", "14:30"), seg("仁愛路四段（甲路至乙路）", 2, "05:00", "07:30"), seg("仁愛路三段", 1, "05:00", "07:30")], when = (segments: typeof two, at = 0) => closureWhen(activeOn([closure({ segments })], "2027-01-01")[0]!, "2027-01-01", at);
+    expect(when(two)).toBe("05:00–07:30 仁愛路四段等；00:00–14:30 市府路");
+    const three = [...two, seg("基隆路", 5, "10:00", "11:00")]; expect(when(three)).toBe("10:00–11:00，另有 2 個時段"); expect(when(three, Date.parse("2027-01-01T02:00:00+08:00"))).toBe("00:00–14:30，另有 2 個時段"); expect(when(three, Date.parse("2027-01-01T12:00:00+08:00"))).toBe("00:00–14:30，另有 2 個時段");
   });
 });
 
@@ -73,11 +77,7 @@ describe("當天有效的封路", () => {
     expect(activeOn([old, next], "2026-12-31").map((a) => a.closure.id)).toEqual(["test-new"]);
     expect(activeOn([closure({ status: "cancelled" })], "2026-12-31")).toHaveLength(0);
   });
-  it("種類篩選與線條樣式", () => {
-    expect(activeOn([closure()], "2026-12-31", null, ["riverside"])).toHaveLength(0);
-    const style = (o: Parameters<typeof closure>[0]) => activeOn([closure(o)], "2026-12-31")[0]!.segments[0]!.style;
-    expect(style({})).toBe("full"); expect(style({ severity: "partial" })).toBe("partial"); expect(style({ status: "estimated", basis: "organizer" })).toBe("estimated"); expect(style({ verification: "live" })).toBe("live");
-  });
+  it("種類篩選", () => expect(activeOn([closure()], "2026-12-31", null, ["riverside"])).toHaveLength(0));
   it("跨月的封路放進每個月", () => expect(monthsOf(closure()).months).toEqual(["2026-12", "2027-01"]));
 });
 

@@ -7,16 +7,18 @@ import { CHECK } from "../lib/check-config.ts";
 import { liveNear } from "../lib/check-live.ts";
 import { shareText } from "../lib/check-share.ts";
 import { loadClosures, loadEvents, loadIndex, useLive, useLoad, useNow } from "../lib/client.ts";
-import { ACCESS_TEXT } from "../lib/closures.ts";
+import { accessText } from "../lib/closures.ts";
 import { HISTORY_START } from "../lib/config.ts";
 import { COUNTIES, regionOf, type CountyCode } from "../lib/counties.ts";
 import { LEVEL_NAME, LEVEL_TEXT, levelOf } from "../lib/coverage-levels.ts";
 import { isAging, liveOn } from "../lib/live-types.ts";
 import type { LngLat } from "../lib/gpx.ts";
+import { rideOfSegment, worst, type Ride } from "../lib/ride.ts";
 import { pastFor } from "../lib/past.ts";
 import { addDays, isDate, isoDate, longDate, shortDate, toIso, today as todayOf, windowText } from "../lib/time.ts";
 import type { GroupView, RouteInfo } from "../workers/check.worker.ts";
 import { BestStart } from "./BestStart.tsx";
+import { Sources } from "./ClosureItem.tsx";
 import { ShareButton } from "./ShareButton.tsx";
 
 const RouteMap = dynamic(() => import("./RouteMap.tsx").then((m) => m.RouteMap), { ssr: false, loading: () => <div className="map"><p className="map-problem">地圖載入中</p></div> });
@@ -118,7 +120,9 @@ function Results({ client, info, now, today, date, time, onPick, start, speedKmh
   const [focus, setFocus] = useState<{ lines: LngLat[][]; from: GroupView[] } | null>(null);
   const look = (lines: LngLat[][]) => setFocus({ lines, from: groups });
   const list = useRef<HTMLDivElement>(null), [finder, setFinder] = useState(false);
-  const byId = new Map(closures?.map((c) => [c.id, c]));
+  const byId = useMemo(() => new Map(closures?.map((c) => [c.id, c])), [closures]);
+  /** 每一組的顏色：經過的路段裡最嚴重的結論 */
+  const rides = useMemo(() => shown.map((g): Ride => { const c = byId.get(g.closureId); return c ? worst(g.items.map((e) => rideOfSegment({ bicycleAccess: c.segments[e.segmentIndex]!.bicycleAccess ?? c.bicycleAccess }))) : "unknown"; }), [shown, byId]);
   const isToday = date === today, live = useLive(isToday, now), nearby = useMemo(() => (live ? liveNear(info.pieces, liveOn([live.roads, live.radio].flatMap((l) => (l.state === "ok" ? l.items : [])), date, null, now)) : []), [live, info, date, now]), gone = live && [live.roads, live.radio].some((l) => l.state === "unavailable"), aging = !!live && isAging(live.radio, now);
   const weak = info.counties.filter((c) => levelOf(c.code) !== "full").map((c) => COUNTIES[c.code as CountyCode]), incomplete = weak.length ? `${weak.join("、")}的封路資料不完整，可能有封路沒有算進來。` : null;
   const text = shareText({ date, time, groups, closures: closures ?? [], updatedAt: index.state === "ready" ? index.data.updatedAt : null });
@@ -128,17 +132,17 @@ function Results({ client, info, now, today, date, time, onPick, start, speedKmh
     const one = g.items.length === 1 ? g.items[0]! : null, approximate = g.items.some((e) => c.segments[e.segmentIndex]!.extent === "approximate");
     return (
       <li key={`${g.closureId}-${g.result}-${g.fromM}`} className={`conflict ${g.result}`} id={n === null ? undefined : `conflict-${n}`}>
-        <h3><button type="button" onClick={() => look(g.lines)}><span className="line1">{n !== null && <span className={`no ${g.result}`}>{n}</span>}<b>{RESULT[g.result]}</b> {span(g)}</span><span className="title">{c.title}</span></button></h3>
+        <h3><button type="button" onClick={() => look(g.lines)}><span className="line1">{n !== null && <span className={`no ${g.result} ${rides[n - 1]}`}>{n}</span>}<b>{RESULT[g.result]}</b> {span(g)}</span><span className="title">{c.title}</span></button></h3>
         <p>你大約 {between(g, date)} 經過{one ? `，封閉 ${one.windows.map((w) => windowText(w, date)).join("、")}` : `，共 ${g.items.length} 個路段`}</p>
         {one && <p>{c.segments[one.segmentIndex]!.name}：{KIND[one.kind]}</p>}
-        {g.result === "hit" && <p>{[...new Set(g.items.map((e) => ACCESS_TEXT[c.segments[e.segmentIndex]!.bicycleAccess ?? c.bicycleAccess]))].join("、")}</p>}
+        {g.result === "hit" && <p>{[...new Set(g.items.map((e) => accessText(c, c.segments[e.segmentIndex]!.bicycleAccess ?? c.bicycleAccess)))].join("、")}</p>}
         {g.reasons.length > 0 && <ul className="why">{g.reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
         {approximate && <p className="muted">部分位置是概略範圍，實際可能較短。</p>}
         {!one && <details><summary>各路段</summary><ul className="legs">{g.items.map((e, i) => <li key={e.fromM + "-" + e.segmentIndex}>
           <button type="button" onClick={() => look([g.lines[i]!])}>{span(e)}　{c.segments[e.segmentIndex]!.name}</button>
           <span>{clockOn(e.passFrom, date)} 經過，封閉 {e.windows.map((w) => windowText(w, date)).join("、")}</span>
           {[e.kind === "along" ? "" : KIND[e.kind], ...e.reasons.filter((r) => !g.reasons.includes(r))].filter(Boolean).map((r) => <small key={r}>{r}</small>)}</li>)}</ul></details>}
-        <p className="links">{c.sources.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer">原始公告：{s.name}</a>)}</p>
+        <Sources list={c.sources} />
       </li>
     );
   };
@@ -148,7 +152,7 @@ function Results({ client, info, now, today, date, time, onPick, start, speedKmh
   return (
     <div className="check-page" {...drop}>
       <h1 className="sr">路線檢查</h1>
-      <div className="map-area"><RouteMap route={info} shown={shown} focus={focus?.from === groups ? focus : null} onSelect={(i) => { look(shown[i]!.lines); const el = document.getElementById(`conflict-${i + 1}`), box = list.current; if (el && box) box.scrollTo({ top: el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 8 }); }} /></div>
+      <div className="map-area"><RouteMap route={info} shown={shown} rides={rides} focus={focus?.from === groups ? focus : null} onSelect={(i) => { look(shown[i]!.lines); const el = document.getElementById(`conflict-${i + 1}`), box = list.current; if (el && box) box.scrollTo({ top: el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 8 }); }} /></div>
       <div className="check-panel" ref={list}>
         <section className="setup" aria-label="路線和出發時間">{header}</section>
         <section className="outcome" aria-label="檢查結果">

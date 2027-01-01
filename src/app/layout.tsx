@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { OPEN_GRAPH, SITE_NAME, SITE_URL } from "../lib/config.ts";
 import { publishedIndex } from "../lib/published.ts";
+import { rideCss } from "../lib/ride.ts";
 import { THEME_SCRIPT } from "../lib/theme-script.ts";
 import { Nav } from "../components/Nav.tsx";
 import { Pwa } from "../components/Pwa.tsx";
@@ -17,7 +18,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-Hant-TW" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /></head>
+      <head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /><style dangerouslySetInnerHTML={{ __html: rideCss() }} /></head>
       <body>
         <a className="skip" href="#main">跳到主要內容</a>
         <Nav />

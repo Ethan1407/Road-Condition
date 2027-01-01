@@ -126,3 +126,8 @@ test("外站、假 Host、非 JSON 的寫入都被拒絕", async () => {
   expect(await send({ host, "content-type": json })).toBe(403);
   expect(await send({ host, origin: "http://localhost:3107", "content-type": "text/plain" })).toBe(403);
 });
+test("可能重複的封路會提醒，確認不是重複後就不再出現", async ({ page, request }) => {
+  const a = await seed(request, "重複檢查練習路跑"), b = await seed(request, "116年重複檢查練習路跑"); await approve(request, a); await approve(request, b);
+  await page.goto("/review"); const row = page.locator(".twins li", { hasText: "重複檢查練習路跑" }); await expect(row).toHaveCount(1);
+  await row.getByRole("button", { name: "已確認不是重複" }).click(); await expect(page.locator(".okay")).toContainText("已標成不是重複"); await expect(row).toHaveCount(0);
+});

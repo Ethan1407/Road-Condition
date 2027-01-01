@@ -220,7 +220,7 @@ function doubts({ closure: c, segment: s }: Target, p: Place): string[] {
   else if (p.kind === "along" && (s.level === "elevated" || s.level === "tunnel")) r.push(s.level === "elevated" ? "封閉的是高架道路，你可能走下方的平面道路" : "封閉的是隧道，你可能走上方的道路");
   if (c.status === "estimated") r.push(c.basis === "organizer" ? "主辦單位公布，尚無政府公告" : "依賽事路線推測，尚未正式公告");
   if (c.verification === "unverified") r.push("這筆封路尚未審核");
-  if (access === "unknown") r.push("公告沒寫自行車能否通行，建議改道");
+  if (access === "unknown") r.push(c.status === "estimated" ? "還沒公告自行車能否通行" : "公告沒寫自行車能否通行，建議改道");
   if (access === "open") r.push("公告說自行車可以通行，但現場可能有管制");
   if (s.direction === "unknown" && severity !== "full" && p.kind === "along") r.push("公告沒有說明封閉哪個方向");
   return r;

@@ -34,15 +34,8 @@ export function windowsOn(c: Closure, seg: Segment, day: string): Window[] {
 }
 const at = (day: string, t: string) => { const [h, m] = t.split(":").map(Number); return atMinutes(day, h! * 60 + m!); };
 
-export type Style = "full" | "partial" | "estimated" | "live";
-export type ActiveSegment = { index: number; segment: Segment; windows: Window[]; style: Style; severity: Closure["severity"]; bicycleAccess: Closure["bicycleAccess"] };
+export type ActiveSegment = { index: number; segment: Segment; windows: Window[]; severity: Closure["severity"]; bicycleAccess: Closure["bicycleAccess"] };
 export type ActiveClosure = { closure: Closure; segments: ActiveSegment[] };
-
-export function styleOf(c: Closure, severity: Closure["severity"]): Style {
-  if (c.verification === "live") return "live";
-  if (c.status === "estimated") return "estimated";
-  return severity === "full" ? "full" : "partial";
-}
 
 function collect(closures: Closure[], categories: Category[], windowsFor: (c: Closure, s: Segment) => Window[]): ActiveClosure[] {
   const replaced = new Set(closures.filter((c) => c.status !== "cancelled").flatMap((c) => c.supersedes ?? []));
@@ -52,7 +45,7 @@ function collect(closures: Closure[], categories: Category[], windowsFor: (c: Cl
     if (categories.length && !categories.includes(closure.category)) continue;
     const segments = closure.segments.flatMap((segment, index) => {
       const windows = windowsFor(closure, segment), severity = segment.severity ?? closure.severity;
-      return windows.length ? [{ index, segment, windows, severity, bicycleAccess: segment.bicycleAccess ?? closure.bicycleAccess, style: styleOf(closure, severity) }] : [];
+      return windows.length ? [{ index, segment, windows, severity, bicycleAccess: segment.bicycleAccess ?? closure.bicycleAccess }] : [];
     });
     if (segments.length) out.push({ closure, segments });
   }
@@ -82,6 +75,8 @@ export function activeBetween(closures: Closure[], now: number, to: string, cate
   });
 }
 
+/** 還沒結束的封路，包含還沒開始的 */
+export const unfinished = (closures: Closure[], now: number): Closure[] => closures.filter((c) => { const t = allTimes(c); return c.status !== "cancelled" && (t.windows.some((w) => ms(w.end) > now) || t.rules.some((r) => !r.until || ms(`${r.until}T24:00:00+08:00`) > now)); });
 /** 去除重複後的時段 */
 export function distinctWindows(a: ActiveClosure): Window[] {
   const seen = new Map<string, Window>();
@@ -99,20 +94,23 @@ export function monthsOf(c: Closure): { months: string[]; openFrom: string | nul
   return { months: [...months].sort(), openFrom: rules.filter((r) => !r.until).map((r) => r.from.slice(0, 7)).sort()[0] ?? null };
 }
 
-export const STATUS_TEXT = (c: Closure, style: Style): string => {
-  if (style === "live") return "即時資料，未經人工確認";
-  if (style === "estimated") return c.basis === "organizer" ? "主辦單位公布，尚無政府公告" : "依賽事路線推測，尚未正式公告";
-  return style === "full" ? "已公告，全線封閉" : "已公告，部分管制";
-};
-export const ACCESS_TEXT = { closed: "不能騎", walk: "只能牽行", open: "可以騎", unknown: "公告沒寫自行車能否通行，建議改道" } as const;
+type Basis = Pick<Closure, "status" | "basis" | "verification">;
+/** 清單收合時的公告狀態。不寫管制程度，才不會和前面的「不能騎」互相矛盾 */
+export const statusText = (c: Basis): string => (c.verification === "unverified" ? "未確認" : c.status !== "estimated" ? "已公告" : c.basis === "organizer" ? "主辦單位公布" : "依路線推測");
+/** 展開後的完整說法 */
+export const statusDetail = (c: Basis): string => (c.verification === "unverified" ? "未確認，這裡還沒審核。" : "") + (c.status !== "estimated" ? "政府已公告" : c.basis === "organizer" ? "主辦單位公布，尚無政府公告" : "依賽事路線推測，尚未正式公告");
+export const ACCESS_TEXT = { closed: "不能騎", walk: "只能牽行", open: "可以騎", unknown: "公告沒寫" } as const;
 export type Access = keyof typeof ACCESS_TEXT;
+/** 推測的封路還沒有公告，不能說「公告沒寫」 */
+export const accessText = (c: Pick<Closure, "status">, a: Access): string => (a === "unknown" && c.status === "estimated" ? "還沒公告" : ACCESS_TEXT[a]);
+/** 不知道能不能騎時的說明 */
+export const unknownNote = (c: Basis): string => (c.status !== "estimated" ? "公告沒寫自行車能否通行，建議改道。" : c.basis === "organizer" ? "主辦單位公布了封路，但沒寫自行車能否通行。政府正式公告後會更新。" : "目前只有賽事路線，正式管制公布後會更新。");
 export const cannotRide = (a: Access) => a === "closed" || a === "walk";
-/** 清單最先寫出的結論。各路段不同時，以不能騎的為準 */
-export function verdict(a: ActiveClosure): { kind: Access; text: string } {
-  const all = new Set(a.segments.map((s) => s.bicycleAccess)), only = all.size === 1 ? [...all][0]! : null;
-  if (only) return { kind: only, text: only === "unknown" ? "公告沒寫" : ACCESS_TEXT[only] };
-  if (all.has("closed")) return { kind: "closed", text: "部分路段不能騎" };
-  return all.has("walk") ? { kind: "walk", text: "部分路段只能牽行" } : { kind: "unknown", text: "部分路段公告沒寫" };
+/** 清單最先寫出的結論。各路段不同時，以不能騎的為準，part 是 true */
+export type Verdict = { kind: Access; text: string; part: boolean };
+export function verdict(a: ActiveClosure): Verdict {
+  const all = new Set(a.segments.map((s) => s.bicycleAccess)), kind: Access = all.has("closed") ? "closed" : all.has("walk") ? "walk" : all.has("unknown") ? "unknown" : "open", part = all.size > 1;
+  return { kind, text: (part ? "部分路段" : "") + accessText(a.closure, kind), part };
 }
 
 export type Tier = "now" | "later" | "unclear" | "other" | "over";

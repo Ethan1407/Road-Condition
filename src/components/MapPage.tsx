@@ -15,14 +15,15 @@ import type { Closure } from "../lib/schema.ts";
 import { liveOn } from "../lib/live-types.ts";
 import { saved } from "../lib/saved.ts";
 import { addDays, atMinutes, clock, dayRange, isDate, longDate, shortDate, today as todayOf, weekdayName } from "../lib/time.ts";
+import { RIDE, RIDES } from "../lib/ride.ts";
 import { ClosureItem, Verdict } from "./ClosureItem.tsx";
+import { Sign } from "./Sign.tsx";
 import { LiveRoads } from "./LiveRoads.tsx";
 import { Logo } from "./Logo.tsx";
 import { PlaceSearch } from "./PlaceSearch.tsx";
 import { Updated } from "./Updated.tsx";
 
 const ClosureMap = dynamic(() => import("./ClosureMap.tsx").then((m) => m.ClosureMap), { ssr: false, loading: () => <div className="map"><p className="map-problem">地圖載入中</p></div> });
-const LEGEND = [["full", "全線封閉"], ["partial", "部分管制"], ["estimated", "推測，尚未正式公告"], ["unverified", "未確認"], ["live", "即時通報，大約位置"]] as const;
 const LAST_DAY = "2099-12-31", ALL: Bounds = [...TAIWAN_BOUNDS[0], ...TAIWAN_BOUNDS[1]];
 type Snap = "peek" | "half" | "full";
 const SNAPS: Snap[] = ["peek", "half", "full"], SHORT: Record<Range, string> = { week: "一週", month: "一個月", half: "半年" };
@@ -42,7 +43,7 @@ export function MapSkeleton({ first }: { first: FirstItem[] }) {
 }
 const FIRST_TEXT = "近期的封路，正在載入今天的清單";
 function FirstList({ first }: { first: FirstItem[] }) {
-  return <ul className="items">{first.map((i) => <li key={i.id} className="item"><h2><span className="t"><Verdict of={i.verdict} />{i.title}</span></h2><p className="when">{i.when}</p><p className="where">{i.where}</p><span className="status">{i.styles.map((s) => <i key={s} className={`ln ${s}`} aria-hidden="true" />)}{i.status}</span></li>)}</ul>;
+  return <ul className="items">{first.map((i) => <li key={i.id} className="item"><h2><span className="t"><Verdict ride={i.ride} text={i.verdict.text} /><span className="name">{i.title}</span></span></h2><p className="when">{i.when}</p><p className="where">{i.where}</p><span className="status">{i.status}</span></li>)}</ul>;
 }
 
 function Loaded({ now, today, first }: { now: number; today: string; first: FirstItem[] }) {
@@ -59,7 +60,7 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
   const regions = county ? [regionOf(county)] : REGION_NAMES, area = county ? COUNTY_BOUNDS[county] : ALL;
   const from = isToday ? now : dayRange(date)[0], end = until ?? date, where = county ?? "all", data = useLoad(`${date.slice(0, 7)}~${end.slice(0, 7)}@${regions.join()}`, () => loadClosures(date.slice(0, 7), end.slice(0, 7), regions)), index = useLoad("index", loadIndex);
   const [wide] = useState(() => !narrow());
-  const [open, setOpen] = useState(false), [custom, setCustom] = useState(false), [snap, setSnap] = useState<Snap>("half"), [place, setPlace] = useState<{ name: string; at: [number, number]; zoom: number } | null>(null), [locating, setLocating] = useState(""), center = useRef<(() => [number, number] | undefined) | null>(null);
+  const [open, setOpen] = useState(false), [more, setMore] = useState<"date" | "type" | null>(null), [snap, setSnap] = useState<Snap>("half"), [place, setPlace] = useState<{ name: string; at: [number, number]; zoom: number } | null>(null), [locating, setLocating] = useState(""), center = useRef<(() => [number, number] | undefined) | null>(null);
   const goTo = (p: Place) => setPlace({ name: p.name, at: p.at, zoom: PLACE_ZOOM[p.kind] ?? 16 });
   // 位置只用來移動地圖，不送出、不儲存
   const locate = () => {
@@ -72,13 +73,13 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
   // 所選日期之後才開始的封路：點開才載入後面的月份，已經列在上面的不重複
   const span = `${date}~${end}@${where}`, [openSpan, setOpenSpan] = useState(""), showLater = openSpan === span, afterEnd = dayRange(end)[1];
   const lastMonth = index.state === "ready" ? (index.data.lastMonth ?? end.slice(0, 7)) : end.slice(0, 7);
-  const more = useLoad(showLater ? `later${span}${lastMonth}` : "", () => (showLater ? loadClosures(end.slice(0, 7), lastMonth, regions) : Promise.resolve([])));
+  const future = useLoad(showLater ? `later${span}${lastMonth}` : "", () => (showLater ? loadClosures(end.slice(0, 7), lastMonth, regions) : Promise.resolve([])));
   const laterOf = (list: Closure[]) => { const shown = new Set(items.map((i) => i.closure.id)); return activeBetween(list.filter((c) => !county || c.city.includes(county)), afterEnd, LAST_DAY, cats).filter((i) => !shown.has(i.closure.id)); };
-  const hasLater = lastMonth > end.slice(0, 7) || laterOf(ours).length > 0, later = showLater && more.state === "ready" ? laterOf(more.data) : [];
+  const hasLater = lastMonth > end.slice(0, 7) || laterOf(ours).length > 0, later = showLater && future.state === "ready" ? laterOf(future.data) : [];
   const shown = later.length ? [...items, ...later] : items;
   const roads = !cats.length || cats.includes("mountain"), live = useLive(isToday, now);
   const alerts = isToday && roads && live ? liveOn([live.roads, live.radio].flatMap((l) => (l.state === "ok" ? l.items : [])), date, minute === null ? null : atMinutes(date, minute), now).filter((i) => !county || i.county === county || i.county === null) : [];
-  const eventId = params.get("event"), selected = params.get("id") ?? (eventId ? (items.find((i) => i.closure.eventId === eventId)?.closure.id ?? null) : null);
+  const eventId = params.get("event"), idRaw = params.get("id"), selected = idRaw ? (shown.find((i) => i.closure.aliases?.includes(idRaw))?.closure.id ?? idRaw) /* 合併掉的舊編號 */ : (eventId ? (items.find((i) => i.closure.eventId === eventId)?.closure.id ?? null) : null);
   // 縣市一起寫進網址，選到某一筆後重新整理才不會換掉
   const select = (id: string | null) => { set({ id, event: null, city: county ?? (cRaw === "all" ? "all" : null) }); if (id) setSnap((s) => (s === "peek" ? "half" : s)); };
   const clear = { id: null, event: null };
@@ -87,9 +88,11 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
   const setDate = (d: string) => set({ date: on(d), range, until: !range && until && until > d ? until : null, ...clear });
   const setUntil = (d: string) => set({ date: on(d < date ? d : date), until: d > date ? d : null, range: null, time: null, ...clear });
   const setMode = (s: boolean) => set(s ? { until: until ?? addDays(date, 6), range: null, time: null, ...clear } : { until: null, range: null, ...clear });
-  const setRange = (r: Range) => { setCustom(false); set({ range: r === range ? null : r, until: null, time: null, ...clear }); };
+  const setRange = (r: Range) => { set({ range: r === range ? null : r, until: null, time: null, ...clear }); };
   const setCounty = (c: string) => { saved.set("county", isCounty(c) ? c : ""); setLinked(false); setPlace(null); set({ city: isCounty(c) ? c : remembered ? "all" : null, ...clear }); };
-  const quick = presets(today), pressed = range ? undefined : quick.find((q) => q.from === date && q.to === end)?.key, picking = custom || (!range && !pressed);
+  const quick = presets(today), pressed = range ? undefined : quick.find((q) => q.from === date && q.to === end)?.key, first3 = quick.slice(0, 3), others = quick.slice(3), farther = !first3.some((q) => q.key === pressed), filtered = !!county || cats.length > 0 || date !== today || !!until || minute !== null;
+  const clearAll = () => { saved.set("county", ""); setLinked(false); setPlace(null); setMore(null); set({ date: null, range: null, until: null, time: null, type: null, city: remembered ? "all" : null, ...clear }); };
+  const day1 = (q: (typeof quick)[number]) => <button key={q.key} type="button" className="chip" aria-pressed={pressed === q.key} onClick={() => { setMore(null); set({ date: on(q.from), until: q.to > q.from ? q.to : null, range: null, ...(q.to > q.from ? { time: null } : {}), ...clear }); }}>{q.label}</button>;
   const pickDate = (label: string, value: string, change: (d: string) => void, min: string) => <label className="date-input"><span className="sr">{label}</span><input type="date" value={value} min={min} onChange={(e) => { const v = e.target.value; if (isDate(v) && v >= HISTORY_START) change(v); }} /></label>;
 
   // 從地圖點選時，把清單捲到那一筆（只捲清單，不動整頁）
@@ -97,7 +100,7 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
   useEffect(() => {
     const el = selected && document.getElementById(`c-${selected}`), box = list.current;
     if (el && box) box.scrollTo({ top: el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 8 });
-  }, [selected]);
+  }, [selected, data.state]);
 
   const spanText = until ? (range && isToday ? RANGES[range][0] : `${shortDate(date)} 到 ${shortDate(until)}`) : "", dayText = until ? spanText : pressed === "today" ? `今天 ${shortDate(date)}（${weekdayName(date).slice(1)}）` : pressed === "tomorrow" ? `明天 ${shortDate(date)}（${weekdayName(date).slice(1)}）` : longDate(date);
   const past = end < today, noRecord = past && (!RECORDS_COMPLETE_FROM || date < RECORDS_COMPLETE_FROM), level = county && levelOf(county), placeText = county ? COUNTIES[county] : "全台";
@@ -107,22 +110,25 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
       <input type="range" min={0} max={48} value={minute === null ? 0 : minute / 30 + 1} aria-valuetext={minute === null ? "整天" : clock(minute)} onChange={(e) => { const v = Number(e.target.value); set({ time: v ? clock((v - 1) * 30) : null }); }} /></label>
   );
   const card = (i: ActiveClosure, day: string | null) => <ClosureItem key={i.closure.id} now={now} item={i} day={day} open={i.closure.id === selected} onToggle={() => select(i.closure.id === selected ? null : i.closure.id)} />;
-  const pad = () => { const h = document.querySelector(".map-area")?.clientHeight ?? 0; return narrow() ? { top: 64, right: 60, left: 24, bottom: Math.round(h * SHEET[snap === "peek" && selected ? "half" : snap]) + 56 } : { top: 72, right: 64, bottom: until ? 40 : 130, left: wide ? 60 : 24 }; };
+  const pad = (whole = false) => { const h = document.querySelector(".map-area")?.clientHeight ?? 0; if (whole && narrow()) return { top: 14, right: 20, left: 20, bottom: Math.round(h * SHEET[snap]) + 16 }; return narrow() ? { top: 64, right: 60, left: 24, bottom: Math.round(h * SHEET[snap === "peek" && selected ? "half" : snap]) + 56 } : { top: 72, right: 64, bottom: until ? 40 : 130, left: wide ? 60 : 24 }; };
 
   return (
     <div className="map-page" data-snap={snap}>
       <h1 className="sr">{SITE_NAME}封路地圖</h1>
       <section className="controls" aria-label="日期、縣市和種類" data-open={open || undefined}>
         <div className="bar-row"><Brand /><button type="button" className="chip summary-toggle" aria-expanded={open} onClick={() => setOpen(!open)}><span>{dayText}・{placeText}{cats.length > 0 && `・${cats.length} 種`}</span></button></div>
-        <strong className="day-now" aria-live="polite">{dayText}</strong>
+        <div className="day-row"><strong className="day-now" aria-live="polite">{dayText}</strong>{filtered && <button type="button" className="clear-all" onClick={clearAll}>清除篩選</button>}</div>
         <div className="options">
-          <div className="chips quick" role="group" aria-label="日期">{quick.map((q) => <button key={q.key} type="button" className="chip" aria-pressed={pressed === q.key && !custom} onClick={() => { setCustom(false); set({ date: on(q.from), until: q.to > q.from ? q.to : null, range: null, ...(q.to > q.from ? { time: null } : {}), ...clear }); }}>{q.label}</button>)}</div>
-          <div className="chips ranges" role="group" aria-label="更長的期間">{(Object.keys(RANGES) as Range[]).map((r) => <button key={r} type="button" className="chip" aria-pressed={r === range} onClick={() => setRange(r)}>{SHORT[r]}</button>)}<button type="button" className="chip" aria-expanded={picking} onClick={() => setCustom(!custom)}>自訂日期</button></div>
-          {picking && <div className="date-pick"><div className="mode" role="group" aria-label="日期方式"><button type="button" className="chip" aria-pressed={!until} onClick={() => setMode(false)}>單日</button><button type="button" className="chip" aria-pressed={!!until} onClick={() => setMode(true)}>區間</button></div>{until ? <>{pickDate("開始日期", date, setDate, HISTORY_START)}<span aria-hidden="true">到</span>{pickDate("結束日期", until, setUntil, date)}</> : pickDate("選擇日期", date, setDate, HISTORY_START)}</div>}
+          <div className="chips quick" role="group" aria-label="日期">{first3.map(day1)}<button type="button" className="chip" data-on={farther || undefined} aria-expanded={more === "date"} onClick={() => setMore(more === "date" ? null : "date")}>更多日期</button></div>
+          {more === "date" && <div className="more-dates" role="group" aria-label="更多日期">
+            <div className="chips ranges">{others.map(day1)}{(Object.keys(RANGES) as Range[]).map((r) => <button key={r} type="button" className="chip" aria-pressed={r === range} onClick={() => setRange(r)}>{SHORT[r]}</button>)}</div>
+            <div className="date-pick"><div className="mode" role="group" aria-label="日期方式"><button type="button" className="chip" aria-pressed={!until} onClick={() => setMode(false)}>單日</button><button type="button" className="chip" aria-pressed={!!until} onClick={() => setMode(true)}>區間</button></div>{until ? <>{pickDate("開始日期", date, setDate, HISTORY_START)}<span aria-hidden="true">到</span>{pickDate("結束日期", until, setUntil, date)}</> : pickDate("選擇日期", date, setDate, HISTORY_START)}</div>
+          </div>}
           <div className="selects">
-            <label><span>縣市</span><select value={county ?? ""} onChange={(e) => setCounty(e.target.value)}><option value="">全台</option>{REGION_NAMES.map((r) => <optgroup key={r} label={REGION_TEXT[r]}>{REGIONS[r].map((c) => <option key={c} value={c}>{COUNTIES[c]}</option>)}</optgroup>)}</select></label>
+            <label><span className="sr">縣市</span><select value={county ?? ""} onChange={(e) => setCounty(e.target.value)}><option value="">全台縣市</option>{REGION_NAMES.map((r) => <optgroup key={r} label={REGION_TEXT[r]}>{REGIONS[r].map((c) => <option key={c} value={c}>{COUNTIES[c]}</option>)}</optgroup>)}</select></label>
+            <button type="button" className="chip kinds" data-on={cats.length > 0 || undefined} aria-expanded={more === "type"} onClick={() => setMore(more === "type" ? null : "type")}><span>{cats.length ? `種類：${cats.map((c) => CATEGORY[c]).join("、")}` : "種類"}</span></button>
           </div>
-          <div className="chips cats" role="group" aria-label="封路種類"><button type="button" className="chip" aria-pressed={!cats.length} onClick={() => set({ type: null })}>全部種類</button>{(Object.keys(CATEGORY) as Category[]).map((c) => <button key={c} type="button" className="chip" aria-pressed={cats.includes(c)} onClick={() => toggle(c)}>{CATEGORY[c]}</button>)}</div>
+          {more === "type" && <div className="chips cats" role="group" aria-label="封路種類"><button type="button" className="chip" aria-pressed={!cats.length} onClick={() => set({ type: null })}>全部種類</button>{(Object.keys(CATEGORY) as Category[]).map((c) => <button key={c} type="button" className="chip" aria-pressed={cats.includes(c)} onClick={() => toggle(c)}>{CATEGORY[c]}</button>)}</div>}
           {!until && slider("in-controls")}
           <button type="button" className="button done" onClick={() => setOpen(false)}>完成</button>
         </div>
@@ -130,11 +136,14 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
         {past && <p className="history"><b>歷史資料</b>　可能不完整</p>}
       </section>
       <div className="map-area">
-        <ClosureMap items={shown} live={alerts} selected={selected} onSelect={select} focus={selected} area={area} pad={pad} place={place} centerRef={center} label="封路地圖" />
+        <ClosureMap items={shown} live={alerts} selected={selected} onSelect={select} focus={selected} area={area} pad={pad} place={place} centerRef={center} label="封路地圖" counties={!county} day={until ? null : date} now={now} />
         <PlaceSearch county={county} near={() => center.current?.()} onPick={goTo} onClear={() => setPlace(null)} />
         <button type="button" className="locate" aria-label="我的位置" title="我的位置（只在你的瀏覽器使用）" onClick={locate}><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="12" r="2" fill="currentColor" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" strokeWidth="2" /></svg></button>
         {locating && <p className="map-note" role="status">{locating}</p>}
-        <details className="legend" open={wide}><summary aria-label="圖例"><i className="ln" aria-hidden="true" /><span>圖例</span></summary><ul>{LEGEND.map(([k, t]) => <li key={k}>{k === "live" ? <i className="warn-sign" aria-hidden="true">▲</i> : <i className={`ln ${k}`} aria-hidden="true" />}{t}</li>)}</ul></details>
+        <details className="legend" open={wide}><summary>圖例</summary><ul>
+          {RIDES.map((r) => <li key={r}><span className="key">{r !== "open" && <Sign ride={r} />}<i className={`ln ${r}`} aria-hidden="true" /></span>{RIDE[r].text}</li>)}
+          <li><span className="key"><Sign ride="unknown" hollow /><i className="ln dash" aria-hidden="true" /></span>推測或未確認</li>
+          <li><span className="key"><i className="warn-sign" aria-hidden="true">▲</i></span>即時通報，大約位置</li></ul></details>
         {!until && slider("on-map")}
       </div>
       <section className="panel" aria-label="封路清單">
@@ -153,9 +162,9 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
             {long.length > 0 && <details className="group" open={long.some((i) => i.closure.id === selected) || undefined}><summary>長期施工和常態管制 {long.length} 項</summary><ul className="items">{long.map((i) => card(i, until ? null : date))}</ul></details>}
             {hasLater && <button type="button" className="later" aria-expanded={showLater} onClick={() => setOpenSpan(showLater ? "" : span)}>{showLater ? "收起未來封路路段" : "查看未來封路路段"}</button>}
             {showLater && <section aria-label="未來封路路段">
-              {more.state === "loading" && <p role="status">載入未來的封路</p>}
-              {more.state === "error" && <div className="warn" role="alert"><p>未來的封路載入失敗。</p><button type="button" className="chip" onClick={more.retry}>重新載入</button></div>}
-              {more.state === "ready" && <><p className="count">{shortDate(end)} 之後查到 {later.length} 項封路</p><ul className="items">{later.map((i) => card(i, null))}</ul></>}
+              {future.state === "loading" && <p role="status">載入未來的封路</p>}
+              {future.state === "error" && <div className="warn" role="alert"><p>未來的封路載入失敗。</p><button type="button" className="chip" onClick={future.retry}>重新載入</button></div>}
+              {future.state === "ready" && <><p className="count">{shortDate(end)} 之後查到 {later.length} 項封路</p><ul className="items">{later.map((i) => card(i, null))}</ul></>}
             </section>}
           </>}
           <div className="foot"><Updated updatedAt={index.state === "ready" ? index.data.updatedAt : null} now={now} /></div>

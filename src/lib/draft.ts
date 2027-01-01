@@ -29,7 +29,7 @@ export const draftSchema = z.strictObject({
     windows: z.array(win), daily,
     segments: z.array(draftSegment), city: cities,
     sources: z.array(source.extend({ readFrom: z.array(z.enum(["text", "image"])).min(1).optional() })),
-    rainPolicy: z.string().max(100).optional(), supersedes: z.array(id).optional(), notes: z.string().max(500).optional(),
+    rainPolicy: z.string().max(100).optional(), supersedes: z.array(id).optional(), aliases: closureSchema.shape.aliases, notDuplicates: closureSchema.shape.notDuplicates, related: closureSchema.shape.related, notes: z.string().max(500).optional(),
   }),
 });
 export type DraftFile = z.infer<typeof draftSchema>;

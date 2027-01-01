@@ -4,10 +4,10 @@ import { BASEMAP_STYLE } from "./config.ts";
 import { TAIWAN_BOUNDS } from "./counties.ts";
 import { currentTheme, type Theme } from "./theme.ts";
 
-/** 地圖上的顏色。深色底圖要用較亮的顏色才看得清楚，意義不變 */
+/** 地圖上其他東西的顏色；封路的顏色在 ride.ts。深色底圖要用較亮的顏色才看得清楚 */
 export const MAP_COLORS = {
-  light: { full: "#c62828", partial: "#d9730d", estimated: "#b85a00", live: "#6b3fa0", route: "#1f4fa3", outside: "#6d7a82", ink: "#17242d", paper: "#ffffff", hatch: ["#54626b", "#d6dce0"] },
-  dark: { full: "#ff6258", partial: "#ff9d3c", estimated: "#ffb25e", live: "#c9a6ff", route: "#7fb0ff", outside: "#9aa7af", ink: "#f2f6f8", paper: "#12191e", hatch: ["#c3ced5", "#4a5962"] },
+  light: { live: "#6b3fa0", route: "#1f4fa3", outside: "#6d7a82", ink: "#17242d", paper: "#ffffff" },
+  dark: { live: "#c9a6ff", route: "#7fb0ff", outside: "#9aa7af", ink: "#f2f6f8", paper: "#12191e" },
 } as const satisfies Record<Theme, object>;
 
 export type Created = { map: MlMap; marker: (o: MarkerOptions) => Marker };
@@ -21,6 +21,7 @@ export async function createMap(container: HTMLElement, label: string, setup: (m
     locale: { "CooperativeGesturesHandler.WindowsHelpText": "按住 Ctrl 並捲動滑鼠可縮放地圖", "CooperativeGesturesHandler.MacHelpText": "按住 ⌘ 並捲動可縮放地圖", "CooperativeGesturesHandler.MobileHelpText": "用兩指移動地圖", "NavigationControl.ZoomIn": "放大", "NavigationControl.ZoomOut": "縮小", "Map.Title": label },
     ...options,
   });
+  Object.assign(container, { map }); // 給瀏覽器測試用：移動到指定的縮放層級、檢查畫出來的東西
   map.touchZoomRotate.disableRotation();
   map.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
   map.on("style.load", () => { chineseLabels(map); if (theme === "dark") brighten(map); setup(map, theme); }); // 不等圖磚載完：一片卡住時也要看得到路線

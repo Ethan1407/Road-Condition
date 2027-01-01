@@ -36,8 +36,8 @@ export const LOCAL_SOURCES: Partial<Record<CountyCode, readonly LocalSource[]>> 
 export const NATIONAL_SOURCES = ["公路局省道封閉示警", "警察廣播電臺通報", "全台賽事行事曆"] as const;
 
 export type Level = "full" | "partial" | "basic";
-export const LEVEL_NAME: Record<Level, string> = { full: "完整收集", partial: "部分收集", basic: "基本" };
-export const LEVEL_TEXT: Record<Level, string> = { full: "每天檢查地方公告", partial: "可能漏掉市區封路", basic: "目前只有省道和通報資料" };
+export const LEVEL_NAME: Record<Level, string> = { full: "每天檢查", partial: "部分收集", basic: "基本" };
+export const LEVEL_TEXT: Record<Level, string> = { full: "每天檢查當地的交管和施工公告，仍可能漏收", partial: "可能漏掉市區封路", basic: "目前只有省道和通報資料" };
 const NEED: Category[] = ["race", "roadwork", "event"];
 export function levelOf(c: CountyCode): Level {
   const on = (LOCAL_SOURCES[c] ?? []).filter((s) => !s.manual); if (!on.length) return "basic";

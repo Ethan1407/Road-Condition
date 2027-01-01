@@ -12,7 +12,7 @@ import { Actions, closureText, NONE, Notice, RegText } from "./EventBits.tsx";
 const CITY_KEY = "events-city", SPORT_KEY = "events-sport";
 const store = { get: () => saved.get(CITY_KEY), set: (v: string) => saved.set(CITY_KEY, v) };
 /** 車友最常看自行車，放在最前面 */
-const QUICK = [["cycling", "自行車"], ["running", "路跑"], ["triathlon", "鐵人"], ["", "全部"]] as const;
+const QUICK = [["cycling", "自行車"], ["running", "路跑"], ["triathlon", "鐵人"], ["other", "其他"], ["", "全部"]] as const;
 
 export function EventsPage({ coming, first }: { coming: SportsEvent[]; first: SportsEvent[] }) {
   const now = useNow();
@@ -35,7 +35,7 @@ function Loaded({ now, coming }: { now: number; coming: SportsEvent[] }) {
   // 只有網址沒帶任何條件時才套用上次選的縣市和運動，分享來的連結維持原樣
   useEffect(() => { if (window.location.search) return; const c = store.get(), s = saved.get(SPORT_KEY); set({ ...(c && (COUNTY_NAMES as readonly string[]).includes(c) ? { city: c } : {}), ...(s && Object.hasOwn(SPORT, s) ? { sport: s } : {}) }); }, [set]);
   const setSport = (v: string) => { saved.set(SPORT_KEY, v); set({ sport: v }); };
-  const extra = [from || to, f.sport, f.city, f.reg].filter(Boolean).length;
+  const extra = [from || to, f.city, f.reg].filter(Boolean).length;
   const pick = (key: string, label: string, options: readonly (readonly [string, string])[], value: string, onChange = (v: string) => set({ [key]: v })) => (
     <label>{label}<select value={value} onChange={(e) => onChange(e.target.value)}><option value="">全部</option>{options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
   );
@@ -52,12 +52,11 @@ function Loaded({ now, coming }: { now: number; coming: SportsEvent[] }) {
         <label className="search">搜尋名稱<input type="search" value={p("q")} onChange={(e) => set({ q: e.target.value })} /></label>
         <button type="button" className="chip filter-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>篩選{extra > 0 && ` ${extra}`}</button>
         <div className="more">
-          {pick("sport", "運動", Object.entries(SPORT), f.sport!, setSport)}
           {pick("city", "縣市", COUNTY_NAMES.map((c) => [c, c] as const), f.city!, (v) => { store.set(v); set({ city: v }); })}
           {tab === "upcoming" && pick("reg", "報名", Object.entries(REG), f.reg!)}
           <label>從<input type="date" value={from} onChange={(e) => set({ from: e.target.value })} /></label>
           <label>到<input type="date" value={to} min={from || undefined} onChange={(e) => set({ to: e.target.value })} /></label>
-          {(extra > 0 || f.q) && <button type="button" className="chip" onClick={() => { store.set(""); saved.set(SPORT_KEY, ""); set({ sport: null, city: null, reg: null, from: null, to: null, q: null }); }}>清除篩選</button>}
+          {(extra > 0 || f.sport || f.q) && <button type="button" className="chip" onClick={() => { store.set(""); saved.set(SPORT_KEY, ""); set({ sport: null, city: null, reg: null, from: null, to: null, q: null }); }}>清除篩選</button>}
         </div>
       </div>
       {tab === "past" && <p className="history"><b>歷史資料</b>　可能不完整</p>}

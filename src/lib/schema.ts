@@ -55,6 +55,12 @@ export const closureSchema = z.strictObject({
   sources: z.array(source.extend({ readFrom: z.array(z.enum(["text", "image"])).min(1).optional() })).min(1),
   rainPolicy: z.string().optional(),
   supersedes: z.array(id).optional(),
+  /** 合併掉的重複封路的 id，舊的分享連結會打開這一筆 */
+  aliases: z.array(id).min(1).optional(),
+  /** 人工確認過不是重複的封路，重複檢查不再提醒 */
+  notDuplicates: z.array(id).min(1).optional(),
+  /** 刻意分開、要互相對照的封路 */
+  related: z.array(z.strictObject({ id, text: z.string().min(1).max(60) })).min(1).optional(),
   verification: z.enum(["verified", "unverified", "live"]),
   verifiedAt: iso.optional(),
   notes: z.string().optional(),
