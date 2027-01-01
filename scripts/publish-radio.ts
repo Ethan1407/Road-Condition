@@ -9,7 +9,7 @@ import { FEED, RADIO } from "../src/lib/live-types.ts";
 import { radioFeed } from "../src/lib/radio-feed.ts";
 import { toIso } from "../src/lib/time.ts";
 import { Fetcher, why } from "./collect/http.ts";
-import type { RadioState as State } from "./collect/live-status.ts";
+import { WEEKLY_GAP, type RadioState as State } from "./collect/live-status.ts";
 import { checkBranch, LIVE_BRANCH } from "./collect/publish.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), STATE = path.join(root, ".cache/live-radio.json"), now = Date.now();
@@ -20,8 +20,9 @@ const git = (args: string[], cwd: string) => {
   const r = spawnSync("git", args, { cwd, encoding: "utf8", timeout: 60_000, windowsHide: true, env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never" } });
   if (r.status !== 0) throw new Error(`git ${args[0]} 失敗：${(r.stderr || r.error?.message || "").replace(/https?:\/\/[^@\s/]*@/g, "https://").trim().slice(0, 300)}`); return r.stdout.trim();
 };
-const age = before?.pushedAt ? now - Date.parse(before.pushedAt) : Infinity;
-if (age >= 0 && age < FEED.gapMs) console.log(`${Math.round(age / 60_000)} 分鐘前才送過，至少隔 20 分鐘，這次略過。`);
+// --weekly：排程在週一和週二各叫一次，這幾天內已經送成功就略過
+const weekly = process.argv.includes("--weekly"), gap = weekly ? WEEKLY_GAP : FEED.gapMs, age = before?.pushedAt ? now - Date.parse(before.pushedAt) : Infinity;
+if (age >= 0 && age < gap) console.log(weekly ? "這週已經送過，這次略過。" : `${Math.round(age / 60_000)} 分鐘前才送過，至少隔 20 分鐘，這次略過。`);
 else {
   let dir = "";
   try {

@@ -55,5 +55,6 @@ describe("收集程式", () => {
 describe("警廣排程狀態", () => {
   const ok = { pushedAt: "2027-01-01T12:40:00+08:00", last: "2027-01-01T12:40:00+08:00", message: "" };
   it("沒安裝時告訴使用者下一步", () => { const t = statusLines(null, false, now).join("\n"); expect(t).toContain("還沒安裝"); expect(t).toContain("還沒有成功過"); expect(t).toContain("npm run live:install"); });
+  it("每週送一次：送出幾天後排程仍算正常，但要說網站看不到；超過一週沒送才提醒", () => { const at = (d: number) => statusLines({ ...ok, pushedAt: new Date(now - d * 86_400_000).toISOString() }, true, now).join("\n"); expect(at(4)).toContain("排程正常"); expect(at(4)).toContain("現在看不到"); expect(at(9)).not.toContain("排程正常"); });
   it("正常時寫出多久以前；成功後仍看得到上次錯誤", () => { const t = statusLines({ ...ok, failedAt: "2027-01-01T10:00:00+08:00", error: "連線失敗" }, true, now).join("\n"); expect(t).toContain("20 分鐘前"); expect(t).toContain("3 小時前"); expect(t).toContain("連線失敗"); expect(t).toContain("目前正常"); });
 });
