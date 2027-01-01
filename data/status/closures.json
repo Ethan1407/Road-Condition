@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T00:27:31+08:00",
+ "at": "2027-01-01T09:56:07+08:00",
  "sources": [
   {
    "id": "heo",
@@ -127,7 +127,7 @@
    "ok": false,
    "count": 30,
    "error": "連線失敗：fetch failed，UND_ERR_CONNECT_TIMEOUT",
-   "fails": 1
+   "fails": 2
   },
   {
    "id": "tctraffic",
@@ -143,7 +143,7 @@
    "ok": false,
    "count": 15,
    "error": "連線失敗：fetch failed，ETIMEDOUT",
-   "fails": 1
+   "fails": 2
   },
   {
    "id": "yilan",
@@ -166,7 +166,7 @@
    "ok": false,
    "count": 36,
    "error": "連線失敗：fetch failed，UND_ERR_CONNECT_TIMEOUT",
-   "fails": 1
+   "fails": 2
   },
   {
    "id": "tntraffic",
@@ -182,7 +182,7 @@
    "ok": false,
    "count": 11,
    "error": "連線失敗：fetch failed，UND_ERR_CONNECT_TIMEOUT",
-   "fails": 1
+   "fails": 2
   },
   {
    "id": "taitung",
@@ -191,7 +191,7 @@
    "ok": false,
    "count": 60,
    "error": "連線失敗：fetch failed，UND_ERR_CONNECT_TIMEOUT",
-   "fails": 1
+   "fails": 2
   },
   {
    "id": "hctraffic",
@@ -200,7 +200,7 @@
    "ok": false,
    "count": 15,
    "error": "網站拒絕（403）",
-   "fails": 1
+   "fails": 2
   },
   {
    "id": "hsinchu",
@@ -209,7 +209,7 @@
    "ok": false,
    "count": 60,
    "error": "連線失敗：fetch failed，ETIMEDOUT",
-   "fails": 1
+   "fails": 2
   },
   {
    "id": "pingtung",
@@ -218,7 +218,7 @@
    "ok": false,
    "count": 60,
    "error": "連線失敗：fetch failed，ECONNREFUSED",
-   "fails": 1
+   "fails": 2
   },
   {
    "id": "miaoli",
@@ -227,7 +227,7 @@
    "ok": false,
    "count": 60,
    "error": "連線失敗：fetch failed，UND_ERR_CONNECT_TIMEOUT",
-   "fails": 1
+   "fails": 2
   },
   {
    "id": "chpolice",
@@ -243,7 +243,7 @@
    "ok": false,
    "count": 15,
    "error": "連線失敗：fetch failed，ETIMEDOUT",
-   "fails": 1
+   "fails": 2
   },
   {
    "id": "kinmen",
@@ -254,8 +254,8 @@
   }
  ],
  "skipped": {
-  "已結束": 6,
-  "汽車專用道路": 1
+  "汽車專用道路": 1,
+  "已結束": 6
  },
  "updates": [],
  "leads": [
@@ -290,12 +290,6 @@
    "from": "臺東縣政府"
   },
   {
-   "title": "2027跨年夜貓空交管 警籲多利用大眾運輸",
-   "url": "https://td.police.gov.taipei/News_Content.aspx?n=B19CFD7B4346611D&sms=72544237BBE4C5F6&s=CB98A003F55885DC",
-   "date": "2026-12-30",
-   "from": "臺北市交通警察大隊"
-  },
-  {
    "title": "元旦連假安心遊 北市警交通疏導不打烊",
    "url": "https://td.police.gov.taipei/News_Content.aspx?n=B19CFD7B4346611D&sms=72544237BBE4C5F6&s=4D926881C9BEE5EF",
    "date": "2026-12-30",
@@ -326,12 +320,6 @@
    "from": "臺東縣政府"
   },
   {
-   "title": "元旦連續假期 彰警加強交通疏導措施",
-   "url": "https://www.chpb.gov.tw/Announcement/C002100?ID=8c693bd9-9aae-4ead-9514-79a9a0ceb4a3&PageIndex=1&PageType=1",
-   "date": "2026-12-29",
-   "from": "彰化縣警察局"
-  },
-  {
    "title": "公告本市左鎮區「116年元旦二寮觀日出」交通疏導周邊道路管制。",
    "url": "https://traffic.tainan.gov.tw/Announcement/trafficcontrol?pageIndex=1&PageType=1&id=52a89bbd-ea86-4d9d-83e0-45a51b9645f2",
    "date": "2026-12-29",
@@ -342,6 +330,12 @@
    "url": "https://traffic.tainan.gov.tw/Announcement/trafficcontrol?pageIndex=1&PageType=1&id=6f107d13-09ad-43a9-8614-f0798b2a4715",
    "date": "2026-12-29",
    "from": "臺南市交通局"
+  },
+  {
+   "title": "元旦連續假期 彰警加強交通疏導措施",
+   "url": "https://www.chpb.gov.tw/Announcement/C002100?ID=8c693bd9-9aae-4ead-9514-79a9a0ceb4a3&PageIndex=1&PageType=1",
+   "date": "2026-12-29",
+   "from": "彰化縣警察局"
   },
   {
    "title": "大里美群橋封橋改道順延!12/31維持原橋通行 新管制時間另行公告",
@@ -404,10 +398,10 @@
    "from": "新竹縣政府"
   },
   {
-   "title": "行憲紀念日連假大溪迎人潮 老街徒步區、交通疏導全上路",
-   "url": "https://www.typd.gov.tw/daxi/index.php?catid=384&cid=5&id=131310&action=view",
+   "title": "中華民國116年元旦總統府升旗典禮(含預演) 活動交通管制、疏導措施",
+   "url": "https://td.police.gov.taipei/News_Content.aspx?n=B19CFD7B4346611D&sms=72544237BBE4C5F6&s=5823FFF45DF707BB",
    "date": "2026-12-23",
-   "from": "桃園市大溪警分局"
+   "from": "臺北市交通警察大隊"
   },
   {
    "title": "公告臺南市中西區海安路二段(中正路至民生路),辦理「2026台南海安聖誕節-聖誕燈下的海安交換所」活動交通管制。",
@@ -416,22 +410,28 @@
    "from": "臺南市交通局"
   },
   {
+   "title": "行憲紀念日連假大溪迎人潮 老街徒步區、交通疏導全上路",
+   "url": "https://www.typd.gov.tw/daxi/index.php?catid=384&cid=5&id=131310&action=view",
+   "date": "2026-12-23",
+   "from": "桃園市大溪警分局"
+  },
+  {
    "title": "因應「中華民國116年元旦總統府升旗典禮」活動交通管制,公車配合調整措施",
    "url": "https://dot.gov.taipei/News_Content.aspx?n=C41A7FC0570A20B3&sms=72544237BBE4C5F6&s=78C22882D7529FE3",
    "date": "2026-12-22",
    "from": "臺北市交通局"
   },
   {
-   "title": "行憲紀念日連續假期 彰警加強交通疏導措施",
-   "url": "https://www.chpb.gov.tw/Announcement/C002100?ID=4a12ecc7-3dd2-498e-8f69-9e707fb5d8aa&PageIndex=1&PageType=1",
-   "date": "2026-12-22",
-   "from": "彰化縣警察局"
-  },
-  {
    "title": "公告臺南市龍崎區南屏路,辦理「2027龍崎光節」活動交通管制。",
    "url": "https://traffic.tainan.gov.tw/Announcement/trafficcontrol?pageIndex=1&PageType=1&id=528b6230-844f-41cf-9d13-562f47676d1e",
    "date": "2026-12-22",
    "from": "臺南市交通局"
+  },
+  {
+   "title": "行憲紀念日連續假期 彰警加強交通疏導措施",
+   "url": "https://www.chpb.gov.tw/Announcement/C002100?ID=4a12ecc7-3dd2-498e-8f69-9e707fb5d8aa&PageIndex=1&PageType=1",
+   "date": "2026-12-22",
+   "from": "彰化縣警察局"
   },
   {
    "title": "行憲紀念日連假車潮多 高市籲多用公共運輸、留意交通管制資訊",
@@ -460,12 +460,6 @@
   {
    "title": "因應「2027臺北最HIGH新年城」活動,信義區周邊公車改道措施",
    "url": "https://dot.gov.taipei/News_Content.aspx?n=C41A7FC0570A20B3&sms=72544237BBE4C5F6&s=E65F3A6276655636",
-   "date": "2026-12-18",
-   "from": "臺北市交通局"
-  },
-  {
-   "title": "因應「臺北最HIGH新年城—2027跨年晚會」活動市府轉運站及周邊實施交通管制",
-   "url": "https://dot.gov.taipei/News_Content.aspx?n=C41A7FC0570A20B3&sms=72544237BBE4C5F6&s=9DF8DC87755C2B4E",
    "date": "2026-12-18",
    "from": "臺北市交通局"
   },
@@ -666,5 +660,5 @@
    }
   ]
  },
- "okAt": "2027-01-01T00:27:31+08:00"
+ "okAt": "2027-01-01T09:56:07+08:00"
 }
