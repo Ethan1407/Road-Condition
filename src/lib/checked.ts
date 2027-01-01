@@ -1,9 +1,10 @@
 // 「最後檢查公告」：每天的抓取狀態放在公開 repo，抓取本身不會重新部署網站，所以由伺服器讀 repo 的檔案。
 import { z } from "zod";
-import { ms } from "./time.ts";
+import { readReach, type Reach } from "./reach.ts";
+import { ms, toIso } from "./time.ts";
 
 export const CHECKED = { url: "https://raw.githubusercontent.com/Ethan1407/Road-Condition/main/data/status/closures.json", keepMs: 10 * 60_000, retryMs: 60_000 } as const;
-export type Checked = { /** 上次成功檢查機關公告的時間；讀不到是 null */ at: string | null };
+export type Checked = { /** 上次成功檢查機關公告的時間；讀不到是 null */ at: string | null; /** 各地方來源最後成功的時間，讀不到是 null */ reach: Reach | null };
 const time = z.string().refine((s) => /^\d{4}-\d{2}-\d{2}T[\d:]{8}\+08:00$/.test(s) && !Number.isNaN(ms(s)));
 const file = z.object({ at: time, okAt: time.optional(), sources: z.array(z.object({ ok: z.boolean() })) });
 /** 過半的來源有抓到才算一次成功的檢查 */
@@ -19,7 +20,7 @@ export function checkedSource(get: (url: string) => Promise<string>, clock: () =
   let last: { until: number; value: Promise<Checked> } | null = null;
   return (): Promise<Checked> => {
     if (last && clock() < last.until) return last.value;
-    const value = (async (): Promise<Checked> => { try { return { at: readChecked(JSON.parse(await get(CHECKED.url)), clock()) }; } catch { return { at: null }; } })(), mine = { until: clock() + CHECKED.keepMs, value };
+    const value = (async (): Promise<Checked> => { try { const raw = JSON.parse(await get(CHECKED.url)) as unknown, now = clock(); return { at: readChecked(raw, now), reach: readReach(raw, toIso(now)) }; } catch { return { at: null, reach: null }; } })(), mine = { until: clock() + CHECKED.keepMs, value };
     last = mine; void value.then((c) => { if (!c.at) mine.until = clock() + CHECKED.retryMs; });
     return value;
   };

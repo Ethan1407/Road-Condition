@@ -14,8 +14,8 @@ describe("最後檢查公告", () => {
   it("超過 48 小時算太久", () => { expect(isStale(at, ms(at) + 48 * 3600_000)).toBe(false); expect(isStale(at, ms(at) + 48 * 3600_000 + 1)).toBe(true); });
   it("10 分鐘內只讀一次，失敗後 1 分鐘再試", async () => {
     let t = now, n = 0, bad = false; const load = checkedSource(async () => { n++; if (bad) throw new Error("x"); return JSON.stringify({ at, sources: s(true) }); }, () => t);
-    expect(await Promise.all([load(), load()])).toEqual([{ at }, { at }]); t += 9 * 60_000; await load(); expect(n).toBe(1);
-    bad = true; t += 60_000; expect(await load()).toEqual({ at: null }); t += 30_000; await load(); expect(n).toBe(2); bad = false; t += 30_000; expect(await load()).toEqual({ at }); expect(n).toBe(3);
+    expect(await Promise.all([load(), load()])).toMatchObject([{ at }, { at }]); t += 9 * 60_000; await load(); expect(n).toBe(1);
+    bad = true; t += 60_000; expect(await load()).toEqual({ at: null, reach: null }); t += 30_000; await load(); expect(n).toBe(2); bad = false; t += 30_000; expect(await load()).toMatchObject({ at }); expect(n).toBe(3);
   });
 });
 describe("來源合併", () => {

@@ -25,6 +25,7 @@
     "collect:history": "node scripts/collect-history.ts",
     "unverified": "node scripts/sync-unverified.ts",
     "live:once": "node scripts/publish-radio.ts",
+    "live:notices": "node scripts/publish-notices.ts",
     "live:install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/live-task.ps1 install",
     "live:status": "node scripts/live-status.ts",
     "live:uninstall": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/live-task.ps1 uninstall",

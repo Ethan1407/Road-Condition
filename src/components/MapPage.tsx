@@ -7,7 +7,8 @@ import { HISTORY_START, RECORDS_COMPLETE_FROM, SITE_NAME } from "../lib/config.t
 import { loadClosures, loadIndex, useLive, useLoad, useNow, useUrl } from "../lib/client.ts";
 import type { FirstItem } from "../lib/closure-text.ts";
 import { COUNTIES, COUNTY_BOUNDS, isCounty, regionOf, REGIONS, REGION_TEXT, REGION_NAMES, TAIWAN_BOUNDS, type CountyCode } from "../lib/counties.ts";
-import { emptyText, LEVEL_NAME, LEVEL_TEXT, levelOf } from "../lib/coverage-levels.ts";
+import { emptyText, LEVEL_NAME, levelOf, levelText } from "../lib/coverage-levels.ts";
+import { useReach } from "./Coverage.tsx";
 import { presets } from "../lib/days.ts";
 import type { Bounds } from "../lib/map-marks.ts";
 import { PLACE_ZOOM, type Place } from "../lib/places.ts";
@@ -103,7 +104,7 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
   }, [selected, data.state]);
 
   const spanText = until ? (range && isToday ? RANGES[range][0] : `${shortDate(date)} 到 ${shortDate(until)}`) : "", dayText = until ? spanText : pressed === "today" ? `今天 ${shortDate(date)}（${weekdayName(date).slice(1)}）` : pressed === "tomorrow" ? `明天 ${shortDate(date)}（${weekdayName(date).slice(1)}）` : longDate(date);
-  const past = end < today, noRecord = past && (!RECORDS_COMPLETE_FROM || date < RECORDS_COMPLETE_FROM), level = county && levelOf(county), placeText = county ? COUNTIES[county] : "全台";
+  const reach = useReach(), past = end < today, noRecord = past && (!RECORDS_COMPLETE_FROM || date < RECORDS_COMPLETE_FROM), placeText = county ? COUNTIES[county] : "全台";
   const toggle = (c: Category) => set({ type: (cats.includes(c) ? cats.filter((x) => x !== c) : [...cats, c]).join(",") });
   const slider = (key: string) => (
     <label className={`time ${key}`}><span>時間<output>{minute === null ? "整天" : clock(minute)}</output></span>
@@ -152,7 +153,7 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
           {data.state === "loading" && <p className="count" role="status">{params.size === 0 && !county ? FIRST_TEXT : "載入封路資料"}</p>}
           {data.state === "error" && <div className="warn" role="alert"><p>封路資料載入失敗，目前無法判斷有沒有封路。</p><button type="button" className="chip" onClick={data.retry}>重新載入</button></div>}
           {data.state === "ready" && <p className="count" role="status">{items.length ? `${spanText || (isToday ? "今天" : shortDate(date))}${placeText}查到 ${items.length} 項封路${until || minute === null ? "" : `（${clock(minute)}）`}` : cats.length || (!until && minute !== null) ? "這個篩選條件下沒有查到封路" : noRecord ? (until ? "沒有這段期間的紀錄" : "沒有這天的紀錄") : `${spanText || (isToday ? "今天" : shortDate(date))}${placeText}沒有查到已公告的封路`}</p>}
-          {level ? <p className="level"><b>{LEVEL_NAME[level]}</b>{LEVEL_TEXT[level]}{data.state === "ready" && !items.length && !noRecord && <span>{emptyText(level)}</span>}</p>
+          {county ? <p className="level"><b>{LEVEL_NAME[levelOf(county, reach)]}</b>{levelText(county, reach)}{data.state === "ready" && !items.length && !noRecord && <span>{emptyText(county, reach)}</span>}</p>
             : <p className="level">{data.state === "ready" && !items.length && !noRecord && <span>沒有查到不代表沒有封路。</span>}各縣市的資料完整程度不同，<Link href="/about#coverage" prefetch={false}>看各縣市等級</Link></p>}
           {isToday && (roads || cats.includes("floodgate")) && <LiveRoads compact now={now} live={live} items={alerts} day={date} selected={selected} onSelect={select} roads={roads} gates={!cats.length || cats.includes("floodgate")} />}
           {/* 等級和即時狀況的位置載入前後都一樣，畫面才不會跳 */}

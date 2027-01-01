@@ -6,9 +6,9 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { verdict, type ActiveClosure } from "../lib/closures.ts";
 import { roadTag } from "../lib/closure-text.ts";
 import { COUNTIES, COUNTY_BOUNDS, type CountyCode } from "../lib/counties.ts";
-import { byCounty, countyTags, ISLANDS, type Tag } from "../lib/county-tags.ts";
+import { byCounty, countyTags, ISLANDS, TAG_H, tagWidth, type Tag } from "../lib/county-tags.ts";
 import type { LiveItem } from "../lib/live-types.ts";
-import { blankImage, blankOffset, IMAGE, iconOf, iconOffset, signImage, tagImage, TAG_STRETCH, warnImage } from "../lib/map-draw.ts";
+import { blankImage, blankOffset, gapImage, IMAGE, iconOf, iconOffset, signImage, tagImage, TAG_STRETCH, warnImage } from "../lib/map-draw.ts";
 import labels from "../lib/map-labels.json" with { type: "json" };
 import { boundsOf, LEVELS, lines, SHIFTS, SIGN_SCALE, SIGN_ZOOMS, signs, type Bounds, type SignProps } from "../lib/map-marks.ts";
 import { animate, createMap, MAP_COLORS, type Created } from "../lib/map.ts";
@@ -51,6 +51,8 @@ function layers(theme: Theme, picked: boolean) {
 const liveLayer = (theme: Theme) => { const c = MAP_COLORS[theme]; return { id: "live", type: "symbol", source: "live", layout: { "icon-image": ["case", ["get", "selected"], "warn-on", "warn"], "icon-allow-overlap": true, "icon-ignore-placement": true, "text-field": "大約位置", "text-font": ["Noto Sans Regular"], "text-size": 12, "text-offset": [0, 1.7], "text-optional": true }, paint: { "text-color": c.live, "text-halo-color": c.paper, "text-halo-width": 2 } }; };
 /** 看全台時不畫路牌和線的圖層 */
 const BASE = ["area", "casing", "edge", "edge-dash", "line", "dash", "signs", "block"];
+/** 縣市標籤是網頁元素，底圖不知道它在哪裡；用透明的圖佔住位置，被蓋到的地名就不會畫出來 */
+const GAPS = { id: "gaps", type: "symbol", source: "gaps", maxzoom: LEVELS.city, layout: { "icon-image": ["get", "image"], "icon-allow-overlap": true, "icon-ignore-placement": false, "icon-padding": 2 } };
 const DIM: [string, string, number][] = [["area", "fill-opacity", 0.12], ["casing", "line-opacity", 1], ["edge", "line-opacity", 1], ["edge-dash", "line-opacity", 1], ["line", "line-opacity", 1], ["dash", "line-opacity", 1], ["signs", "icon-opacity", 1], ["tags", "icon-opacity", 1], ["tags", "text-opacity", 1]];
 /** 底圖上和縣市標籤重複的名稱，看全台時先藏起來 */
 const hideNames = (names: string[]) => ["any", [">=", ["zoom"], LEVELS.city], ["!", ["in", ["slice", ["coalesce", ["get", "name:zh-Hant"], ["get", "name:nonlatin"], ["get", "name"], ""], 0, 2], ["literal", names]]]];
@@ -84,8 +86,8 @@ export function ClosureMap({ items: given, live = NO_LIVE, selected = null, onSe
     const setup = (map: MlMap, theme: Theme) => {
       if (dead) return;
       map.addImage("warn", warnImage(false, theme), IMAGE); map.addImage("warn-on", warnImage(true, theme), IMAGE); map.addImage("blank", blankImage(), IMAGE); map.addImage("tag", tagImage(theme), TAG_STRETCH);
-      for (const id of ["closures", "picked", "live"]) map.addSource(id, { type: "geojson", data: EMPTY });
-      for (const l of [...layers(theme, false), ...layers(theme, true), liveLayer(theme)]) map.addLayer(l as unknown as LayerSpecification);
+      for (const id of ["closures", "picked", "live", "gaps"]) map.addSource(id, { type: "geojson", data: EMPTY });
+      for (const l of [...layers(theme, false), ...layers(theme, true), liveLayer(theme), GAPS]) map.addLayer(l as unknown as LayerSpecification);
       setProblem(null); setReady((n) => n + 1);
     };
     const start = view ? { bounds: view } : {};
@@ -94,10 +96,11 @@ export function ClosureMap({ items: given, live = NO_LIVE, selected = null, onSe
       m = created; map.current = m; pin.current = marker;
       // 路牌的圖用到才畫。深淺色切換時樣式會重新載入，圖也會重畫
       // 深色底圖的樣式少了幾張圖，補透明的，主控台才不會一直警告
-      m.setMissingStyleImageResolver((id) => { if (!m!.hasImage(id)) m!.addImage(id, id.startsWith("sign|") ? signImage(id, currentTheme()) : new ImageData(1, 1), IMAGE); });
+      m.setMissingStyleImageResolver((id) => { if (!m!.hasImage(id)) m!.addImage(id, id.startsWith("sign|") ? signImage(id, currentTheme()) : id.startsWith("gap|") ? gapImage(id) : new ImageData(1, 1), IMAGE); });
       // 縣市標籤：縮放時重新排，放大後等路牌畫好才拿掉
       let frames = 0, step = NaN;
-      const placed = tags.current, clear = () => { for (const { mark } of placed.values()) mark.remove(); placed.clear(); };
+      const placed = tags.current, gaps = () => void (m!.getSource("gaps") as GeoJSONSource | undefined)?.setData({ type: "FeatureCollection", features: [...placed.values()].filter((p) => p.el.style.visibility !== "hidden").map(({ tag, el }) => ({ type: "Feature", geometry: { type: "Point", coordinates: tag.at }, properties: { image: `gap|${el.offsetWidth || tagWidth(tag.name, tag.n)}|${TAG_H}` } })) });
+      const clear = () => { if (!placed.size) return; for (const { mark } of placed.values()) mark.remove(); placed.clear(); gaps(); };
       const layout = (force = false) => {
         const { counties: on, items: now } = latest.current, z = m!.getZoom(); if (!on) { clear(); step = NaN; return; }
         if (z >= LEVELS.city) { step = NaN; return; }
@@ -112,6 +115,7 @@ export function ClosureMap({ items: given, live = NO_LIVE, selected = null, onSe
           }
           p.tag = t; p.mark.setLngLat(t.at); p.el.classList.add("county-tag"); p.el.dataset.ride = t.ride; p.el.children[0]!.textContent = t.name; p.el.children[1]!.textContent = String(t.n); p.el.setAttribute("aria-label", `${t.name} ${t.n} 筆封路，放大`);
         }
+        gaps();
       };
       const goTo = (t: Tag) => {
         const b = t.codes.map((c) => COUNTY_BOUNDS[c]).reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]), cam = m!.cameraForBounds(b, { padding: latest.current.pad() });
@@ -125,6 +129,7 @@ export function ClosureMap({ items: given, live = NO_LIVE, selected = null, onSe
         const hidden = (at: [number, number]) => { const p = m!.project(at), x = p.x + frame.left, y = p.y + frame.top; if (!view.contains(at) || p.x < 34) return true; return !!key && x < key.right + 30 && x > key.left - 30 && y < key.bottom + 14 && y > key.top - 14; };
         const by = byCounty(now), out = ISLANDS.flatMap((code) => { const own = by.get(code), [w, s, e, n] = COUNTY_BOUNDS[code]; return own && hidden([(w + e) / 2, (s + n) / 2]) ? [{ code, n: own.length, ride: worst(own.map(rideOf)) }] : []; });
         for (const code of ISLANDS) { const t = placed.get(code); if (t) t.el.style.visibility = out.some((o) => o.code === code) ? "hidden" : ""; }
+        if (placed.size) gaps();
         setEdges((e) => (JSON.stringify(e) === JSON.stringify(out) ? e : out));
       };
       refresh.current = () => { layout(true); islands(); };

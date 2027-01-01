@@ -22,7 +22,8 @@ describe("坍方與省道封閉紀錄", () => {
     expect(readRadio({ result: [r] }, NOW).items).toEqual([]); expect(readRadio({ result: [r] }, NOW, true).items).toMatchObject([{ end: "2026-12-28T09:00:00+08:00" }]);
   });
   it("涵蓋等級：22 縣市都有，設定裡的地方來源都真的在收集，縣市也一致", () => {
-    expect(allLevels()).toHaveLength(22); expect(levelOf("taipei")).toBe("full"); expect(levelOf("yunlin")).toBe("basic"); expect(levelOf("tainan")).toBe("full"); expect(levelOf("yilan")).toBe("partial"); // 宜蘭三種都看過，但來源是縣府綜合新聞
+    const at = "2027-01-01T19:13:16+08:00", all = { at, ok: Object.fromEntries(NOTICE_SOURCES.map((s) => [s.id, at])) };
+    expect(allLevels(all)).toHaveLength(22); expect(levelOf("taipei", all)).toBe("full"); expect(levelOf("yunlin", all)).toBe("basic"); expect(levelOf("tainan", all)).toBe("full"); expect(levelOf("yilan", all)).toBe("partial"); // 宜蘭三種都看過，但來源是縣府綜合新聞
     for (const [c, list] of Object.entries(LOCAL_SOURCES) as [CountyCode, readonly { id: string }[]][]) for (const s of list) expect(NOTICE_SOURCES.find((n) => n.id === s.id)?.city, s.id).toBe(c);
   });
 });

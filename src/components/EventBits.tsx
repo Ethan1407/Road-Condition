@@ -1,7 +1,5 @@
 import Link from "next/link";
-import { countyCode } from "../lib/counties.ts";
-import { LEVEL_TEXT, levelOf } from "../lib/coverage-levels.ts";
-import { CLOSURE_STATUS, isPast, REG, regStatus } from "../lib/events.ts";
+import { isPast, REG, regStatus } from "../lib/events.ts";
 import { eventLinks } from "../lib/links.ts";
 import type { SportsEvent } from "../lib/schema.ts";
 import { longDate } from "../lib/time.ts";
@@ -29,9 +27,4 @@ export function Actions({ event: e, now, today }: { event: SportsEvent; now: num
     {missing && <span className="muted">還沒找到報名網址</span>}
     {(e.closureStatus === "announced" || e.closureStatus === "estimated") && <Link className="button second" href={`/?date=${e.startDate}&event=${e.id}`}>看封路</Link>}
   </>;
-}
-/** 還沒公布時，順便說明那個縣市的資料收集到什麼程度 */
-export function closureText(e: SportsEvent): string {
-  const c = e.venue.city && countyCode(e.venue.city), l = c && levelOf(c);
-  return CLOSURE_STATUS[e.closureStatus] + (e.closureStatus === "not_announced" && l && l !== "full" ? `（${e.venue.city}${LEVEL_TEXT[l]}）` : "");
 }

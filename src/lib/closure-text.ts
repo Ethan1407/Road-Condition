@@ -40,7 +40,7 @@ function metersOf(s: ActiveSegment): number {
 /** 看街道時路牌旁邊的小標籤：路名、時間；未確認的要寫出來。more 是同一處還有幾筆 */
 export function roadTag(item: ActiveClosure, s: ActiveSegment, more: number, day: string | null, now = 0): string {
   const name = shortRoad(s.segment.name), next = s.windows.find((w) => ms(w.end) > now) ?? s.windows[0];
-  const time = more ? `這裡有 ${more + 1} 筆封路` : next ? windowIn(item, day, next).replace("，這天整天", "").replace("–", " 到 ") + (s.windows.length > 1 ? `，共 ${s.windows.length} 個時段` : "") : "";
+  const time = more ? `這裡有 ${more + 1} 筆封路` : next ? windowIn(item, day, next).replace("–", " 到 ") + (s.windows.length > 1 ? `，共 ${s.windows.length} 個時段` : "") : "";
   return [name.length > 14 ? `${name.slice(0, 13)}…` : name, time, item.closure.verification === "unverified" ? "未確認" : ""].filter(Boolean).join("\n");
 }
 /** 「每天 08:00–15:00、每天 14:00–18:00」重複的字只寫一次 */

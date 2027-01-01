@@ -22,7 +22,7 @@ export function inspectEvent(d: EventDraft, today: string): { blocking: string[]
 }
 export const isReady = (d: EventDraft, today: string) => { const r = inspectEvent(d, today); return !r.blocking.length && !r.warnings.length; };
 export type CollectStatus = {
-  at: string; sources: { id: string; name: string; enabled: boolean; ok: boolean; count: number; error?: string; /** 連續失敗幾次 */ fails?: number }[];
+  at: string; sources: { id: string; name: string; enabled: boolean; ok: boolean; count: number; error?: string; /** 連續失敗幾次 */ fails?: number; /** 最後一次抓到的時間 */ okAt?: string; /** GitHub 抓不到、由台灣的電腦送來的時間 */ relayAt?: string }[];
   found: number; onlyOne: number; undated: { name: string; url: string }[]; updates: { id: string; name: string; text: string }[];
   /** 未來的草稿，來源這次都正常，卻找不到它了：可能改期或取消 */
   gone?: { id: string; name: string }[];

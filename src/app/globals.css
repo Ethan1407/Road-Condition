@@ -196,4 +196,4 @@ body:has(.check-page){height:100dvh;overflow:hidden}
 td.wrap:last-child{white-space:normal}.prose .theme{color:var(--ink);font-size:16px}
 .past{border:1px dashed var(--edge);border-radius:6px;padding:4px 12px 10px;margin:14px 0}.past h2{font-size:17px}.past ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}.past p{margin:2px 0;font-size:15px}
 /* 手機上來源欄要換行，不能被切掉 */
-@media(max-width:640px){.table-wrap table.levels{min-width:0}.levels td.wrap{white-space:normal}.levels th small{display:block}}
+@media(max-width:640px){.table-wrap table.levels{min-width:0}.levels td.wrap,.table-wrap .levels thead th{white-space:normal}.levels th,.levels td{padding-right:8px}.levels th small{display:block;text-indent:-1em}.levels td:nth-child(2){min-width:calc(2em + 9px)}.levels td:nth-child(3){white-space:nowrap}}

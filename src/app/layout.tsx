@@ -3,6 +3,7 @@ import { OPEN_GRAPH, SITE_NAME, SITE_URL } from "../lib/config.ts";
 import { publishedIndex } from "../lib/published.ts";
 import { rideCss } from "../lib/ride.ts";
 import { THEME_SCRIPT } from "../lib/theme-script.ts";
+import { ReachProvider } from "../components/Coverage.tsx";
 import { Nav } from "../components/Nav.tsx";
 import { Pwa } from "../components/Pwa.tsx";
 import { Umami } from "../components/Umami.tsx";
@@ -25,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Umami />
         <Pwa />
         {process.env.NEXT_PUBLIC_PRACTICE ? <p className="preview">練習模式：資料是程式自動產生的，可以隨意審核，不會影響真正的資料</p> : publishedIndex().drafts && <p className="preview">本機預覽：包含尚未審核的草稿，不能當作正式資料</p>}
-        <main id="main">{children}</main>
+        <ReachProvider built={publishedIndex().reach}><main id="main">{children}</main></ReachProvider>
       </body>
     </html>
   );

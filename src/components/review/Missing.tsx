@@ -5,7 +5,7 @@ import { extract, type Found } from "../../lib/extract.ts";
 import { FIELDS, missingList, type Gap } from "../../lib/missing.ts";
 import type { ReviewList } from "../../lib/review-store.ts";
 import type { SportsEvent } from "../../lib/schema.ts";
-import { closureText } from "../EventBits.tsx";
+import { ClosureText } from "../Coverage.tsx";
 
 type Act = (a: ReviewAction, done: string) => Promise<boolean>;
 const pages = (e: SportsEvent) => [...new Map([...(e.officialUrl ? [["官方網站", e.officialUrl]] : []), ...(e.registration.url ? [["報名頁", e.registration.url]] : []), ...e.sources.map((s) => [s.name, s.url])].map(([n, u]) => [u!, n!])).entries()];
@@ -16,7 +16,7 @@ export function Missing({ list, act, busy }: { list: ReviewList; act: Act; busy:
     <p className="muted">雙北桃園和快到的排前面。賽前 60 天起每週自動重查，14 天起每天重查。</p>
     <ul className="miss-rows">{gaps.map((g) => { const e = g.event, c = checked.get(e.id); return <li key={e.id}><div className="ev-row">
       <span className="when">{e.startDate}<small>{g.days} 天後</small></span>
-      <div className="what"><b>{e.name}</b><small>{e.venue.city}　封路：{closureText(e)}</small><p className="bad">缺 {g.fields.map((f) => FIELDS[f]).join("、")}</p>
+      <div className="what"><b>{e.name}</b><small>{e.venue.city}　封路：<ClosureText e={e} /></small><p className="bad">缺 {g.fields.map((f) => FIELDS[f]).join("、")}</p>
         <small>{pages(e).map(([u, n], i) => <span key={u}>{i > 0 && "　"}<a href={u} target="_blank" rel="noopener noreferrer">{n}</a></span>)}</small>
         {c && <small>上次重查 {c.checkedAt.slice(0, 10)}{c.error && `，有網頁讀不到（${c.error}）`}</small>}
         {c?.found?.map((x) => <small key={x.field + x.url}>可能的{FIELDS[x.field]}：{x.text}，<a href={x.url} target="_blank" rel="noopener noreferrer">請打開核對</a></small>)}</div>

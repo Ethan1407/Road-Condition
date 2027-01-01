@@ -15,6 +15,8 @@ function frame({ ride, shift, n }: Look): { x: number; y: number; w: number; h: 
 }
 /** 透明的方塊，只用來讓底圖的次要地名讓開路牌本體。桿子經過的縣市名稱不用讓 */
 export const blankImage = (): ImageData => new ImageData(32 * RATIO, 28 * RATIO);
+/** 縣市標籤底下的透明方塊，讓底圖地名自動讓開。編號是 gap|寬|高 */
+export const gapImage = (id: string): ImageData => { const [, w, h] = id.split("|").map(Number); return new ImageData(Math.max(1, Math.round(w! * RATIO)), Math.max(1, Math.round(h! * RATIO))); };
 export const blankOffset = ({ shift }: Pick<Look, "shift">): [number, number] => { const [dx, up] = SHIFTS[shift]!; return [dx - 16, -31 - up]; };
 /** icon-anchor 是左上角時要移動的距離 */
 export const iconOffset = (o: Look): [number, number] => { const f = frame(o); return [f.x, f.y]; };

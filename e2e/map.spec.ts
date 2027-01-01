@@ -91,3 +91,17 @@ test("電腦寬度不夠時，搜尋框不會蓋住圖例", async ({ page }) => 
     expect(a.x + a.width <= b.x || a.y >= b.y + b.height, String(width)).toBe(true);
   }
 });
+test("看全台時，縣市標籤沒有壓在底圖地名上", async ({ page }) => {
+  for (const width of [1440, 1280, 390]) {
+    await page.setViewportSize({ width, height: 800 }); await open(page, "/?range=half"); await page.waitForTimeout(600); await idle(page);
+    const under = await page.evaluate(() => {
+      const box = document.querySelector<Box>(".map-box")!, m = box.map, o = box.getBoundingClientRect(), layers = m.getStyle().layers.filter((l) => l.type === "symbol" && "source-layer" in l && l["source-layer"] === "place").map((l) => l.id);
+      return [...box.querySelectorAll<HTMLElement>(".county-tag")].filter((e) => getComputedStyle(e).visibility !== "hidden").flatMap((e) => { const r = e.getBoundingClientRect(); return m.queryRenderedFeatures([[r.left - o.left + 1, r.top - o.top + 1], [r.right - o.left - 1, r.bottom - o.top - 1]], { layers }).map((f) => `${e.textContent} 蓋住 ${String(f.properties.name)}`); });
+    });
+    expect(await page.locator(".map-box .county-tag").count()).toBeGreaterThan(3); expect(under, String(width)).toEqual([]);
+  }
+});
+test("元旦升旗路跑的路牌在市民廣場前，不在可以騎的仁愛路四段", async ({ page }) => {
+  await open(page, "/?date=2027-01-01&id=2026-12-28-manual-4"); await page.waitForTimeout(800); await idle(page);
+  const tags = await page.evaluate(() => document.querySelector<Box>(".map-box")!.map.queryRenderedFeatures({ layers: ["picked-signs"] }).map((f) => String(f.properties.tag))); expect(tags.length).toBeGreaterThan(0); for (const t of tags) expect(t).not.toContain("仁愛路四段");
+});

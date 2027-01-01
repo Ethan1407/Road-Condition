@@ -263,6 +263,13 @@ test("即時封閉只在日期從今天開始時出現，清單和地圖都有",
   await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(500); await page.screenshot({ path: "test-results/shots/live-390.png" }); await page.setViewportSize({ width: 1440, height: 900 });
   await dates(page); await page.getByRole("button", { name: "一週", exact: true }).click(); await expect(box).toHaveCount(1); await page.goto("/?date=2026-12-28"); await expect(count(page)).toBeVisible(); await expect(box).toHaveCount(0);
 });
+test("涵蓋等級跟著最新的抓取紀錄變；讀不到時用建置時的結果", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 }); const level = page.locator(".level"), at = "2026-12-27T05:20:00+08:00", status = (ok: Record<string, string>) => page.route("**/api/status", (r) => r.fulfill({ json: { at, reach: { at, ok } } }));
+  await page.route("**/api/status", (r) => r.abort()); await page.goto("/?city=taipei"); await expect(level).toContainText("每天檢查");
+  await status({ khtraffic: "2026-12-26T22:05:00+08:00" }); await page.goto("/?city=kaohsiung"); await expect(level).toContainText("部分收集"); await page.goto("/?city=hualien"); await expect(level).toContainText("基本"); await expect(level).toContainText("地方公告目前抓不到");
+  await page.goto("/about"); const row = (n: string) => page.locator(".levels tbody tr", { hasText: n }); await expect(row("高雄市")).toContainText("12/26 22:05"); await expect(row("高雄市")).toContainText("部分收集"); await expect(row("花蓮縣")).toContainText("沒有成功過"); await expect(row("花蓮縣")).toContainText("地方公告目前抓不到");
+  await page.setViewportSize({ width: 390, height: 844 }); expect(await page.locator(".table-wrap", { has: page.locator(".levels") }).evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+});
 test("即時資料抓不到或過舊：明白說無法取得，一般封路照常顯示", async ({ page }) => {
   const box = page.getByRole("region", { name: "即時狀況" });
   await live(page, { state: "unavailable" }); await page.goto("/"); await expect(box.locator("summary")).toContainText("部分資料目前無法取得"); await expect(box).toContainText("目前無法取得，不代表沒有封閉"); await expect(box).not.toContainText("沒有發布中的封閉"); await expect(box).toContainText("沒有坍方或道路中斷的通報"); await expect(count(page)).toBeVisible();

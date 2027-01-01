@@ -25,7 +25,7 @@
 
 看「今天」時，網站伺服器會查省道封閉示警和警廣通報，結果共用 5 分鐘。抓不到時顯示「目前無法取得」。河濱水門沒有可用的即時資料。
 
-警廣常常不接受國外連線，所以可以由台灣的電腦每週一晚上 10 點轉送一次：執行 `npm run live:install` 安裝排程，`npm run live:status` 看有沒有成功，`npm run live:uninstall` 移除。說明見 `docs/live-radio.md`。
+警廣常常不接受國外連線，所以可以由台灣的電腦轉送（警廣每週一次，GitHub 連不上的縣市公告每天一次）：執行 `npm run live:install` 安裝排程，`npm run live:status` 看有沒有成功，`npm run live:uninstall` 移除。說明見 `docs/live-radio.md`。
 
 ## 收集資料
 

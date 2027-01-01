@@ -3,13 +3,13 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { statusLines, type RadioState } from "./collect/live-status.ts";
+import { noticeLines, statusLines, type RadioState } from "./collect/live-status.ts";
 
-const file = path.join(path.dirname(fileURLToPath(import.meta.url)), "../.cache/live-radio.json");
-let state: RadioState | null = null; try { state = JSON.parse(fs.readFileSync(file, "utf8")) as RadioState; } catch { /* 還沒執行過 */ }
-let installed: boolean | null = null;
+const read = (name: string): RadioState | null => { try { return JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../.cache", name), "utf8")) as RadioState; } catch { return null; /* 還沒執行過 */ } };
+let installed: boolean | null = null, old = false;
 if (process.platform === "win32") {
-  const r = spawnSync("powershell", ["-NoProfile", "-Command", "if (Get-ScheduledTask -TaskName 'RoadClosureMap-LiveRadio' -ErrorAction SilentlyContinue) { 'yes' } else { 'no' }"], { encoding: "utf8", timeout: 30_000, windowsHide: true });
-  installed = r.status === 0 ? r.stdout.includes("yes") : null;
+  const r = spawnSync("powershell", ["-NoProfile", "-Command", "$t = Get-ScheduledTask -TaskName 'RoadClosureMap-LiveRadio' -ErrorAction SilentlyContinue; if (!$t) { 'no' } elseif ($t.Actions[0].Arguments -match 'live-run') { 'yes' } else { 'old' }"], { encoding: "utf8", timeout: 30_000, windowsHide: true });
+  installed = r.status === 0 ? !r.stdout.includes("no") : null; old = r.stdout.includes("old");
 }
-console.log(statusLines(state, installed, Date.now()).join("\n"));
+const now = Date.now(); console.log([...statusLines(read("live-radio.json"), installed, now), ...noticeLines(read("live-notices.json"), installed, now)].join("\n"));
+if (old) console.log("\n排程是舊版，還不包含每天的地方公告。請再執行一次 npm run live:install，不用先移除。");

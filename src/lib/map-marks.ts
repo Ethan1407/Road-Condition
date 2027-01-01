@@ -83,12 +83,15 @@ function shiftFor(x: number, y: number, scale: number, names: Box[]): number {
 export type SignProps = { sign: true; z: number; ids: string; n: number; ride: Ride; hollow: boolean; shift: number; rank: number; /** 看街道時寫的路名和時間 */ tag: string };
 type Spot = { id: string; at: [number, number]; ride: Ride; hollow: boolean; rank: number; seg: ActiveSegment; item: ActiveClosure; long: number; /** 可以騎的：畫出線以後就不用圓點 */ until: number };
 const SIZE = new WeakMap<ActiveClosure, Spot[]>();
-/** 一筆封路可以放路牌的位置，長的在前 */
+/** 一筆封路可以放路牌的位置。只放在代表整筆結論的路段：部分不能騎的放在不能騎或只能牽行的那幾段，不會放到可以騎的路上。嚴重的在前，一樣嚴重的長的在前 */
 function spotsOf(item: ActiveClosure): Spot[] {
   const had = SIZE.get(item); if (had) return had;
   const segs = item.segments, box = segs.map(boundsOfSegment), root = joined(segs, box, false), from = realFrom(item), ride = rideOf(item), sure = certaintyOf(item.closure), rank = RIDES.indexOf(ride) * 2 + (sure === "sure" ? 0 : 1);
-  const best = new Map<number, number>(); segs.forEach((_, i) => { const r = root(i), b = best.get(r); if (b === undefined || sizeM(box[i]!) > sizeM(box[b]!)) best.set(r, i); });
-  const out = [...best.values()].map((i): Spot => ({ id: item.closure.id, at: middle(segs[i]!), ride, hollow: sure !== "sure", rank, seg: segs[i]!, item, long: sizeM(box[i]!), until: ride === "open" ? from[i]! : Infinity })).sort((a, b) => b.long - a.long);
+  const grade = segs.map((s) => RIDES.indexOf(rideOfSegment(s))), long = box.map(sizeM), drawn = segs.map((_, i) => i).filter((i) => long[i]! > 1), first = (a: number, b: number) => grade[a]! - grade[b]! || long[b]! - long[a]!;
+  const limit = ride === "caution" ? RIDES.indexOf("caution") : Math.min(...drawn.map((i) => grade[i]!)), main = drawn.filter((i) => grade[i]! <= limit);
+  // 該放的路段都只是一個點、畫不出來時，退回最長的
+  const use = main.length ? main : [long.indexOf(Math.max(...long))], best = new Map<number, number>(); for (const i of use) { const r = root(i), b = best.get(r); if (b === undefined || first(i, b) < 0) best.set(r, i); }
+  const out = [...best.values()].sort(first).map((i): Spot => ({ id: item.closure.id, at: middle(segs[i]!), ride, hollow: sure !== "sure", rank, seg: segs[i]!, item, long: long[i]!, until: ride === "open" ? from[i]! : Infinity }));
   SIZE.set(item, out); return out;
 }
 type Group = { x: number; y: number; first: Spot; ids: Set<string> };

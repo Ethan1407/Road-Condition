@@ -7,6 +7,7 @@ import { eventDraftSchema } from "./event-draft.ts";
 import { closureSchema, eventSchema, type Closure, type SportsEvent } from "./schema.ts";
 import { activeOn, monthsOf, timing } from "./closures.ts";
 import { regionOf, type Region } from "./counties.ts";
+import { NO_REACH, type Reach } from "./reach.ts";
 import { groupSources } from "./source-groups.ts";
 import type { SourceRow } from "./source-types.ts";
 import type { Window } from "./time.ts";
@@ -83,7 +84,7 @@ function check(closures: Closure[], events: SportsEvent[], errors: string[], all
 export type EventRoads = Record<string, { name: string; windows: Window[] }[]>;
 /** 地圖上的封路要連去的活動官方網站 */
 export type EventSites = Record<string, string>;
-export type DataIndex = { /** 最晚一個有封路的月份 */ lastMonth: string | null; /** 各區有哪些月份的檔案 */ regions: Partial<Record<Region, { months: string[]; open: boolean }>>; eventMonths: string[]; updatedAt: string | null; drafts: boolean; sources: SourceRow[] };
+export type DataIndex = { /** 最晚一個有封路的月份 */ lastMonth: string | null; /** 各區有哪些月份的檔案 */ regions: Partial<Record<Region, { months: string[]; open: boolean }>>; eventMonths: string[]; updatedAt: string | null; drafts: boolean; sources: SourceRow[]; /** 建置時各地方來源最後成功的時間 */ reach: Reach };
 /** 依區域、月份切檔，看雙北的人不用下載全台資料。沒有結束日、或橫跨 4 個月以上的封路（例如假日常態管制）放在該區的 open.json，任何月份都一起載入，才不會每個月重複下載。跨區的封路每一區都有一份。 */
 export function split(d: Dataset) {
   const closures: Partial<Record<Region, { months: Record<string, Closure[]>; open: Closure[] }>> = {}, events: Record<string, SportsEvent[]> = {};
@@ -100,7 +101,7 @@ export function split(d: Dataset) {
   const index: DataIndex = {
     lastMonth: Object.values(closures).flatMap((v) => Object.keys(v.months)).sort().at(-1) ?? null,
     regions: Object.fromEntries(Object.entries(closures).map(([r, v]) => [r, { months: Object.keys(v.months).filter((m) => v.months[m]!.length).sort(), open: v.open.length > 0 }])), eventMonths: Object.keys(events).sort(),
-    updatedAt: sources.map((s) => s.fetchedAt).sort().at(-1) ?? null, drafts: d.draftIds.length > 0, sources: groupSources(sources),
+    updatedAt: sources.map((s) => s.fetchedAt).sort().at(-1) ?? null, drafts: d.draftIds.length > 0, sources: groupSources(sources), reach: NO_REACH,
   };
   return { closures, events, index, roads, sites: Object.fromEntries(d.events.flatMap((e) => { const u = e.officialUrl ?? e.registration.url; return roads[e.id] && u ? [[e.id, u]] : []; })) as EventSites };
 }

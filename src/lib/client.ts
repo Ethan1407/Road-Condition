@@ -72,10 +72,13 @@ export function useLive(on: boolean, now: number): LiveAll | null {
   return on && live ? { roads: freshLive(live.roads, now), radio: freshRadio(live.radio, now) } : null;
 }
 
+let status: Promise<Checked | null> | undefined;
+/** 同一頁只讀一次；失敗的不留著 */
+export const loadStatus = () => (status ??= fetch("/api/status").then((r) => (r.ok ? (r.json() as Promise<Checked>) : null)).catch(() => null).then((c) => { if (!c) status = undefined; return c; }));
 /** 上次成功檢查機關公告的時間。讀不到就是 null，畫面不寫 */
 export function useChecked(): string | null {
   const [at, set] = useState<string | null>(null);
-  useEffect(() => { let live = true; fetch("/api/status").then((r) => (r.ok ? r.json() : null)).then((c: Checked | null) => { if (live && c?.at) set(c.at); }, () => { /* 讀不到就不寫 */ }); return () => { live = false; }; }, []);
+  useEffect(() => { let live = true; void loadStatus().then((c) => { if (live && c?.at) set(c.at); }); return () => { live = false; }; }, []);
   return at;
 }
 

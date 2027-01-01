@@ -1,7 +1,8 @@
-// 每個縣市的封路資料收集到什麼程度。這是唯一的設定檔：啟用或停用地方來源時改這裡，等級會自己算出來。
+// 每個縣市的封路資料收集到什麼程度。啟用或停用地方來源時改這裡；等級只算最近 7 天真的抓到過的來源（reach.ts），會隨每天的抓取紀錄改變。
 // 收集程式（scripts/collect/notices.ts）的 id 要和這裡一致，測試會檢查。
 import type { Category } from "./closures.ts";
 import { COUNTIES, COUNTY_CODES, type CountyCode } from "./counties.ts";
+import { isReached, type Reach } from "./reach.ts";
 
 export type LocalSource = { id: string; name: string; /** 這個來源會談到哪些種類 */ kinds: readonly Category[]; /** 從 GitHub 連不上，只有在使用者的電腦執行時才會更新，不算進等級 */ manual?: boolean; /** 縣市政府的綜合新聞，不是專門的交管公告，只能算部分收集 */ general?: boolean };
 const RACE = ["race", "event"] as const, WORK = ["roadwork"] as const;
@@ -39,13 +40,19 @@ export type Level = "full" | "partial" | "basic";
 export const LEVEL_NAME: Record<Level, string> = { full: "每天檢查", partial: "部分收集", basic: "基本" };
 export const LEVEL_TEXT: Record<Level, string> = { full: "每天檢查當地的交管和施工公告，仍可能漏收", partial: "可能漏掉市區封路", basic: "目前只有省道和通報資料" };
 const NEED: Category[] = ["race", "roadwork", "event"];
-export function levelOf(c: CountyCode): Level {
-  const on = (LOCAL_SOURCES[c] ?? []).filter((s) => !s.manual); if (!on.length) return "basic";
+const auto = (c: CountyCode) => (LOCAL_SOURCES[c] ?? []).filter((s) => !s.manual);
+export function levelOf(c: CountyCode, reach: Reach): Level {
+  const on = auto(c).filter((s) => isReached(reach, s.id)); if (!on.length) return "basic";
   return NEED.every((k) => on.some((s) => !s.general && s.kinds.includes(k))) ? "full" : "partial";
 }
+/** 有設定地方來源，但最近 7 天一個都沒抓到 */
+export const isCut = (c: CountyCode, reach: Reach): boolean => auto(c).length > 0 && levelOf(c, reach) === "basic";
+export const levelText = (c: CountyCode, reach: Reach): string => (isCut(c, reach) ? "地方公告目前抓不到，只有省道和通報資料" : LEVEL_TEXT[levelOf(c, reach)]);
+/** 這個縣市的地方來源最後一次成功檢查的時間 */
+export const lastReached = (c: CountyCode, reach: Reach): string | null => auto(c).flatMap((s) => reach.ok[s.id] ?? []).sort().at(-1) ?? null;
 export const sourcesFor = (c: CountyCode, k: Category): string[] => [...new Set((LOCAL_SOURCES[c] ?? []).filter((s) => s.kinds.includes(k)).map((s) => s.name))];
 /** 查不到封路時要接著說的話。等級越低說得越保守 */
-export const emptyText = (l: Level): string => ({ full: "沒有查到不代表沒有封路，出發前請再確認主管機關公告。", partial: "這裡的資料不完整，可能有封路沒有收錄，出發前請查當地公告。", basic: "這裡還沒有地方機關的公告來源，市區封路多半查不到，出發前一定要查當地公告。" })[l];
+export const emptyText = (c: CountyCode, reach: Reach): string => isCut(c, reach) ? "這裡的地方公告目前抓不到，市區封路多半查不到，出發前一定要查當地公告。" : ({ full: "沒有查到不代表沒有封路，出發前請再確認主管機關公告。", partial: "這裡的資料不完整，可能有封路沒有收錄，出發前請查當地公告。", basic: "這裡還沒有地方機關的公告來源，市區封路多半查不到，出發前一定要查當地公告。" })[levelOf(c, reach)];
 /** 看全台時用最保守的說法 */
-export const levelsOf = (list: readonly CountyCode[]) => { const by: Record<Level, CountyCode[]> = { full: [], partial: [], basic: [] }; for (const c of list) by[levelOf(c)].push(c); return by; };
-export const allLevels = () => COUNTY_CODES.map((c) => ({ code: c, name: COUNTIES[c], level: levelOf(c) }));
+export const levelsOf = (list: readonly CountyCode[], reach: Reach) => { const by: Record<Level, CountyCode[]> = { full: [], partial: [], basic: [] }; for (const c of list) by[levelOf(c, reach)].push(c); return by; };
+export const allLevels = (reach: Reach) => COUNTY_CODES.map((c) => ({ code: c, name: COUNTIES[c], level: levelOf(c, reach) }));

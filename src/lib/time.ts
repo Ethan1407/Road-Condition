@@ -29,8 +29,8 @@ function parts(w: Window) {
 function text(w: Window, day: string | null): string {
   const { from, start, to, end } = parts(w), date = from === day ? "" : `${shortDate(from)} `;
   if (from === to) return date + (start === "00:00" && end === "24:00" ? "整天" : `${start}–${end}`);
-  if (to === addDays(from, 1) && end <= start && day !== to) return `${date}${start} 到隔天 ${end}`;
-  const year = to.slice(0, 4) !== from.slice(0, 4) && ms(w.end) - ms(w.start) > 300 * DAY; // 超過大半年的才寫年份
+  const year = to.slice(0, 4) !== from.slice(0, 4); // 開始和結束不同年，一定寫年份
+  if (!year && to === addDays(from, 1) && end <= start && day !== to) return `${date}${start} 到隔天 ${end}`;
   const full = (d: string) => (year ? `${d.slice(0, 4)}/` : "") + shortDate(d);
   return `${full(from)} ${start} 到 ${full(to)} ${end}`;
 }
@@ -39,6 +39,8 @@ export const datedWindow = (w: Window) => text(w, null);
 
 /** 以所選日期為準的時段文字；不在當天的端點會加上日期 */
 export function windowText(w: Window, day: string): string {
-  const [s, e] = dayRange(day), long = parts(w).from !== parts(w).to;
-  return text(w, day) + (long && ms(w.start) <= s && ms(w.end) >= e ? "，這天整天" : "");
+  const [s, e] = dayRange(day), { from, to, end } = parts(w);
+  // 已經開始、這天整天都封的，只要知道封到哪一天
+  if (from !== to && ms(w.start) <= s && ms(w.end) >= e) return `整天封閉，到 ${from.slice(0, 4) !== to.slice(0, 4) ? `${to.slice(0, 4)}/` : ""}${shortDate(to)}${end === "24:00" ? "" : ` ${end}`}`;
+  return text(w, day);
 }

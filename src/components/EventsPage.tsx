@@ -7,7 +7,8 @@ import { filterEvents, REG, SPORT, type EventFilter } from "../lib/events.ts";
 import { saved } from "../lib/saved.ts";
 import type { SportsEvent } from "../lib/schema.ts";
 import { addDays, datedWindow, isDate, longDate, shortDate, today as todayOf, weekday, weekdayName } from "../lib/time.ts";
-import { Actions, closureText, NONE, Notice, RegText } from "./EventBits.tsx";
+import { ClosureText } from "./Coverage.tsx";
+import { Actions, NONE, Notice, RegText } from "./EventBits.tsx";
 
 const CITY_KEY = "events-city", SPORT_KEY = "events-sport";
 const store = { get: () => saved.get(CITY_KEY), set: (v: string) => saved.set(CITY_KEY, v) };
@@ -79,7 +80,7 @@ function List({ events, now, today }: { events: SportsEvent[]; now: number; toda
       <div><h2><Link href={`/events/${e.id}`} prefetch={false}>{e.name}</Link></h2><Notice event={e} />
         <p>{SPORT[e.sport]}　{e.venue.city ?? NONE}　{e.venue.name}</p>
         <p className="muted">{e.distances.length ? e.distances.join("、") : `距離${NONE}`}　<RegText event={e} now={now} today={today} /></p>
-        <p className="muted">封路：{closureText(e)}{e.pastClosures && !roadsOf(e.id) && `，${e.pastClosures[0]!.year} 年曾封閉`}</p>
+        <p className="muted">封路：<ClosureText e={e} />{e.pastClosures && !roadsOf(e.id) && `，${e.pastClosures[0]!.year} 年曾封閉`}</p>
         {roads.state === "ready" && roads.data[e.id] && <details className="event-roads"><summary>封閉路段（{roads.data[e.id]!.length} 段）</summary><ul>{roads.data[e.id]!.map((r) => <li key={r.name}>{r.name}<small>{r.windows.map(datedWindow).join("、")}</small></li>)}</ul></details>}</div>
       <div className="actions"><Actions event={e} now={now} today={today} /></div>
     </li>))}</ul>

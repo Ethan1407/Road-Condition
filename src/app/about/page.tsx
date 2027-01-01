@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { CATEGORY, unfinished } from "../../lib/closures.ts";
+import { unfinished } from "../../lib/closures.ts";
 import { EVENT_INFO_URL, HISTORY_START, REPORT_URL, UMAMI_WEBSITE_ID } from "../../lib/config.ts";
 import { completeness, FIELDS, type Field } from "../../lib/missing.ts";
 import { allClosures, publishedEvents, publishedIndex } from "../../lib/published.ts";
-import { COUNTIES, REGION_NAMES, REGION_TEXT, REGIONS } from "../../lib/counties.ts";
-import { LEVEL_NAME, LEVEL_TEXT, levelOf, LOCAL_SOURCES, NATIONAL_SOURCES, sourcesFor, type Level } from "../../lib/coverage-levels.ts";
+import { COUNTY_CODES, type CountyCode } from "../../lib/counties.ts";
+import { LEVEL_NAME, LEVEL_TEXT, NATIONAL_SOURCES, type Level } from "../../lib/coverage-levels.ts";
+import { CoverageTable } from "../../components/Coverage.tsx";
 import { ThemePicker } from "../../components/ThemePicker.tsx";
 import { pageMeta } from "../../lib/meta.ts";
 import { SOURCE_GROUPS, type SourceGroup } from "../../lib/source-types.ts";
 import { isoDate, longDate, today as todayOf } from "../../lib/time.ts";
 export const metadata: Metadata = pageMeta("關於", "資料涵蓋範圍、來源、更新時間、隱私和安裝到手機的方法。", "/about");
-const KINDS = Object.keys(CATEGORY) as (keyof typeof CATEGORY)[];
 export default function Page() {
   const { sources } = publishedIndex(), day = todayOf(), full = completeness(publishedEvents(), day), open = unfinished(allClosures(), Date.parse(`${day}T00:00:00+08:00`));
   return (
@@ -32,7 +32,8 @@ export default function Page() {
       <h2 id="coverage">各縣市的封路資料</h2>
       <ul>{(["full", "partial", "basic"] as Level[]).map((l) => <li key={l}><b>{LEVEL_NAME[l]}</b>：{LEVEL_TEXT[l]}</li>)}</ul>
       <p>全台都有：{NATIONAL_SOURCES.join("、")}。下表是另外檢查的地方來源。寫「沒有」的項目，請直接查當地主管機關。「封路」是今天和之後的筆數，0 筆不代表沒有封路。</p>
-      <div className="table-wrap" role="region" aria-label="各縣市的封路來源" tabIndex={0}><table className="levels"><thead><tr><th scope="col">縣市</th><th scope="col">等級</th><th scope="col">封路</th><th scope="col">地方來源（種類）</th></tr></thead><tbody>{REGION_NAMES.flatMap((r) => REGIONS[r].map((c) => <tr key={c}><th scope="row">{COUNTIES[c]}<small className="muted">　{REGION_TEXT[r]}</small></th><td>{LEVEL_NAME[levelOf(c)]}</td><td>{open.filter((x) => x.city.includes(c)).length} 筆</td><td className="wrap">{LOCAL_SOURCES[c] ? KINDS.flatMap((k) => { const s = sourcesFor(c, k); return s.length ? [`${CATEGORY[k]}：${s.join("、")}`] : []; }).join("；") : "沒有"}</td></tr>))}</tbody></table></div>
+      <p>等級只算最近 7 天真的抓到公告的地方來源，每天會更新。有些機關網站不接受國外連線，要由台灣的電腦代抓，沒有代抓的日子就會降為「基本」。</p>
+      <CoverageTable counts={Object.fromEntries(COUNTY_CODES.map((c) => [c, open.filter((x) => x.city.includes(c)).length])) as Record<CountyCode, number>} />
       <h2 id="completeness">活動資料的完整度</h2>
       <p>{longDate(day)}統計，還沒結束的活動共 {full.total} 場。</p>
       <ul>
