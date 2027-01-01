@@ -45,7 +45,7 @@ test("同一處多筆：一個路牌加數字，離路牌 20 像素也點得到�
 });
 test("縣市標籤：點了或按 Enter 就放大，不改篩選；已選縣市時不顯示", async ({ page }) => {
   await open(page, "/?range=half"); await jump(page, 7.6, [121, 24]); const tag = page.locator(".map-box .county-tag", { hasText: "臺北" }); await tag.focus(); await page.keyboard.press("Enter"); await page.waitForTimeout(1500); await idle(page);
-  expect(await page.evaluate(() => document.querySelector<Box>(".map-box")!.map.getZoom())).toBeGreaterThan(8); await expect(page.locator(".map-box .county-tag")).toHaveCount(0); expect((await drawn(page)).signs.length).toBeGreaterThan(0); await expect(page).not.toHaveURL(/city=/); await expect(page.locator(".selects select")).toHaveValue("");
+  expect(await page.evaluate(() => document.querySelector<Box>(".map-box")!.map.getZoom())).toBeGreaterThan(8); await expect(page.locator(".map-box .county-tag")).toHaveCount(0); expect((await drawn(page)).signs.length).toBeGreaterThan(0); await expect(page).not.toHaveURL(/city=/); await expect(page.getByRole("combobox", { name: "縣市" })).toHaveValue("");
   await open(page, "/?range=half&city=taipei"); await jump(page, 7, [121, 24]); await expect(page.locator(".map-box .county-tag")).toHaveCount(0); expect((await drawn(page)).signs.length).toBeGreaterThan(0);
 });
 test("金門不在畫面內時，邊緣有按鈕可以移過去", async ({ page }) => {
@@ -68,7 +68,7 @@ test("未確認的是空心路牌、虛線，街道層級寫出「未確認」",
 test("1280 × 800 至少看得到三筆完整的封路；圖例最多六項；清除篩選一次還原", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 }); await open(page, "/"); expect(await page.locator(".panel .items > .item[id^=c-]").evaluateAll((e) => e.filter((x) => x.getBoundingClientRect().bottom <= innerHeight).length)).toBeGreaterThanOrEqual(3); expect(await page.locator(".legend li").count()).toBeLessThanOrEqual(6);
   const tall = await page.locator(".panel .items > .item[id^=c-]").evaluateAll((e) => e.slice(0, 6).map((x) => x.getBoundingClientRect().height)); expect(Math.max(...tall)).toBeLessThan(135);
-  await page.goto("/?range=half&type=race&city=taipei"); await expect(page.locator(".kinds")).toContainText("賽事"); await page.getByRole("button", { name: "清除篩選" }).click(); await expect(page.locator(".day-now")).toContainText("今天"); expect(new URL(page.url()).search).toBe(""); await expect(page.getByRole("button", { name: "清除篩選" })).toHaveCount(0);
+  await page.goto("/?range=half&type=race&city=taipei"); await expect(page.getByRole("combobox", { name: "種類" })).toHaveValue("race"); await page.getByRole("button", { name: "清除篩選" }).click(); await expect(page.locator(".day-now")).toContainText("接下來半年"); expect(new URL(page.url()).search).toBe(""); await expect(page.getByRole("button", { name: "清除篩選" })).toHaveCount(0);
 });
 test("地圖在 CPU 降速 4 倍時拖曳仍然順", async ({ page }) => {
   await open(page, "/?range=half"); await jump(page, 11); const cdp = await page.context().newCDPSession(page); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });

@@ -11,29 +11,34 @@ const mapReady = async (page: Page) => {
   expect((await page.locator(".map-box").boundingBox())!.height).toBeGreaterThan(200); // 曾因樣式衝突變成 0，地圖全白
 };
 const count = (page: Page) => page.locator(".count");
-/** 打開「更多日期」或「種類」 */
+/** 打開「更多日期」 */
 const dates = async (page: Page) => { const b = page.getByRole("button", { name: "更多日期" }); if ((await b.getAttribute("aria-expanded")) !== "true") await b.click(); };
-const kinds = async (page: Page) => { const b = page.locator(".kinds"); if ((await b.getAttribute("aria-expanded")) !== "true") await b.click(); };
+const kind = (page: Page) => page.getByRole("combobox", { name: "種類" });
 
-test("首頁先看今天：現在封的和不能騎的在前面，一下就能換明天、週末和更長的期間", async ({ page }) => {
+test("首頁先看接下來半年，一下就能換今天、明天、週末和其他期間", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/"); const day = page.locator(".day-now"), on = (n: string) => page.getByRole("button", { name: n, exact: true });
-  await expect(day).toHaveText("今天 12/27（日）"); await expect(on("今天")).toHaveAttribute("aria-pressed", "true"); await expect(count(page)).toContainText("今天全台查到"); expect(new URL(page.url()).search).toBe("");
+  await expect(day).toHaveText("接下來半年"); await expect(count(page)).toContainText("接下來半年全台查到"); expect(new URL(page.url()).search).toBe(""); await expect(page.getByRole("button", { name: "清除篩選" })).toHaveCount(0); await expect(page.locator(".item").nth(10)).toBeAttached(); const many = await count(page).textContent(); await page.goto("/?range=half"); await expect(count(page)).toHaveText(many!); await page.goto("/");
+  await on("今天").click(); await expect(day).toHaveText("今天 12/27（日）"); await expect(on("今天")).toHaveAttribute("aria-pressed", "true"); await expect(count(page)).toContainText("今天全台查到"); await expect(page).toHaveURL(/date=today/); await page.reload(); await expect(day).toHaveText("今天 12/27（日）");
   for (const v of await page.locator(".items .item:not(.live-box .item) .ride").allTextContents()) expect(v).toMatch(/不能騎|只能牽行|可以騎|公告沒寫|還沒公告/);
   await on("明天").click(); await expect(day).toHaveText("明天 12/28（一）"); await expect(page).toHaveURL(/date=2026-12-28/);
   await on("這週末").click(); await expect(day).toHaveText("今天 12/27（日）"); /* 今天是週日，這週末只剩今天 */ await dates(page); await on("下週末").click(); await expect(day).toHaveText("1/2 到 1/3"); await expect(page.locator(".time")).toHaveCount(0);
-  await dates(page); await on("半年").click(); await expect(count(page)).toContainText("查到"); await expect(page.locator(".item").nth(10)).toBeAttached(); await on("今天").click(); await expect(day).toHaveText("今天 12/27（日）"); await expect(page).not.toHaveURL(/date=|range=/);
-  await kinds(page); await on("賽事").click(); await expect(day).toHaveText("今天 12/27（日）");
+  await dates(page); await on("半年").click(); await expect(count(page)).toContainText("查到"); await expect(page.locator(".item").nth(10)).toBeAttached(); await on("今天").click(); await expect(day).toHaveText("今天 12/27（日）"); await expect(page).toHaveURL(/date=today/); await expect(page).not.toHaveURL(/range=/);
+  await kind(page).selectOption("race"); await expect(day).toHaveText("今天 12/27（日）");
   await mapReady(page); await page.waitForTimeout(1500); await page.screenshot({ path: "test-results/shots/home-1440.png" });
   await page.setViewportSize({ width: 390, height: 844 }); await expect(page.locator(".map-brand")).toContainText("避封港"); await page.waitForTimeout(500); await page.screenshot({ path: "test-results/shots/home-390.png" });
+});
+test("只寫時間的舊網址仍是今天；從半年換成單日會停在今天", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/?time=12:00"); const day = page.locator(".day-now"); await expect(day).toContainText("今天"); await page.locator(".time.on-map input").focus(); await page.keyboard.press("Home"); await expect(page).not.toHaveURL(/time=/); await expect(day).toContainText("今天");
+  await page.goto("/"); await dates(page); await page.getByRole("button", { name: "單日", exact: true }).click(); await expect(day).toContainText("今天");
 });
 test("長期施工收成一行並寫數量，點開才列出", async ({ page }) => {
   await page.goto("/?range=half"); const g = page.locator(".group"); await expect(g.locator("summary")).toHaveText(/^長期施工和常態管制 \d+ 項$/); await expect(g.locator(".item").first()).toBeHidden(); await g.locator("summary").click(); await expect(g.locator(".item").first()).toBeVisible();
 });
 test("選縣市：清單、等級和地圖一起換，下次會記住；分享的網址優先", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/?range=half"); await mapReady(page); await page.locator(".selects select").selectOption("連江縣"); await expect(page).toHaveURL(/city=lienchiang/); await expect(page.locator(".level")).toContainText("基本"); await expect(count(page)).toContainText("連江縣沒有查到");
-  await page.goto("/"); await expect(page.locator(".selects select")).toHaveValue("lienchiang"); await page.goto("/?city=taipei"); await expect(page.locator(".selects select")).toHaveValue("taipei"); await expect(page.locator(".level")).toContainText("每天檢查");
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/?range=half"); await mapReady(page); await page.getByRole("combobox", { name: "縣市" }).selectOption("連江縣"); await expect(page).toHaveURL(/city=lienchiang/); await expect(page.locator(".level")).toContainText("基本"); await expect(count(page)).toContainText("連江縣沒有查到");
+  await page.goto("/"); await expect(page.getByRole("combobox", { name: "縣市" })).toHaveValue("lienchiang"); await page.goto("/?city=taipei"); await expect(page.getByRole("combobox", { name: "縣市" })).toHaveValue("taipei"); await expect(page.locator(".level")).toContainText("每天檢查");
   await page.goto("/?date=2027-01-23&id=2027-01-23-good-morning-taipei"); await expect(page.locator(".item[data-open]")).toHaveCount(1); // 記住的縣市不能把分享的那筆篩掉
-  await page.goto("/"); await page.locator(".selects select").selectOption(""); await page.goto("/"); await expect(page.locator(".selects select")).toHaveValue("");
+  await page.goto("/"); await page.getByRole("combobox", { name: "縣市" }).selectOption(""); await page.goto("/"); await expect(page.getByRole("combobox", { name: "縣市" })).toHaveValue("");
 });
 test("我的位置：同意才用，只移動地圖，不送出座標", async ({ page, context }) => {
   const sent: string[] = []; page.on("request", (x) => sent.push(x.url() + (x.postData() ?? ""))); await context.grantPermissions(["geolocation"], { origin: "http://localhost:3105" }); await context.setGeolocation({ latitude: 23.97395, longitude: 120.98215 });
@@ -88,7 +93,7 @@ test("指定日期用臺北的今天，選日期會寫進網址", async ({ page 
 test("接下來一週、一個月、半年：列出路段，選日期會離開", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/?date=2026-12-27");
   const top = async (s: string) => (await page.locator(s).boundingBox())!.y;
-  await dates(page); expect(await top(".day-now")).toBeLessThan(await top(".ranges")); expect(await top(".ranges")).toBeLessThan(await top(".kinds"));
+  await dates(page); expect(await top(".day-now")).toBeLessThan(await top(".ranges")); expect(await top(".ranges")).toBeLessThan(await top(".selects"));
   const run = page.locator(".item", { hasText: "早安臺北" });
   await page.getByRole("button", { name: "一週", exact: true }).click();
   await expect(page).toHaveURL(/range=week/); await expect(page.locator(".day-now")).toHaveText("接下來一週");
@@ -140,11 +145,16 @@ test("時間軸用鍵盤可調整，寫進網址", async ({ page }) => {
 test("種類篩選", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/?date=2026-12-06");
-  await expect(page.locator(".item").first()).toBeVisible();
+  await expect(count(page)).toContainText("查到");
   const all = await page.locator(".item").count();
-  await kinds(page); await page.getByRole("button", { name: "賽事", exact: true }).click();
-  await expect(page).toHaveURL(/type=race/);
-  await expect(page.locator(".item")).not.toHaveCount(all);
+  await expect(kind(page).locator("option")).toHaveText(["全部種類", "賽事", "大型活動", "河濱", "道路施工", "山區道路", "水門"]);
+  await kind(page).selectOption("race"); await expect(page).toHaveURL(/type=race/);
+  await expect(page.locator(".item")).not.toHaveCount(all); const race = await page.locator(".item").count();
+  // 縣市和種類兩個選單一樣高、並排
+  const [a, b] = await page.locator(".selects select").evaluateAll((l) => l.map((e) => { const r = e.getBoundingClientRect(); return [r.top, r.height]; })); expect(a).toEqual(b);
+  await kind(page).selectOption(""); await expect(page).not.toHaveURL(/type=/); await expect(page.locator(".item")).toHaveCount(all);
+  // 以前分享的網址可能有好幾種，照樣有效，選單上寫得出來
+  await page.goto("/?date=2026-12-06&type=race,event"); await expect(kind(page).locator("option:checked")).toHaveText("賽事、大型活動"); await expect(page.locator(".item").first()).toBeVisible(); expect(await page.locator(".item").count()).toBeGreaterThanOrEqual(race);
 });
 test("過去日期沒有資料時不能說沒有封路", async ({ page }) => {
   await page.goto("/?date=2026-07-01");
