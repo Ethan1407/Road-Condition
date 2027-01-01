@@ -1,0 +1,41 @@
+{
+ "excerpt": "台9線蘇花改115年度第4季聯防救災例行演練道路管制封閉",
+ "issues": [
+  "公告沒有寫明時間，請看片段填寫",
+  "請對照原公告的起訖點畫線"
+ ],
+ "closure": {
+  "id": "2026-11-19-hlpolice-4653",
+  "title": "台9線蘇花改115年度第4季聯防救災例行演練道路管制封閉",
+  "category": "roadwork",
+  "status": "confirmed",
+  "basis": "government",
+  "severity": "unknown",
+  "bicycleAccess": "unknown",
+  "windows": [],
+  "segments": [
+   {
+    "name": "台9線蘇花改115年度第4季聯防救災例行演練道路管制封閉",
+    "geometry": null,
+    "problem": "請依公告的起訖點畫線",
+    "extent": "approximate",
+    "level": "ground",
+    "direction": "unknown"
+   }
+  ],
+  "city": [
+   "hualien"
+  ],
+  "sources": [
+   {
+    "name": "花蓮縣警察局",
+    "url": "https://www.hlpb.gov.tw/system-contents/4653?node=16&level=",
+    "publishedAt": "2026-11-19",
+    "fetchedAt": "2027-01-01T21:51:34+08:00",
+    "readFrom": [
+     "text"
+    ]
+   }
+  ]
+ }
+}

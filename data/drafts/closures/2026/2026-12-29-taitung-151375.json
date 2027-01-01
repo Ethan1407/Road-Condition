@@ -1,0 +1,41 @@
+{
+ "excerpt": "臺東跨年倒數2天 交通管制、停車資訊及觀賞須知一次掌握縣長吳秀華邀您東漂跨年",
+ "issues": [
+  "公告沒有寫明時間，請看片段填寫",
+  "請對照原公告的起訖點畫線"
+ ],
+ "closure": {
+  "id": "2026-12-29-taitung-151375",
+  "title": "臺東跨年倒數2天 交通管制、停車資訊及觀賞須知一次掌握縣長吳秀華邀您東漂跨年",
+  "category": "roadwork",
+  "status": "confirmed",
+  "basis": "government",
+  "severity": "unknown",
+  "bicycleAccess": "unknown",
+  "windows": [],
+  "segments": [
+   {
+    "name": "臺東跨年倒數2天 交通管制、停車資訊及觀賞須知一次掌握縣長吳秀華邀您東漂跨年",
+    "geometry": null,
+    "problem": "請依公告的起訖點畫線",
+    "extent": "approximate",
+    "level": "ground",
+    "direction": "unknown"
+   }
+  ],
+  "city": [
+   "taitung"
+  ],
+  "sources": [
+   {
+    "name": "臺東縣政府",
+    "url": "https://www.taitung.gov.tw/News_Content.aspx?n=13370&s=151375",
+    "publishedAt": "2026-12-29",
+    "fetchedAt": "2027-01-01T21:51:34+08:00",
+    "readFrom": [
+     "text"
+    ]
+   }
+  ]
+ }
+}

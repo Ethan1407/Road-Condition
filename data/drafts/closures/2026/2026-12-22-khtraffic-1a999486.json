@@ -1,0 +1,41 @@
+{
+ "excerpt": "行憲紀念日連假車潮多 高市籲多用公共運輸、留意交通管制資訊",
+ "issues": [
+  "公告沒有寫明時間，請看片段填寫",
+  "請對照原公告的起訖點畫線"
+ ],
+ "closure": {
+  "id": "2026-12-22-khtraffic-1a999486",
+  "title": "行憲紀念日連假車潮多 高市籲多用公共運輸、留意交通管制資訊",
+  "category": "roadwork",
+  "status": "confirmed",
+  "basis": "government",
+  "severity": "unknown",
+  "bicycleAccess": "unknown",
+  "windows": [],
+  "segments": [
+   {
+    "name": "行憲紀念日連假車潮多 高市籲多用公共運輸、留意交通管制資訊",
+    "geometry": null,
+    "problem": "請依公告的起訖點畫線",
+    "extent": "approximate",
+    "level": "ground",
+    "direction": "unknown"
+   }
+  ],
+  "city": [
+   "kaohsiung"
+  ],
+  "sources": [
+   {
+    "name": "高雄市交通局",
+    "url": "https://www.tbkc.gov.tw/Message/Bulletin/News?id=1a999486-154f-4ed0-8fa8-06baeaee9271",
+    "publishedAt": "2026-12-22",
+    "fetchedAt": "2027-01-01T21:51:34+08:00",
+    "readFrom": [
+     "text"
+    ]
+   }
+  ]
+ }
+}
