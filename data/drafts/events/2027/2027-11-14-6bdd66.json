@@ -1,0 +1,32 @@
+{
+ "issues": [
+  "交通部觀光署活動資料的日期是 2027-11-07，和這裡不同，請確認"
+ ],
+ "event": {
+  "id": "2027-11-14-6bdd66",
+  "name": "2027台灣米倉田中馬拉松",
+  "sport": "running",
+  "startDate": "2027-11-14",
+  "venue": {
+   "name": "田中鎮景崧文化教育園區",
+   "city": "彰化縣"
+  },
+  "distances": [
+   "42.195K",
+   "21.2K",
+   "9.7K",
+   "4.6K"
+  ],
+  "organizer": "中華民國舒康樂活運動協會",
+  "registration": {},
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2027-01-02T14:35:08+08:00"
+   }
+  ]
+ }
+}

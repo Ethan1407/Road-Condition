@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T10:12:31+08:00",
+ "at": "2027-01-02T14:35:29+08:00",
  "sources": [
   {
    "id": "heo",
@@ -7,7 +7,7 @@
    "enabled": true,
    "ok": true,
    "count": 20,
-   "okAt": "2027-01-02T10:12:31+08:00"
+   "okAt": "2027-01-02T14:35:29+08:00"
   },
   {
    "id": "nco",
@@ -15,7 +15,7 @@
    "enabled": true,
    "ok": true,
    "count": 20,
-   "okAt": "2027-01-02T10:12:31+08:00"
+   "okAt": "2027-01-02T14:35:29+08:00"
   },
   {
    "id": "dot",
@@ -23,7 +23,7 @@
    "enabled": true,
    "ok": true,
    "count": 20,
-   "okAt": "2027-01-02T10:12:31+08:00"
+   "okAt": "2027-01-02T14:35:29+08:00"
   },
   {
    "id": "td",
@@ -31,7 +31,7 @@
    "enabled": true,
    "ok": true,
    "count": 20,
-   "okAt": "2027-01-02T10:12:31+08:00"
+   "okAt": "2027-01-02T14:35:29+08:00"
   },
   {
    "id": "ntpw",
@@ -39,7 +39,7 @@
    "enabled": true,
    "ok": true,
    "count": 15,
-   "okAt": "2027-01-02T10:12:31+08:00"
+   "okAt": "2027-01-02T14:35:29+08:00"
   },
   {
    "id": "nttraffic",
@@ -47,7 +47,7 @@
    "enabled": true,
    "ok": true,
    "count": 15,
-   "okAt": "2027-01-02T10:12:31+08:00"
+   "okAt": "2027-01-02T14:35:29+08:00"
   },
   {
    "id": "tyopc",
@@ -55,7 +55,7 @@
    "enabled": true,
    "ok": true,
    "count": 20,
-   "okAt": "2027-01-02T10:12:31+08:00"
+   "okAt": "2027-01-02T14:35:29+08:00"
   },
   {
    "id": "tyoram",
@@ -63,7 +63,7 @@
    "enabled": true,
    "ok": true,
    "count": 19,
-   "okAt": "2027-01-02T10:12:31+08:00"
+   "okAt": "2027-01-02T14:35:29+08:00"
   },
   {
    "id": "tydaxi",
@@ -71,7 +71,7 @@
    "enabled": true,
    "ok": true,
    "count": 20,
-   "okAt": "2027-01-02T10:12:31+08:00"
+   "okAt": "2027-01-02T14:35:29+08:00"
   },
   {
    "id": "tytaoyuan",
@@ -79,7 +79,7 @@
    "enabled": true,
    "ok": true,
    "count": 12,
-   "okAt": "2027-01-02T10:12:31+08:00"
+   "okAt": "2027-01-02T14:35:29+08:00"
   },
   {
    "id": "tyzhongli",
@@ -87,7 +87,7 @@
    "enabled": true,
    "ok": true,
    "count": 20,
-   "okAt": "2027-01-02T10:12:31+08:00"
+   "okAt": "2027-01-02T14:35:29+08:00"
   },
   {
    "id": "typingzhen",
@@ -95,7 +95,7 @@
    "enabled": true,
    "ok": true,
    "count": 20,
-   "okAt": "2027-01-02T10:12:31+08:00"
+   "okAt": "2027-01-02T14:35:29+08:00"
   },
   {
    "id": "tybade",
@@ -103,7 +103,7 @@
    "enabled": true,
    "ok": true,
    "count": 20,
-   "okAt": "2027-01-02T10:12:31+08:00"
+   "okAt": "2027-01-02T14:35:29+08:00"
   },
   {
    "id": "tyyangmei",
@@ -111,7 +111,7 @@
    "enabled": true,
    "ok": true,
    "count": 20,
-   "okAt": "2027-01-02T10:12:31+08:00"
+   "okAt": "2027-01-02T14:35:29+08:00"
   },
   {
    "id": "tyguishan",
@@ -119,7 +119,7 @@
    "enabled": true,
    "ok": true,
    "count": 20,
-   "okAt": "2027-01-02T10:12:31+08:00"
+   "okAt": "2027-01-02T14:35:29+08:00"
   },
   {
    "id": "tydayuan",
@@ -127,7 +127,7 @@
    "enabled": true,
    "ok": true,
    "count": 20,
-   "okAt": "2027-01-02T10:12:31+08:00"
+   "okAt": "2027-01-02T14:35:29+08:00"
   },
   {
    "id": "tylongtan",
@@ -135,7 +135,7 @@
    "enabled": true,
    "ok": true,
    "count": 20,
-   "okAt": "2027-01-02T10:12:31+08:00"
+   "okAt": "2027-01-02T14:35:29+08:00"
   },
   {
    "id": "tccon",
@@ -144,7 +144,7 @@
    "ok": false,
    "count": 30,
    "error": "連線失敗：fetch failed，UND_ERR_CONNECT_TIMEOUT",
-   "fails": 7,
+   "fails": 8,
    "relayAt": "2027-01-01T21:51:34+08:00"
   },
   {
@@ -153,7 +153,7 @@
    "enabled": true,
    "ok": true,
    "count": 3,
-   "okAt": "2027-01-02T10:12:31+08:00"
+   "okAt": "2027-01-02T14:35:29+08:00"
   },
   {
    "id": "tcpolice",
@@ -162,7 +162,7 @@
    "ok": false,
    "count": 15,
    "error": "連線失敗：fetch failed，ETIMEDOUT",
-   "fails": 7,
+   "fails": 8,
    "relayAt": "2027-01-01T21:51:34+08:00"
   },
   {
@@ -171,7 +171,7 @@
    "enabled": true,
    "ok": true,
    "count": 60,
-   "okAt": "2027-01-02T10:12:31+08:00"
+   "okAt": "2027-01-02T14:35:29+08:00"
   },
   {
    "id": "sunmoon",
@@ -179,7 +179,7 @@
    "enabled": true,
    "ok": true,
    "count": 15,
-   "okAt": "2027-01-02T10:12:31+08:00"
+   "okAt": "2027-01-02T14:35:29+08:00"
   },
   {
    "id": "hlpolice",
@@ -188,7 +188,7 @@
    "ok": false,
    "count": 36,
    "error": "連線失敗：fetch failed，UND_ERR_CONNECT_TIMEOUT",
-   "fails": 7,
+   "fails": 8,
    "relayAt": "2027-01-01T21:51:34+08:00"
   },
   {
@@ -197,7 +197,7 @@
    "enabled": true,
    "ok": true,
    "count": 9,
-   "okAt": "2027-01-02T10:12:31+08:00"
+   "okAt": "2027-01-02T14:35:29+08:00"
   },
   {
    "id": "khtraffic",
@@ -206,7 +206,7 @@
    "ok": false,
    "count": 11,
    "error": "連線失敗：fetch failed，UND_ERR_CONNECT_TIMEOUT",
-   "fails": 7,
+   "fails": 8,
    "relayAt": "2027-01-01T21:51:34+08:00"
   },
   {
@@ -216,7 +216,7 @@
    "ok": false,
    "count": 60,
    "error": "連線失敗：fetch failed，UND_ERR_CONNECT_TIMEOUT",
-   "fails": 7,
+   "fails": 8,
    "relayAt": "2027-01-01T21:51:34+08:00"
   },
   {
@@ -233,7 +233,7 @@
    "ok": false,
    "count": 60,
    "error": "連線失敗：fetch failed，ETIMEDOUT",
-   "fails": 7,
+   "fails": 8,
    "relayAt": "2027-01-01T21:51:34+08:00"
   },
   {
@@ -243,7 +243,7 @@
    "ok": false,
    "count": 60,
    "error": "連線失敗：fetch failed，ECONNREFUSED",
-   "fails": 7,
+   "fails": 8,
    "relayAt": "2027-01-01T21:51:34+08:00"
   },
   {
@@ -253,7 +253,7 @@
    "ok": false,
    "count": 60,
    "error": "連線失敗：fetch failed，UND_ERR_CONNECT_TIMEOUT",
-   "fails": 7,
+   "fails": 8,
    "relayAt": "2027-01-01T21:51:34+08:00"
   },
   {
@@ -262,7 +262,7 @@
    "enabled": true,
    "ok": true,
    "count": 10,
-   "okAt": "2027-01-02T10:12:31+08:00"
+   "okAt": "2027-01-02T14:35:29+08:00"
   },
   {
    "id": "phpolice",
@@ -271,7 +271,7 @@
    "ok": false,
    "count": 15,
    "error": "連線失敗：fetch failed，ETIMEDOUT",
-   "fails": 7,
+   "fails": 8,
    "relayAt": "2027-01-01T21:51:34+08:00"
   },
   {
@@ -280,12 +280,12 @@
    "enabled": true,
    "ok": true,
    "count": 60,
-   "okAt": "2027-01-02T10:12:31+08:00"
+   "okAt": "2027-01-02T14:35:29+08:00"
   }
  ],
  "skipped": {
-  "汽車專用道路": 1,
-  "已結束": 6
+  "已結束": 6,
+  "汽車專用道路": 1
  },
  "updates": [
   {
@@ -385,12 +385,6 @@
    "from": "桃園市龍潭警分局"
   },
   {
-   "title": "中華民國116年元旦總統府升旗典禮(含預演) 活動交通管制、疏導措施",
-   "url": "https://td.police.gov.taipei/News_Content.aspx?n=B19CFD7B4346611D&sms=72544237BBE4C5F6&s=5823FFF45DF707BB",
-   "date": "2026-12-23",
-   "from": "臺北市交通警察大隊"
-  },
-  {
    "title": "行憲紀念日連假大溪迎人潮 老街徒步區、交通疏導全上路",
    "url": "https://www.typd.gov.tw/daxi/index.php?catid=384&cid=5&id=131310&action=view",
    "date": "2026-12-23",
@@ -413,12 +407,6 @@
    "url": "https://www.traffic.ntpc.gov.tw/home.jsp?id=54fa46e9e522dde4&act=be4f48068b2b0031&dataserno=0ce547e968fefc5024aa6fcc5fedcc41",
    "date": "2026-12-20",
    "from": "新北市交通局"
-  },
-  {
-   "title": "因應「2027臺北最HIGH新年城」活動,信義區周邊公車改道措施",
-   "url": "https://dot.gov.taipei/News_Content.aspx?n=C41A7FC0570A20B3&sms=72544237BBE4C5F6&s=E65F3A6276655636",
-   "date": "2026-12-18",
-   "from": "臺北市交通局"
   },
   {
    "title": "台74線西行6k~4K路面改善工程,請依現場替代道路指示牌面改道行駛。",
@@ -571,5 +559,5 @@
    }
   ]
  },
- "okAt": "2027-01-02T10:12:31+08:00"
+ "okAt": "2027-01-02T14:35:29+08:00"
 }
