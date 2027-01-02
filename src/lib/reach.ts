@@ -10,7 +10,7 @@ const time = z.iso.datetime({ offset: true }), file = z.object({ at: time, sourc
 /** 讀每天的抓取紀錄。格式不對時回傳 null；時間在未來的不算 */
 export function readReach(raw: unknown, /** 不寫就用紀錄本身的時間 */ now?: string): Reach | null {
   const r = file.safeParse(raw); if (!r.success) return null; const at = now ?? r.data.at, ok: Record<string, string> = {};
-  for (const s of r.data.sources) { const t = [s.ok && s.enabled !== false ? r.data.at : undefined, s.okAt, s.relayAt].filter((x): x is string => !!x && ms(x) <= ms(at) + 10 * 60_000).sort((a, b) => ms(b) - ms(a))[0]; if (t) ok[s.id] = t; }
+  for (const s of r.data.sources) { if (s.enabled === false) continue; /* 停用的不算抓得到 */ const t = [s.ok ? r.data.at : undefined, s.okAt, s.relayAt].filter((x): x is string => !!x && ms(x) <= ms(at) + 10 * 60_000).sort((a, b) => ms(b) - ms(a))[0]; if (t) ok[s.id] = t; }
   return { at, ok };
 }
 export const isReached = (r: Reach, id: string): boolean => { const t = r.ok[id]; return !!t && ms(r.at) - ms(t) <= REACH_MS; };

@@ -55,7 +55,7 @@ export function ReviewPage() {
         {past.length > 0 && <><h2>已過期 {past.length} 筆</h2>{rows(past)}</>}
         {late.length > 0 && <div className="warn">{late.map((x) => <b key={x}>{x}<br /></b>)}<p>在專案資料夾執行 <code>npm run update</code>，再重新整理這一頁。</p></div>}
         {!late.length && list.pbs?.okAt && <p className="muted">警廣路況更新於 {shortDate(isoDate(list.pbs.okAt))} {list.pbs.okAt.slice(11, 16)}</p>}
-        {(list.closureStatus?.sources ?? []).some((s) => !s.ok) && <div className="warn"><b>有來源這次沒有抓到</b><ul>{list.closureStatus!.sources.filter((s) => !s.ok).map((s) => <li key={s.id}>{s.name}：{s.error}</li>)}</ul></div>}
+        {(list.closureStatus?.sources ?? []).some((s) => s.enabled && !s.ok) && <div className="warn"><b>有來源這次沒有抓到</b><ul>{list.closureStatus!.sources.filter((s) => s.enabled && !s.ok).map((s) => <li key={s.id}>{s.name}：{s.error}</li>)}</ul></div>}
         {changedAt.length > 0 && <div className="warn"><b>來源內容有變動</b><ul>{changedAt.map((u) => <li key={u.id}>{u.title}</li>)}</ul></div>}
         {!!list.closureStatus?.official?.checks.length && <details open><summary>賽前比對：找到 {list.closureStatus.official.checks.length} 則官方公告</summary><ul className="done">{list.closureStatus.official.checks.map((k) => <li key={k.url}><a href={k.url} target="_blank" rel="noopener noreferrer">{k.event}（{shortDate(k.date)}）<small>{k.from}：{k.title}</small><small>{k.diffs.length ? k.diffs.join("；") : "和已核准的資料一致"}</small></a></li>)}</ul></details>}
         {!!list.closureStatus?.official?.waiting.length && <details><summary>兩週內比賽、還沒看到官方公告 {list.closureStatus.official.waiting.length} 場</summary><ul className="done">{list.closureStatus.official.waiting.map((e) => <li key={e.id}><span>{e.name}<small>{shortDate(e.date)}</small></span></li>)}</ul></details>}

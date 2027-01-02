@@ -3,6 +3,7 @@ import type { DraftFile } from "../../src/lib/draft.ts";
 import type { ClosureStatus } from "../../src/lib/review-store.ts";
 import type { Closure, SportsEvent } from "../../src/lib/schema.ts";
 import { addDays } from "../../src/lib/time.ts";
+import { text } from "./events.ts";
 import { type Fetcher, why } from "./http.ts";
 import { bodyOf, isLead, lastDate, noticeDraft, type NoticeSource } from "./notices.ts";
 import { diffs, findEvent, updateDraft } from "./official.ts";
@@ -14,11 +15,11 @@ type Ask = { sources: readonly NoticeSource[]; http: Pick<Fetcher, "text">; /** 
 export async function runNotices({ sources, http: f, mine, events, closures, before, today, at, keep, leadsToo = false }: Ask) {
   const leads: Lead[] = [], skipped: Record<string, number> = {}, checks: NonNullable<ClosureStatus["official"]>["checks"] = [], found = new Set<string>();
   const done = await Promise.all(sources.map(async (s): Promise<Source> => {
-    const old = before?.find((x) => x.id === s.id), base = { id: s.id, name: s.name, enabled: s.enabled };
+    const old = before?.find((x) => x.id === s.id), on = s.enabled && !s.refuses, base = { id: s.id, name: s.name, enabled: on };
     const lead = (n: (typeof leads)[number]) => { if (!isFast(n.title) && !((lastDate(n.title, n.date) ?? today) < today)) leads.push({ title: n.title, url: n.url, date: n.date, from: s.name }); };
-    if (!s.enabled) return { ...base, ok: true, count: 0 };
+    if (!on) return { ...base, ok: false, count: 0 }; // 停用或拒絕讀取的不發請求，也不算成功
     try {
-      const all = s.parse(await f.text(s.url), s.url), hits = all.filter((n) => n.date >= addDays(today, -60) && isLead(n)); if (!all.length) throw new Error("抓到 0 筆，可能是格式改了");
+      const html = await f.text(s.url), all = s.parse(html, s.url), hits = all.filter((n) => n.date >= addDays(today, -60) && isLead(n)); if (!all.length) throw new Error(`抓到 0 筆，可能是格式改了（網頁標題「${text(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? "").slice(0, 40)}」，${html.length} 字）`);
       // 賽前比對：對到活動的公告不管哪個機關都讀內文
       const used = new Set<string>();
       for (const n of hits) {

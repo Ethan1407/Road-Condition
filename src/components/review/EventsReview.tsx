@@ -22,7 +22,7 @@ export function EventsReview({ list, act, busy, onDirty, dirty }: { list: Review
   const run = async (a: ReviewAction, done: string) => { if (await act(a, done)) { setPicked(new Set()); setReason(""); } };
   const edit = (id: string | null) => { if (dirty && !window.confirm("有還沒儲存的修改，要放棄嗎？")) return; onDirty(false); setEditing(id); };
   const tracking = [...list.approvedEvents, ...list.eventDrafts.map((d) => d.file.event)].filter((e) => lastDay(e) >= today && e.venue.city && e.status !== "cancelled" && ![...list.approved, ...list.drafts.map((d) => d.file.closure)].some((c) => c.eventId === e.id)).sort((a, b) => a.startDate.localeCompare(b.startDate));
-  const failed = list.status?.sources.filter((s) => !s.ok) ?? [];
+  const failed = list.status?.sources.filter((s) => s.enabled && !s.ok) ?? [];
   const rows = (xs: Item[]) => <ul className="ev-rows">{xs.map((x) => { const e = x.file.event, r = inspectEvent(x.file, today); return (
     <li key={e.id}><div className="ev-row">
       <label><input type="checkbox" aria-label={`選取 ${e.name}`} checked={picked.has(e.id)} onChange={(v) => pick(e.id, v.target.checked)} /></label>

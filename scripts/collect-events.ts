@@ -18,7 +18,7 @@ const before: CollectStatus | null = fs.existsSync(STATUS) ? (JSON.parse(fs.read
 const f = new Fetcher(), raws: Raw[] = [], sources: CollectStatus["sources"] = [];
 await Promise.all(EVENT_SOURCES.map(async (s) => {
   const old = before?.sources.find((x) => x.id === s.id)?.count ?? 0, base = { id: s.id, name: s.name, enabled: s.enabled };
-  if (!s.enabled) { sources.push({ ...base, ok: true, count: 0 }); return; }
+  if (!s.enabled) { sources.push({ ...base, ok: false, count: 0 }); return; }
   try {
     const got = await s.load(f, today);
     if (!got.length) throw new Error(old ? `抓到 0 筆，但上次有 ${old} 筆，可能是網站改版` : "抓到 0 筆");
@@ -49,7 +49,7 @@ const fine = new Set(sources.filter((s) => s.ok && s.enabled).map((s) => s.name)
 const gone = drafts.map((x) => x.d.event).filter((e) => e.startDate > today && !seen.has(e.id) && e.sources.every((s) => fine.has(s.name)) && ![...approved, ...rejected].some((a) => same(flat(a), flat(e)))).map((e) => ({ id: e.id, name: e.name }));
 const status: CollectStatus = { at, sources, found: merged.length, onlyOne: merged.filter((m) => m.draft.event.sources.length === 1).length, undated: raws.filter((r) => !r.startDate).map((r) => ({ name: r.name, url: r.url ?? r.page })), updates, gone };
 write(STATUS, status);
-for (const s of sources) console.log(`${s.ok ? "成功" : "失敗"}　${s.name}　${s.ok ? `${s.count} 筆` : s.error}`);
+for (const s of sources) console.log(s.enabled ? `${s.ok ? "成功" : "失敗"}　${s.name}　${s.ok ? `${s.count} 筆` : s.error}` : `停用　${s.name}`);
 const up = merged.filter((m) => (m.draft.event.endDate ?? m.draft.event.startDate) >= today).length;
 console.log(`合併後 ${merged.length} 場（未來 ${up}、過去 ${merged.length - up}）；只出現在一個來源的 ${status.onlyOne} 場。新增草稿 ${added}、更新草稿 ${changed}、已處理過 ${known}。`);
 if (sources.every((s) => !s.ok)) process.exitCode = 1;

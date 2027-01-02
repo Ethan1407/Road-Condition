@@ -10,6 +10,7 @@ describe("最後檢查公告", () => {
     expect(readChecked({ at, sources: s(true, true, false) }, now)).toBe(at); expect(readChecked({ at, sources: s(false, true, false) }, now)).toBeNull();
     expect(readChecked({ at, okAt: "2026-12-28T09:00:00+08:00", sources: s(false) }, now)).toBe("2026-12-28T09:00:00+08:00");
   });
+  it("停用的來源不算進過半", () => { const on = (ok: boolean, enabled: boolean) => ({ ok, enabled }); expect(readChecked({ at, sources: [on(true, true), on(false, true), on(true, false)] }, now)).toBeNull(); expect(readChecked({ at, sources: [on(true, true), on(false, false), on(false, false)] }, now)).toBe(at); });
   it("格式不對、沒有來源或時間在未來時不寫", () => { for (const x of [null, {}, { at: "昨天", sources: s(true) }, { at, sources: [] }, { at: "2027-01-05T00:00:00+08:00", sources: s(true) }]) expect(readChecked(x, now)).toBeNull(); });
   it("超過 48 小時算太久", () => { expect(isStale(at, ms(at) + 48 * 3600_000)).toBe(false); expect(isStale(at, ms(at) + 48 * 3600_000 + 1)).toBe(true); });
   it("10 分鐘內只讀一次，失敗後 1 分鐘再試", async () => {

@@ -6,9 +6,9 @@ import { ms, toIso } from "./time.ts";
 export const CHECKED = { url: "https://raw.githubusercontent.com/Ethan1407/Road-Condition/main/data/status/closures.json", keepMs: 10 * 60_000, retryMs: 60_000 } as const;
 export type Checked = { /** 上次成功檢查機關公告的時間；讀不到是 null */ at: string | null; /** 各地方來源最後成功的時間，讀不到是 null */ reach: Reach | null };
 const time = z.string().refine((s) => /^\d{4}-\d{2}-\d{2}T[\d:]{8}\+08:00$/.test(s) && !Number.isNaN(ms(s)));
-const file = z.object({ at: time, okAt: time.optional(), sources: z.array(z.object({ ok: z.boolean() })) });
-/** 過半的來源有抓到才算一次成功的檢查 */
-export const mostOk = (s: { ok: boolean }[]) => s.length > 0 && s.filter((x) => x.ok).length * 2 > s.length;
+const file = z.object({ at: time, okAt: time.optional(), sources: z.array(z.object({ ok: z.boolean(), enabled: z.boolean().optional() })) });
+/** 過半的來源有抓到才算一次成功的檢查，停用的不算 */
+export const mostOk = (all: { ok: boolean; enabled?: boolean | undefined }[]) => { const s = all.filter((x) => x.enabled !== false); return s.length > 0 && s.filter((x) => x.ok).length * 2 > s.length; };
 /** 檔案格式不對或時間在未來時回傳 null，不能猜 */
 export function readChecked(raw: unknown, now: number): string | null {
   const r = file.safeParse(raw); if (!r.success) return null;

@@ -6,7 +6,7 @@ import { text } from "./events.ts";
 import { isFast, parseTimes, scrub } from "./pbs.ts";
 
 export type Notice = { title: string; url: string; date: string };
-export type NoticeSource = { id: string; name: string; enabled: boolean; url: string; draft: boolean; city: CountyCode; /** 只談公車改道的來源不產生更新草稿 */ bus?: boolean; /** 從 GitHub 連不上，只在使用者的電腦抓 */ local?: boolean; /** 網站明白拒絕過，電腦也不代抓 */ refuses?: boolean; parse: (h: string, page: string) => Notice[] };
+export type NoticeSource = { id: string; name: string; enabled: boolean; url: string; draft: boolean; city: CountyCode; /** 只談公車改道的來源不產生更新草稿 */ bus?: boolean; /** 從 GitHub 連不上，只在使用者的電腦抓 */ local?: boolean; /** 網站明白拒絕讀取：等於停用，不再發請求，電腦也不代抓 */ refuses?: boolean; parse: (h: string, page: string) => Notice[] };
 /** 臺北市各機關共用的列表格式 */
 export function parseNotices(h: string, page: string): Notice[] {
   return h.split(/<tr\b/).slice(1).flatMap((r) => {
@@ -72,7 +72,7 @@ export const NOTICE_SOURCES: NoticeSource[] = [
   { ...at("tainan", "tntraffic", "臺南市交通局", "https://traffic.tainan.gov.tw/Announcement/trafficcontrol"), draft: true }, // 每則都寫明時段和路段，直接做成草稿
   at("kaohsiung", "khtraffic", "高雄市交通局", "https://www.tbkc.gov.tw/Message/Bulletin/News"),
   at("taitung", "taitung", "臺東縣政府", "https://www.taitung.gov.tw/News.aspx?n=13370&sms=12652&page=1&PageSize=60"),
-  { ...at("hsinchu_city", "hctraffic", "新竹市交通處", "https://dep-traffic.hccg.gov.tw/ch/home.jsp?id=19&parentpath=0,3"), refuses: true }, // 回 403 拒絕，不從別的地方再抓
+  { ...at("hsinchu_city", "hctraffic", "新竹市交通處", "https://dep-traffic.hccg.gov.tw/ch/home.jsp?id=19&parentpath=0,3"), refuses: true }, // 一直回 403，停用
   at("hsinchu", "hsinchu", "新竹縣政府", "https://www.hsinchu.gov.tw/News.aspx?n=153&sms=8603&page=1&PageSize=60"),
   at("pingtung", "pingtung", "屏東縣政府", "https://www.pthg.gov.tw/News.aspx?n=EC690F93E81FF22D&sms=90586F8A7E5F4397&page=1&PageSize=60"),
   at("miaoli", "miaoli", "苗栗縣交通安全網", "https://traffic.miaoli.gov.tw/News.aspx?n=2398&sms=10274&page=1&PageSize=60"),

@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { verdict } from "../scripts/collect/guard.ts";
 import { Fetcher } from "../scripts/collect/http.ts";
 import { noticeLines, radioDue, statusLines } from "../scripts/collect/live-status.ts";
 import { NOTICE_SOURCES } from "../scripts/collect/notices.ts";
@@ -54,6 +55,19 @@ describe("電腦代抓的地方公告", () => {
     const list = `<ul>${[1, 2].map((i) => `<li><a href="/Message/Bulletin/News?id=${i}b7d1e38-8f39-4fc8-b9a8-4a67a5b810b7">第${i}則道路施工改道措施請用路人注意</a> 2026-12-2${i}</li>`).join("")}</ul>`, s = NOTICE_SOURCES.filter((x) => x.id === "khtraffic").map((x) => ({ ...x, draft: true })), ask = { sources: s, mine: [], events: [], closures: [], today: "2027-01-01", at: AT, keep: () => undefined, leadsToo: true };
     const a = await runNotices({ ...ask, http: { text: async () => list }, before: undefined }); expect(a.sources[0]).toMatchObject({ ok: true, okAt: AT }); expect(a.leads).toHaveLength(2);
     const b = await runNotices({ ...ask, http: { text: async () => { throw new Error("逾時"); } }, before: a.sources }); expect(b.sources[0]).toMatchObject({ ok: false, okAt: AT, fails: 1 });
+  });
+  it("拒絕讀取的來源直接停用：一個請求都不發，也不算成功", async () => {
+    const no = NOTICE_SOURCES.filter((s) => s.refuses); expect(no.map((s) => s.id)).toContain("hctraffic"); let asked = 0;
+    const r = await runNotices({ sources: [...no, { ...NOTICE_SOURCES[0]!, enabled: false }], http: { text: async () => { asked++; return ""; } }, mine: [], events: [], closures: [], before: no.map((s) => src(s.id, false, { fails: 6, error: "網站拒絕（403）" })), today: "2027-01-02", at: AT, keep: () => undefined });
+    expect(asked).toBe(0); for (const s of r.sources) { expect(s).toMatchObject({ enabled: false, ok: false, count: 0 }); expect(s.okAt).toBeUndefined(); expect(s.fails).toBeUndefined(); }
+    const now = reach(...r.sources, src("heo", true)); expect(levelOf("hsinchu_city", now)).toBe("basic"); expect(lastReached("hsinchu_city", now)).toBeNull(); expect(levelText("hsinchu_city", now)).toContain("地方公告目前抓不到");
+    expect(levelOf("hsinchu_city", reach(src("hctraffic", true, { enabled: false, okAt: AT })))).toBe("basic"); expect(relayIds(r.sources)).toEqual([]);
+    // 停用的不讓整次失敗，其他來源連續失敗 3 次仍然要通知
+    expect(verdict([...r.sources, src("heo", true)]).broken).toBe(false); expect(verdict([...r.sources, src("heo", true), src("kinmen", false, { fails: 3 })]).broken).toBe(true); expect(verdict(r.sources).broken).toBe(true);
+  });
+  it("抓到 0 筆時，寫出網頁標題和長度，才看得出是改版還是暫時的", async () => {
+    const r = await runNotices({ sources: NOTICE_SOURCES.filter((s) => s.id === "kinmen"), http: { text: async () => "<title> 系統維護中 </title><p>請稍候</p>" }, mine: [], events: [], closures: [], before: undefined, today: "2027-01-02", at: AT, keep: () => undefined });
+    expect(r.sources[0]).toMatchObject({ ok: false, fails: 1 }); expect(r.sources[0]!.error).toMatch(/抓到 0 筆.*系統維護中.*\d+ 字/);
   });
   it("抓取工具遇到 403 就停，不重試", async () => { let n = 0; const f = new Fetcher({ cache: null, gap: 0, get: async (u) => { n++; return { status: u.endsWith("robots.txt") ? 404 : 403, type: "text/html", body: Buffer.from("") }; } }); await expect(f.text("https://a.example/x")).rejects.toThrow("網站拒絕"); expect(n).toBe(2); });
 });
