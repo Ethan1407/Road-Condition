@@ -48,7 +48,7 @@ export function shared(load: () => Promise<Live>, clock: () => number = Date.now
   return (): Promise<Live> => { if (!last || clock() >= last.until) { const mine = { until: clock() + LIVE.keepMs, value: load() }; last = mine; void mine.value.then((l) => { if (l.state !== "ok") mine.until = clock() + LIVE.retryMs; }); } return last.value; };
 }
 /** 平均每 5 分鐘最多向來源要一次清單；示警檔不會變，抓過就留著 */
-export function liveSource(get: Get, clock: () => number = Date.now, wait: (ms: number) => Promise<unknown> = (n) => new Promise((r) => setTimeout(r, n))) {
+export function liveSource(get: Get, clock: () => number = Date.now, wait: (ms: number) => Promise<unknown> = (n) => new Promise((r) => setTimeout(r, n)), /** 把公里數換成路段，見 live-road.ts */ locate: (i: LiveItem) => Partial<LiveItem> = () => ({})) {
   const caps = new Map<string, ReturnType<typeof readCap>>();
   const load = async (): Promise<Live> => {
     try {
@@ -57,7 +57,7 @@ export function liveSource(get: Get, clock: () => number = Date.now, wait: (ms: 
       // 位置是次要的：一次最多補 2 筆，其餘先只列在清單，下次再補
       for (const i of missing.slice(0, LIVE.details)) { try { await wait(LIVE.gapMs); caps.set(i.cap, readCap(await get(i.cap))); } catch { break; } }
       if (caps.size > 500) for (const k of [...caps.keys()].slice(0, 250)) caps.delete(k);
-      return { state: "ok", dataAt, fetchedAt, items: items.map(({ cap, ...i }) => { const c = caps.get(cap), at = c?.point ? countyAt(c.point, 300) : null; return { ...i, kind: c?.kind ?? "", point: at ? c!.point : null, county: i.county ?? at }; }) };
+      return { state: "ok", dataAt, fetchedAt, items: items.map(({ cap, ...i }) => { const c = caps.get(cap), at = c?.point ? countyAt(c.point, 300) : null; const item: LiveItem = { ...i, kind: c?.kind ?? "", point: at ? c!.point : null, county: i.county ?? at }; return { ...item, ...locate(item) }; }) };
     } catch (e) { console.error(`省道即時封閉抓取失敗：${reason(e)}`); return { state: "unavailable" }; }
   };
   return shared(load, clock);

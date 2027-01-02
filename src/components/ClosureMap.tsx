@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import type { FeatureCollection } from "geojson";
 import type { FilterSpecification, GeoJSONSource, Map as MlMap, LayerSpecification, Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { verdict, type ActiveClosure } from "../lib/closures.ts";
+import { LIVE_NOTE, verdict, type ActiveClosure } from "../lib/closures.ts";
 import { roadTag } from "../lib/closure-text.ts";
 import { COUNTIES, COUNTY_BOUNDS, type CountyCode } from "../lib/counties.ts";
 import { byCounty, countyTags, ISLANDS, TAG_H, tagWidth, type Tag } from "../lib/county-tags.ts";
@@ -12,6 +12,8 @@ import { blankImage, blankOffset, gapImage, IMAGE, iconOf, iconOffset, signImage
 import labels from "../lib/map-labels.json" with { type: "json" };
 import { boundsOf, LEVELS, lines, SHIFTS, SIGN_SCALE, SIGN_ZOOMS, signs, type Bounds, type SignProps } from "../lib/map-marks.ts";
 import { animate, createMap, MAP_COLORS, type Created } from "../lib/map.ts";
+import type { BaseState } from "../lib/basemap.ts";
+import { BaseNote } from "./BaseNote.tsx";
 import { RIDE, rideOf, RIDES, worst, type Ride } from "../lib/ride.ts";
 import { currentTheme, type Theme } from "../lib/theme.ts";
 
@@ -38,7 +40,7 @@ function layers(theme: Theme, picked: boolean) {
   return [
     { id: id("area"), type: "fill", source, filter: area, paint: { "fill-color": ride(theme), "fill-opacity": picked ? 0.22 : 0.12 } },
     ...(picked ? [{ id: "picked-halo", type: "line", source, filter: isLine, layout: round, paint: { "line-color": ride(theme), "line-width": width(t, 12, 14), "line-opacity": 0.32 } }] : []),
-    { id: id("casing"), type: "line", source, filter: path, layout: round, paint: { "line-color": c.paper, "line-width": width(t, 3, 4) } },
+    { id: id("casing"), type: "line", source, filter: path, layout: round, paint: { "line-color": ["case", ["get", "live"], c.live, c.paper], "line-width": width(t, 4, 5) } },
     { id: id("edge"), type: "line", source, filter: [...area, ["!", ["get", "dash"]]], layout: round, paint: { "line-color": ride(theme), "line-width": picked ? 3 : 1.5 } },
     { id: id("edge-dash"), type: "line", source, filter: [...area, ["get", "dash"]], paint: { "line-color": ride(theme), "line-width": picked ? 3 : 1.5, "line-dasharray": [3, 2] } },
     { id: id("line"), type: "line", source, filter: [...path, ["!", ["get", "dash"]]], layout: { ...round, ...order }, paint: { "line-color": ride(theme), "line-width": width(t, 0, 0) } },
@@ -78,7 +80,7 @@ function useStable(items: ActiveClosure[]): ActiveClosure[] {
 export function ClosureMap({ items: given, live = NO_LIVE, selected = null, onSelect, focus = null, fitAll = false, area: view = null, pad = EVEN, place = null, centerRef, embedded = false, label, counties = false, day = null, now = 0 }: Props) {
   const items = useStable(given);
   const box = useRef<HTMLDivElement>(null), map = useRef<MlMap | null>(null), pin = useRef<Created["marker"] | null>(null), latest = useRef({ items, live, selected, onSelect, pad, counties }), tags = useRef(new Map<string, { mark: Marker; el: HTMLButtonElement; tag: Tag }>()), refresh = useRef<() => void>(() => {}), plain = useRef<Record<string, string>>({});
-  const [ready, setReady] = useState(0), [problem, setProblem] = useState<string | null>(null), [choices, setChoices] = useState<{ ids: string[]; x: number; y: number } | null>(null), [edges, setEdges] = useState<Edge[]>([]);
+  const [ready, setReady] = useState(0), [problem, setProblem] = useState<string | null>(null), [base0, setBase] = useState<BaseState>("ok"), retry = useRef<() => void>(() => {}), [choices, setChoices] = useState<{ ids: string[]; x: number; y: number } | null>(null), [edges, setEdges] = useState<Edge[]>([]);
   useEffect(() => { latest.current = { items, live, selected, onSelect, pad, counties }; });
 
   useEffect(() => {
@@ -91,9 +93,9 @@ export function ClosureMap({ items: given, live = NO_LIVE, selected = null, onSe
       setProblem(null); setReady((n) => n + 1);
     };
     const start = view ? { bounds: view } : {};
-    void createMap(box.current!, label, setup, { cooperativeGestures: embedded, ...start, fitBoundsOptions: { padding: latest.current.pad(counties) } }).then(({ map: created, marker }) => {
+    void createMap(box.current!, label, setup, { cooperativeGestures: embedded, ...start, fitBoundsOptions: { padding: latest.current.pad(counties) } }, (s) => { if (!dead) setBase(s); }).then(({ map: created, marker, retry: again }) => {
       if (dead) { created.remove(); return; }
-      m = created; map.current = m; pin.current = marker;
+      m = created; map.current = m; pin.current = marker; retry.current = again;
       // 路牌的圖用到才畫。深淺色切換時樣式會重新載入，圖也會重畫
       // 深色底圖的樣式少了幾張圖，補透明的，主控台才不會一直警告
       m.setMissingStyleImageResolver((id) => { if (!m!.hasImage(id)) m!.addImage(id, id.startsWith("sign|") ? signImage(id, currentTheme()) : id.startsWith("gap|") ? gapImage(id) : new ImageData(1, 1), IMAGE); });
@@ -135,7 +137,6 @@ export function ClosureMap({ items: given, live = NO_LIVE, selected = null, onSe
       refresh.current = () => { layout(true); islands(); };
       m.on("zoom", () => layout()); m.on("moveend", islands);
       m.on("render", () => { if (placed.size && m!.getZoom() >= LEVELS.city && ++frames > 2 && m!.getSource("closures") && m!.isSourceLoaded("closures")) clear(); });
-      m.on("error", () => { if (m && !m.isStyleLoaded() && !m.getSource("closures")) setProblem("底圖目前無法載入，封路清單仍可使用。"); });
       const hits = (p: { x: number; y: number }) => {
         if (!m!.getLayer("live")) return [];
         const near = (r: number, layers: string[]) => [...new Set(m!.queryRenderedFeatures([[p.x - r, p.y - r], [p.x + r, p.y + r]], { layers }).flatMap((f) => String(f.properties.ids).split(",")))];
@@ -179,7 +180,8 @@ export function ClosureMap({ items: given, live = NO_LIVE, selected = null, onSe
     const at = latest.current.live.find((i) => i.id === focus)?.point, padding = latest.current.pad();
     if (at) { m.easeTo({ center: at, zoom: 12, padding, animate: animate() }); m.once("moveend", () => m.setPadding({ top: 0, right: 0, bottom: 0, left: 0 })); return; }
     const now = latest.current.items, b = boundsOf(focus ? now.filter((i) => i.closure.id === focus) : now);
-    if (b) m.fitBounds(b, { padding, maxZoom: 15.5, animate: animate() });
+    // 只有代表點的即時封閉：不放到最大，才看得出在哪一帶
+    if (b) m.fitBounds(b, { padding, maxZoom: b[0] === b[2] && b[1] === b[3] ? 12 : 15.5, animate: animate() });
   }, [on, target, has, focus]);
 
   useEffect(() => {
@@ -195,7 +197,7 @@ export function ClosureMap({ items: given, live = NO_LIVE, selected = null, onSe
     return () => { mark.remove(); };
   }, [on, place]);
 
-  const names = choices ? choices.ids.flatMap((id) => { const i = items.find((x) => x.closure.id === id), l = live.find((x) => x.id === id); return i ? [{ id, title: i.closure.title, note: verdict(i).text }] : l ? [{ id, title: l.title, note: "即時狀況" }] : []; }) : [];
+  const names = choices ? choices.ids.flatMap((id) => { const i = items.find((x) => x.closure.id === id), l = live.find((x) => x.id === id); return i ? [{ id, title: i.closure.title, note: i.closure.verification === "live" ? `即時：${LIVE_NOTE}` : verdict(i).text }] : l ? [{ id, title: l.title, note: "坍方通報，大約位置" }] : []; }) : [];
   return (
     <div className="map" data-ready={on || undefined}>
       <div ref={box} className="map-box" />
@@ -204,6 +206,7 @@ export function ClosureMap({ items: given, live = NO_LIVE, selected = null, onSe
         <p><b>這裡有 {names.length} 筆</b><button type="button" aria-label="關閉" onClick={() => setChoices(null)}>✕</button></p>
         <ul>{names.map((n, i) => <li key={n.id}><button type="button" autoFocus={!i} onClick={() => { setChoices(null); onSelect?.(n.id); }}><b>{n.title}</b><small>{n.note}</small></button></li>)}</ul>
       </div>}
+      {!problem && base0 === "plain" && <BaseNote retry={() => retry.current()} />}
       {problem && <p className="map-problem" role="status">{problem}</p>}
     </div>
   );

@@ -21,7 +21,8 @@ export default function Page() {
       <h2>使用限制</h2>
       <ul>
         <li>封路和活動都涵蓋全台，但各縣市的資料完整程度不同，見下方。</li>
-        <li>看「今天」時會顯示省道的即時封閉，以及警廣通報的坍方和道路中斷，資料未經人工確認。沒有通報不代表道路一定暢通。河濱水門沒有可用的即時資料。</li>
+        <li>從今天開始的日期，清單會包含省道的即時封閉，標「即時」，未經人工確認。沒有通報不代表道路一定暢通。</li>
+        <li>坍方和落石沒有即時接入：警廣通報每週只更新一次，只有剛更新的 3 小時內會顯示。山區出發前請查<a href="https://168.thb.gov.tw/" target="_blank" rel="noopener noreferrer">公路局路況</a>。河濱水門也沒有即時資料。</li>
         <li>不收錄只影響汽車專用道路的封閉。</li>
         <li>沒有查到封路，不代表一定沒有。臨時管制、公告延遲或漏收都可能發生。</li>
         <li>標示「概略」的路段，是因為公告沒有寫清楚起訖點，實際範圍可能較短。</li>
@@ -49,7 +50,7 @@ export default function Page() {
       {(Object.keys(SOURCE_GROUPS) as SourceGroup[]).map((g) => { const list = sources.filter((s) => s.group === g); return list.length > 0 && <details key={g} className="sources"><summary>{SOURCE_GROUPS[g]}（{list.length} 個）</summary><table><thead><tr><th scope="col">來源</th><th scope="col">最後擷取</th></tr></thead><tbody>{list.map((s) => <tr key={s.name}><td>{s.name}</td><td>{longDate(isoDate(s.fetchedAt))}</td></tr>)}</tbody></table></details>; })}
       <h2>地圖與授權</h2>
       <ul>
-        <li>道路線形、縣市界線與底圖資料：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap 貢獻者</a>，採 ODbL 授權。</li>
+        <li>道路線形、省道里程位置與底圖資料：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap 貢獻者</a>，採 ODbL 授權。</li>
         <li>縣市判斷用的界線：內政部國土測繪中心開放資料，由 <a href="https://github.com/dkaoster/taiwan-atlas" target="_blank" rel="noopener noreferrer">taiwan-atlas</a>（MIT 授權）整理。</li>
         <li>底圖服務：<a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>，樣式來自 OpenMapTiles。</li>
         <li>省道即時封閉：交通部公路局發布，取自國家災害防救科技中心<a href="https://alerts.ncdr.nat.gov.tw/" target="_blank" rel="noopener noreferrer">民生示警公開資料平台</a>。</li>

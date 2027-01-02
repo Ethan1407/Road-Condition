@@ -5,23 +5,25 @@ import type { CheckClient, Failed } from "../lib/check-client.ts";
 import { loadClosures, useLoad } from "../lib/client.ts";
 import type { Region } from "../lib/counties.ts";
 import { nextWeekend, weekend } from "../lib/days.ts";
+import { mergeLive } from "../lib/live-closure.ts";
+import type { LiveItem } from "../lib/live-types.ts";
 import { addDays, atMinutes, clock, isDate, shortDate, toIso, weekday, weekdayName } from "../lib/time.ts";
 
 const STEP = 30, half = (t: string) => { const m = /^(\d\d):(\d\d)$/.exec(t); return m ? +m[1]! * 60 + +m[2]! : NaN; };
 const what = (c: Cell) => (c.hit || c.confirm ? [c.hit && `${c.hit} 處會遇到`, c.confirm && `${c.confirm} 處請確認`].filter(Boolean).join("、") : "沒有查到會遇到的封路");
 /** 比較好幾個出發時間。只列數量和順序，不替使用者下「安全」的結論 */
-export function BestStart({ client, regions, today, speedKmh, totalM, incomplete, picked, onPick }: { client: CheckClient; regions: readonly Region[]; today: string; speedKmh: number; totalM: number; /** 資料不完整的縣市提醒 */ incomplete: string | null; picked: number | null; onPick: (date: string, time: string) => void }) {
+export function BestStart({ client, live, regions, today, speedKmh, totalM, incomplete, picked, onPick }: { client: CheckClient; /** 省道即時封閉 */ live: LiveItem[]; regions: readonly Region[]; today: string; speedKmh: number; totalM: number; /** 資料不完整的縣市提醒 */ incomplete: string | null; picked: number | null; onPick: (date: string, time: string) => void }) {
   const [w] = useState(() => (weekday(today) === 0 ? nextWeekend(today) : weekend(today))), [from, setFrom] = useState(w.from), [days, setDays] = useState(w.from === w.to ? 1 : 2), [a, setA] = useState("05:00"), [b, setB] = useState("11:00");
   const t0 = half(a), t1 = half(b), bad = !isDate(from) ? "請選擇日期。" : !(t0 <= t1) ? "最晚出發要晚於最早出發。" : null;
   const list = useMemo(() => (bad ? [] : Array.from({ length: days }, (_, i) => addDays(from, i))), [bad, from, days]), times = useMemo(() => { const o: number[] = []; if (!bad) for (let t = t0; t <= t1; t += STEP) o.push(t); return o; }, [bad, t0, t1]);
   const hours = totalM / 1000 / speedKmh, m0 = addDays(list[0] ?? today, -1).slice(0, 7), m1 = addDays(list.at(-1) ?? today, 2 + Math.ceil((hours * 1.3) / 24)).slice(0, 7), key = `${m0}~${m1}@${regions.join()}`;
-  const data = useLoad(key, () => loadClosures(m0, m1, regions)), closures = data.state === "ready" ? data.data : null, [tries, setTries] = useState(0);
-  const starts = useMemo(() => list.flatMap((d) => times.map((t) => atMinutes(d, t))), [list, times]), want = `${key}|${starts.join()}|${speedKmh}|${tries}`, [done, setDone] = useState<{ key: string; table: Cell[]; error?: Failed } | null>(null);
+  const data = useLoad(key, () => loadClosures(m0, m1, regions)), loaded = data.state === "ready" ? data.data : null, closures = useMemo(() => (loaded ? mergeLive(loaded, live, Date.parse(`${today}T00:00:00+08:00`)) : null), [loaded, live, today]), dataKey = `${key}|best|${live.map((i) => i.id + i.updatedAt).join()}`, [tries, setTries] = useState(0);
+  const starts = useMemo(() => list.flatMap((d) => times.map((t) => atMinutes(d, t))), [list, times]), want = `${dataKey}|${starts.join()}|${speedKmh}|${tries}`, [done, setDone] = useState<{ key: string; table: Cell[]; error?: Failed } | null>(null);
   useEffect(() => {
     if (!closures || !starts.length) return; let live = true;
-    void client.ask({ type: "compare", key, closures, starts, speedKmh }).then((r) => { if (live && r !== "stale") setDone("table" in r ? { key: want, table: r.table } : { key: want, table: [], error: r }); });
+    void client.ask({ type: "compare", key: dataKey, closures, starts, speedKmh }).then((r) => { if (live && r !== "stale") setDone("table" in r ? { key: want, table: r.table } : { key: want, table: [], error: r }); });
     return () => { live = false; };
-  }, [client, closures, key, starts, speedKmh, want]);
+  }, [client, closures, dataKey, starts, speedKmh, want]);
   const result = done?.key === want ? done : null, by = new Map(result?.table.map((c) => [c.start, c])), pick = (s: number) => { const i = toIso(s); onPick(i.slice(0, 10), i.slice(11, 16)); };
   const name = (s: number) => { const i = toIso(s), d = i.slice(0, 10); return `${weekdayName(d)} ${shortDate(d)} ${i.slice(11, 16)}`; };
   return (

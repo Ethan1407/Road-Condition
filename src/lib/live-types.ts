@@ -1,8 +1,9 @@
 // 即時封閉的格式與判斷，瀏覽器和伺服器共用。
 import type { CountyCode } from "./counties.ts";
+import type { LngLat } from "./gpx.ts";
 import { dayRange, ms } from "./time.ts";
 
-export type LiveItem = { id: string; title: string; area: string; reason: string; /** 例如「預警性封閉」 */ kind: string; start: string; /** 警廣沒有預計結束時間 */ end: string | null; updatedAt: string; /** 公告給的代表點，不是整段範圍 */ point: [number, number] | null; /** 來源沒寫縣市、也沒有座標時是 null */ county: CountyCode | null };
+export type LiveItem = { id: string; title: string; area: string; reason: string; /** 例如「預警性封閉」 */ kind: string; start: string; /** 警廣沒有預計結束時間 */ end: string | null; updatedAt: string; /** 公告給的代表點，不是整段範圍 */ point: [number, number] | null; /** 來源沒寫縣市、也沒有座標時是 null */ county: CountyCode | null; /** 省道公里數換算出的路段 */ lines?: LngLat[][]; /** 換算不出時附上整條省道，只用來判斷路線有沒有經過同一條路 */ road?: LngLat[][]; /** 路段經過的縣市 */ counties?: CountyCode[]; /** 公告寫明預定時間之後還要看路況決定 */ reopen?: boolean };
 /** roads：省道封閉示警；radio：警廣通報的坍方和道路中斷 */
 export type LiveAll = { roads: Live; radio: Live };
 export type Live = { state: "ok"; /** 來源最新一則的時間，沒有新通報時不會動 */ dataAt: string; /** 我們成功抓取的時間。省道一定有；警廣只有轉送來的才有 */ fetchedAt?: string; /** 不是當場向來源抓的：由台灣的電腦轉送，或改用 TDX */ via?: "relay" | "tdx"; items: LiveItem[] } | { state: "unavailable" };

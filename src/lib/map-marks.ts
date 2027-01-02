@@ -20,7 +20,7 @@ export const metersPerPx = (lat: number, zoom: number) => (EARTH * Math.cos((lat
 export const pixel = (p: readonly number[], zoom: number): [number, number] => { const world = TILE * 2 ** zoom, r = (p[1]! * Math.PI) / 180; return [((p[0]! + 180) / 360) * world, ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * world]; };
 export type Bounds = [west: number, south: number, east: number, north: number];
 
-export function boundsOf(items: ActiveClosure[]): Bounds | null { return merge(items.flatMap((i) => i.segments.map((s) => boundsOfSegment(s)))); }
+export function boundsOf(items: ActiveClosure[]): Bounds | null { return merge(items.filter(placed).flatMap((i) => i.segments.map((s) => boundsOfSegment(s)))); }
 function merge(list: Bounds[]): Bounds | null { return list.length ? list.reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]) : null; }
 const linesOf = (s: ActiveSegment): Position[][] => { const g = s.segment.geometry; return g.type === "LineString" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates.flat() : g.coordinates; };
 function boundsOfSegment(s: ActiveSegment): Bounds {
@@ -101,9 +101,11 @@ function groupsAt(spots: Spot[][], z: number): Group[] {
   for (const { x, y, s } of own.sort((a, b) => a.s.rank - b.s.rank || b.s.long - a.s.long)) { const g = groups.find((k) => Math.abs(k.x - x) < gap && Math.abs(k.y - y) < gap); if (g) g.ids.add(s.id); else groups.push({ x, y, first: s, ids: new Set([s.id]) }); }
   return groups;
 }
+/** 即時封閉可能沒有座標，或只有一個代表點（線的兩端是同一點） */
+const placed = (i: ActiveClosure) => i.segments.some((s) => linesOf(s).some((l) => l.length)), drawable = (s: ActiveSegment) => linesOf(s).some((l) => l.length > 2 || (l.length === 2 && (l[0]![0] !== l[1]![0] || l[0]![1] !== l[1]![1])));
 /** 每個縮放層級的路牌。同一處有好幾筆只放一個，顏色取最嚴重的，點下去再列出全部 */
 export function signs(items: ActiveClosure[], names: readonly Name[] = [], tag: (item: ActiveClosure, s: ActiveSegment, more: number) => string = () => ""): Feature[] {
-  const spots = items.map(spotsOf), out: Feature[] = [];
+  const spots = items.filter(placed).map(spotsOf), out: Feature[] = [];
   for (let z = SIGN_ZOOMS.min; z <= SIGN_ZOOMS.max; z++) {
     const boxes = names.length ? nameBoxes(names, z) : [], scale = z >= LEVELS.street ? SIGN_SCALE.street : SIGN_SCALE.city;
     for (const { x, y, first: s, ids } of groupsAt(spots, z)) {
@@ -115,5 +117,5 @@ export function signs(items: ActiveClosure[], names: readonly Name[] = [], tag: 
 }
 /** 線和區域。顏色依個別路段 */
 export function lines(items: ActiveClosure[]): Feature[] {
-  return items.flatMap((item) => { const from = realFrom(item), sure = certaintyOf(item.closure); return item.segments.map((s, k): Feature => ({ type: "Feature", geometry: s.segment.geometry, properties: { line: true, ids: item.closure.id, from: from[k], ride: rideOfSegment(s), dash: sure !== "sure", area: s.segment.geometry.type.endsWith("Polygon") } })); });
+  return items.filter((i) => i.closure.verification !== "live" || i.segments.every(drawable)).flatMap((item) => { const from = realFrom(item), sure = certaintyOf(item.closure), live = item.closure.verification === "live"; return item.segments.map((s, k): Feature => ({ type: "Feature", geometry: s.segment.geometry, properties: { line: true, ids: item.closure.id, from: from[k], ride: rideOfSegment(s), dash: sure !== "sure", live, area: s.segment.geometry.type.endsWith("Polygon") } })); });
 }

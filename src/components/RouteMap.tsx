@@ -7,6 +7,8 @@ import type { LngLat } from "../lib/gpx.ts";
 import { animate, createMap, MAP_COLORS, type Created } from "../lib/map.ts";
 import { RIDE, RIDES, type Ride } from "../lib/ride.ts";
 import type { Theme } from "../lib/theme.ts";
+import type { BaseState } from "../lib/basemap.ts";
+import { BaseNote } from "./BaseNote.tsx";
 import type { GroupView, RouteInfo } from "../workers/check.worker.ts";
 
 const round = { "line-join": "round", "line-cap": "round" };
@@ -50,7 +52,7 @@ function bounds(lines: LngLat[][]): LngLatBoundsLike | null {
 /** shown 是要編號標在地圖上的封路，順序和清單相同；focus 改變時移到那些線段 */
 export function RouteMap({ route, shown, rides, focus, onSelect }: { route: RouteInfo; shown: GroupView[]; /** 每一組能不能騎，順序和 shown 相同 */ rides: Ride[]; focus: { lines: LngLat[][] } | null; onSelect: (index: number) => void }) {
   const box = useRef<HTMLDivElement>(null), map = useRef<MlMap | null>(null), make = useRef<Created["marker"] | null>(null), select = useRef(onSelect);
-  const [ready, setReady] = useState(0), [problem, setProblem] = useState<string | null>(null);
+  const [ready, setReady] = useState(0), [problem, setProblem] = useState<string | null>(null), [base, setBase] = useState<BaseState>("ok"), retry = useRef<() => void>(() => {});
   useEffect(() => { select.current = onSelect; });
   useEffect(() => {
     let dead = false, m: MlMap | undefined;
@@ -59,10 +61,9 @@ export function RouteMap({ route, shown, rides, focus, onSelect }: { route: Rout
       map.addSource("route", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       for (const l of layers(MAP_COLORS[theme], theme)) map.addLayer({ ...l, source: "route" } as unknown as LayerSpecification);
       setProblem(null); setReady((n) => n + 1);
-    }).then((c) => {
+    }, {}, (s) => { if (!dead) setBase(s); }).then((c) => {
       if (dead) { c.map.remove(); return; }
-      m = c.map; map.current = m; make.current = c.marker;
-      m.on("error", () => { if (m && !m.isStyleLoaded() && !m.getSource("route")) setProblem("底圖目前無法載入，檢查結果仍可使用。"); });
+      m = c.map; map.current = m; make.current = c.marker; retry.current = c.retry;
     }).catch(() => { if (!dead) setProblem("這個瀏覽器無法顯示地圖，檢查結果仍可使用。"); });
     return () => { dead = true; map.current = null; m?.remove(); };
   }, []);
@@ -89,6 +90,7 @@ export function RouteMap({ route, shown, rides, focus, onSelect }: { route: Rout
   return (
     <div className="map" data-ready={ready > 0 || undefined}><div ref={box} className="map-box" />
       <ul className="legend route-legend"><li><i className="ln route" aria-hidden="true" />你的路線</li>{shown.some((g) => g.result === "hit") && <li><i className="ln closed" aria-hidden="true" />實線：會遇到</li>}{shown.some((g) => g.result === "confirm") && <li><i className="ln dash" aria-hidden="true" />虛線：請確認</li>}{RIDES.filter((r) => rides.includes(r)).map((r) => <li key={r}><i className={`no ${r}`} aria-hidden="true" />{RIDE[r].text}</li>)}{route.outside.length > 0 && <li><i className="ln outside" aria-hidden="true" />沒有資料</li>}</ul>
+      {!problem && base === "plain" && <BaseNote retry={() => retry.current()} />}
       {problem && <p className="map-problem" role="status">{problem}</p>}
     </div>
   );

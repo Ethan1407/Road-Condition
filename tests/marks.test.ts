@@ -38,7 +38,7 @@ describe("能不能騎的顏色", () => {
 describe("路牌和線", () => {
   it("線在畫面上夠長才畫，不會畫出比真實更長的線", () => {
     for (const len of [5, 60, 300, 2000, 30_000, 200_000]) { const from = realFrom(item("a", [[at(0, 0), at(len, 0)]]))[0]!; if (from && from < SIGN_ZOOMS.max) expect(len / metersPerPx(25, from), `${len} 公尺`).toBeGreaterThanOrEqual((from >= LEVELS.street ? LINE_PX.street : LINE_PX.city) * 0.97); }
-    for (const f of lines(all)) expect(Object.keys(f.properties!).sort()).toEqual(["area", "dash", "from", "ids", "line", "ride"]); // 沒有旋轉角度，也沒有另外做的短線
+    for (const f of lines(all)) expect(Object.keys(f.properties!).sort()).toEqual(["area", "dash", "from", "ids", "line", "live", "ride"]); // 沒有旋轉角度，也沒有另外做的短線
     for (const f of lines(all)) { const i = all.find((x) => x.closure.id === f.properties!.ids)!; expect(i.segments.some((s) => s.segment.geometry === f.geometry)).toBe(true); }
   });
   it("頭尾相接的短路段合成一條；顏色不同的不合併", () => {

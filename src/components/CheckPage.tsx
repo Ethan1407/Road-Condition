@@ -5,14 +5,17 @@ import type { Kind, Result } from "../lib/check.ts";
 import { checkClient, type CheckClient, type Failed } from "../lib/check-client.ts";
 import { CHECK } from "../lib/check-config.ts";
 import { liveNear } from "../lib/check-live.ts";
+import { mergeLive, notSure } from "../lib/live-closure.ts";
 import { shareText } from "../lib/check-share.ts";
 import { loadClosures, loadEvents, loadIndex, useLive, useLoad, useNow } from "../lib/client.ts";
-import { accessText } from "../lib/closures.ts";
+import { accessText, LIVE_NOTE } from "../lib/closures.ts";
 import { HISTORY_START } from "../lib/config.ts";
 import { COUNTIES, regionOf, type CountyCode } from "../lib/counties.ts";
 import { LEVEL_NAME, levelOf, levelText } from "../lib/coverage-levels.ts";
 import { useReach } from "./Coverage.tsx";
-import { isAging, liveOn } from "../lib/live-types.ts";
+import { isAging, liveOn, type LiveItem } from "../lib/live-types.ts";
+import { ms } from "../lib/time.ts";
+import { NoRadio, RoadsGone, THB } from "./LiveRoads.tsx";
 import type { LngLat } from "../lib/gpx.ts";
 import { rideOfSegment, worst, type Ride } from "../lib/ride.ts";
 import { pastFor } from "../lib/past.ts";
@@ -96,7 +99,7 @@ function Loaded({ now, today }: { now: number; today: string }) {
 }
 
 type ResultsProps = { client: CheckClient; info: RouteInfo; now: number; today: string; date: string; time: string; onPick: (date: string, time: string) => void; start: number | null; speedKmh: number; header: React.ReactNode; footer: React.ReactNode; drop: React.HTMLAttributes<HTMLDivElement> };
-const NO_GROUPS: GroupView[] = [];
+const NO_GROUPS: GroupView[] = [], NO_ITEMS: LiveItem[] = [];
 function Results({ client, info, now, today, date, time, onPick, start, speedKmh, header, footer, drop }: ResultsProps) {
   const end = start === null ? null : start + (info.totalM / 1000 / speedKmh) * 3600_000;
   // 緩衝時間可能跨到前後一天，跨月時兩個月的檔案都要載入
@@ -104,18 +107,22 @@ function Results({ client, info, now, today, date, time, onPick, start, speedKmh
   // 只載入路線經過的區域
   const regions = useMemo(() => [...new Set(info.counties.map((c) => regionOf(c.code)))], [info]);
   const key = `${m0}~${m1}@${regions.join()}`, data = useLoad(key, () => (m0 ? loadClosures(m0, m1, regions) : Promise.resolve([]))), index = useLoad("index", loadIndex);
-  const closures = data.state === "ready" ? data.data : null;
+  // 省道即時封閉：今天以後的日期都要看，因為常常封到隔天早上。還在等即時資料時先不下結論，抓不到才照樣比對並提醒
+  const ahead = date >= today, live = useLive(ahead, now), liveReady = !ahead || live !== null, roadItems = live?.roads.state === "ok" ? live.roads.items : NO_ITEMS;
+  // 內容沒變就不重新比對
+  const liveKey = roadItems.map((i) => [i.id, i.start, i.end, i.updatedAt].join()).join(";"), [kept, keep] = useState({ key: "", items: NO_ITEMS }); if (kept.key !== liveKey) keep({ key: liveKey, items: roadItems });
+  const loaded = data.state === "ready" ? data.data : null, closures = useMemo(() => (loaded && liveReady ? mergeLive(loaded, kept.items, start ?? 0) : null), [loaded, liveReady, kept, start]);
   const events = useLoad(`events@${m0}~${m1}`, () => (m0 ? loadEvents((m) => m >= m0 && m <= m1) : Promise.resolve([])));
   const past = events.state === "ready" && end !== null ? pastFor(events.data, date, isoDate(toIso(end)), info.counties.map((c) => c.code)) : [];
 
   const [done, setDone] = useState<{ key: string; groups: GroupView[]; error?: Failed } | null>(null), [tries, setTries] = useState(0);
-  const want = `${key}|${start}|${speedKmh}|${tries}`;
+  const dataKey = `${key}|${kept.key}`, want = `${dataKey}|${start}|${speedKmh}|${tries}`;
   useEffect(() => {
     if (!closures || start === null) return;
     let live = true;
-    void client.ask({ type: "check", key, closures, options: { start, speedKmh } }).then((r) => { if (live && r !== "stale") setDone("groups" in r ? { key: want, groups: r.groups } : { key: want, groups: [], error: r }); });
+    void client.ask({ type: "check", key: dataKey + closures.length, closures, options: { start, speedKmh } }).then((r) => { if (live && r !== "stale") setDone("groups" in r ? { key: want, groups: r.groups } : { key: want, groups: [], error: r }); });
     return () => { live = false; };
-  }, [client, closures, key, start, speedKmh, want]);
+  }, [client, closures, dataKey, start, speedKmh, want]);
   const result = done?.key === want ? done : null, groups = result?.groups ?? NO_GROUPS;
   const shown = useMemo(() => groups.filter((g) => g.result !== "clear"), [groups]), clear = groups.filter((g) => g.result === "clear");
   const [focus, setFocus] = useState<{ lines: LngLat[][]; from: GroupView[] } | null>(null);
@@ -124,7 +131,10 @@ function Results({ client, info, now, today, date, time, onPick, start, speedKmh
   const byId = useMemo(() => new Map(closures?.map((c) => [c.id, c])), [closures]);
   /** 每一組的顏色：經過的路段裡最嚴重的結論 */
   const rides = useMemo(() => shown.map((g): Ride => { const c = byId.get(g.closureId); return c ? worst(g.items.map((e) => rideOfSegment({ bicycleAccess: c.segments[e.segmentIndex]!.bicycleAccess ?? c.bicycleAccess }))) : "unknown"; }), [shown, byId]);
-  const isToday = date === today, live = useLive(isToday, now), nearby = useMemo(() => (live ? liveNear(info.pieces, liveOn([live.roads, live.radio].flatMap((l) => (l.state === "ok" ? l.items : [])), date, null, now)) : []), [live, info, date, now]), gone = live && [live.roads, live.radio].some((l) => l.state === "unavailable"), aging = !!live && isAging(live.radio, now);
+  const isToday = date === today, nearby = useMemo(() => (isToday && live?.radio.state === "ok" ? liveNear(info.pieces, liveOn(live.radio.items, date, null, now)) : []), [live, info, date, now, isToday]);
+  // 換算不出路段的：時間可能碰到，就要提醒
+  const unsure = useMemo(() => (start === null || end === null ? [] : notSure(info.pieces, kept.items.filter((i) => i.end !== null && ms(i.start) <= end + 3600_000 && ms(i.end) + (i.reopen ? 12 : 1) * 3600_000 >= start))), [info, kept, start, end]);
+  const soon = date <= addDays(today, 1), gone = ahead && soon && live?.roads.state === "unavailable", aging = !!live && isAging(live.radio, now);
   const reach = useReach(), weak = info.counties.filter((c) => levelOf(c.code, reach) !== "full").map((c) => COUNTIES[c.code as CountyCode]), incomplete = weak.length ? `${weak.join("、")}的封路資料不完整，可能有封路沒有算進來。` : null;
   const text = shareText({ date, time, groups, closures: closures ?? [], updatedAt: index.state === "ready" ? index.data.updatedAt : null });
 
@@ -133,10 +143,11 @@ function Results({ client, info, now, today, date, time, onPick, start, speedKmh
     const one = g.items.length === 1 ? g.items[0]! : null, approximate = g.items.some((e) => c.segments[e.segmentIndex]!.extent === "approximate");
     return (
       <li key={`${g.closureId}-${g.result}-${g.fromM}`} className={`conflict ${g.result}`} id={n === null ? undefined : `conflict-${n}`}>
-        <h3><button type="button" onClick={() => look(g.lines)}><span className="line1">{n !== null && <span className={`no ${g.result} ${rides[n - 1]}`}>{n}</span>}<b>{RESULT[g.result]}</b> {span(g)}</span><span className="title">{c.title}</span></button></h3>
+        <h3><button type="button" onClick={() => look(g.lines)}><span className="line1">{n !== null && <span className={`no ${g.result} ${rides[n - 1]}`}>{n}</span>}<b>{RESULT[g.result]}</b> {span(g)}{c.verification === "live" && <em className="tag-live">即時</em>}</span><span className="title">{c.title}</span></button></h3>
         <p>你大約 {between(g, date)} 經過{one ? `，封閉 ${one.windows.map((w) => windowText(w, date)).join("、")}` : `，共 ${g.items.length} 個路段`}</p>
         {one && <p>{c.segments[one.segmentIndex]!.name}：{KIND[one.kind]}</p>}
-        {g.result === "hit" && <p>{[...new Set(g.items.map((e) => accessText(c, c.segments[e.segmentIndex]!.bicycleAccess ?? c.bicycleAccess)))].join("、")}</p>}
+        {c.verification === "live" && <p className="shut">{LIVE_NOTE}<small>即時資料，未經人工確認。</small></p>}
+        {g.result === "hit" && <p>{c.verification === "live" && "自行車規定："}{[...new Set(g.items.map((e) => accessText(c, c.segments[e.segmentIndex]!.bicycleAccess ?? c.bicycleAccess)))].join("、")}</p>}
         {g.reasons.length > 0 && <ul className="why">{g.reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
         {approximate && <p className="muted">部分位置是概略範圍，實際可能較短。</p>}
         {!one && <details><summary>各路段</summary><ul className="legs">{g.items.map((e, i) => <li key={e.fromM + "-" + e.segmentIndex}>
@@ -159,12 +170,14 @@ function Results({ client, info, now, today, date, time, onPick, start, speedKmh
         <section className="outcome" aria-label="檢查結果">
           {start === null ? null : data.state === "error" ? <div className="warn" role="alert"><p>封路資料載入失敗，目前無法判斷會不會遇到封路。</p><button type="button" className="chip" onClick={data.retry}>重新載入</button></div>
             : result?.error ? <Failure why={result.error} again={() => setTries(tries + 1)} /> : !result ? <p role="status">比對中</p> : <>
+              {gone && <RoadsGone />}
+              {unsure.length > 0 && <div className="warn" role="alert"><p><b>這條路有即時封閉，無法確認是否在你的路段</b></p><ul>{unsure.map((i) => <li key={i.id}>{i.title}，{windowText({ start: i.start, end: i.end! }, date)}{i.reopen && "，之後看路況決定是否開放"}</li>)}</ul><p>出發前請查<a href={THB} target="_blank" rel="noopener noreferrer">公路局路況</a>。</p></div>}
               <div role="status" className="summary">
                 {shown.length > 0 ? <p className="sum">{(["hit", "confirm", "clear"] as const).filter(count).map((r) => <span key={r} className={r}><b>{count(r)}</b> {RESULT[r]}</span>)}</p>
                   : allOutside ? <p className="none">這條路線都在台灣的縣市範圍外，沒有封路資料可以檢查</p>
-                  : <><p className="none">{clear.length ? "依預估時間，沒有查到經過時會封閉的路段" : "目前沒有查到已公告的封路"}</p><p>沒有查到不代表沒有封路，出發前請再確認主管機關公告。</p></>}
+                  : <><p className="none">{clear.length ? "依預估時間，沒有查到經過時會封閉的路段" : unsure.length ? "除了上面的即時封閉，沒有查到其他封路" : "目前沒有查到已公告的封路"}</p><p>沒有查到不代表沒有封路，出發前請再確認主管機關公告。</p></>}
               </div>
-              {isToday && (nearby.length > 0 ? <div className="live-box"><h2>路線附近有即時通報</h2><ul>{nearby.map((n) => <li key={n.item.id}>第 {km(n.atM)} 公里附近：{n.item.title}{n.item.kind && `（${n.item.kind}）`}</li>)}</ul><p className="muted">來源只給大約位置，不是封閉範圍，也沒有算進上面的數量。{aging && "其中警廣的資料可能已過時。"}</p></div> : aging ? <p className="notice-line">警廣的坍方通報可能已過時，不代表路上沒有坍方或封閉。</p> : gone ? <p className="notice-line">部分即時通報目前無法取得，不代表路上沒有坍方或封閉。</p> : null)}
+              {isToday && (nearby.length > 0 ? <div className="live-box"><h2>路線附近有坍方通報</h2><ul>{nearby.map((n) => <li key={n.item.id}>第 {km(n.atM)} 公里附近：{n.item.title}{n.item.kind && `（${n.item.kind}）`}</li>)}</ul><p className="muted">來源只給大約位置，不是封閉範圍，也沒有算進上面的數量。{aging && "其中警廣的資料可能已過時。"}</p></div> : aging ? <p className="notice-line">警廣的坍方通報可能已過時，不代表路上沒有坍方或封閉。</p> : live?.radio.state === "unavailable" ? <NoRadio /> : null)}
               <ul className="route-counties" aria-label="經過的縣市和資料完整程度">{info.counties.map((c) => { return <li key={c.code}><b>{COUNTIES[c.code]}</b> {km(c.meters)} 公里<small>{LEVEL_NAME[levelOf(c.code, reach)]}：{levelText(c.code, reach)}</small></li>; })}</ul>
               {!allOutside && info.outside.map((o) => <p key={o.fromM} className="notice-line">{span(o)}在海上或台灣以外，沒有封路資料。</p>)}
               {info.gaps.map((g) => <p key={g.atM} className="notice-line">第 {km(g.atM)} 公里處軌跡中斷，直線距離約 {g.meters < 1000 ? `${Math.round(g.meters)} 公尺` : `${km(g.meters)} 公里`}，這段沒有檢查，也沒有算進里程和時間。</p>)}
@@ -177,7 +190,7 @@ function Results({ client, info, now, today, date, time, onPick, start, speedKmh
               {end !== null && <p className="muted">預估 {clockOn(end, date)} 騎完，以均速計算，沒有算休息。{index.state === "ready" && index.data.updatedAt && `封路資料更新：${longDate(isoDate(index.data.updatedAt))}`}</p>}
               <details className="share-box"><summary>分享結果</summary><p className="muted">只會分享下面這段文字，不包含你的 GPX、檔名、座標或起終點。</p><pre>{text}</pre><ShareButton title="路線檢查" text={text} label="分享這段文字" /></details>
             </>}
-          {start !== null && !allOutside && <details className="finder" onToggle={(e) => setFinder(e.currentTarget.open)}><summary>找最好的出發時間</summary>{finder && <BestStart client={client} regions={regions} today={today} speedKmh={speedKmh} totalM={info.totalM} incomplete={incomplete} picked={start} onPick={onPick} />}</details>}
+          {start !== null && !allOutside && <details className="finder" onToggle={(e) => setFinder(e.currentTarget.open)}><summary>找最好的出發時間</summary>{finder && <BestStart client={client} live={kept.items} regions={regions} today={today} speedKmh={speedKmh} totalM={info.totalM} incomplete={incomplete} picked={start} onPick={onPick} />}</details>}
         </section>
         {footer}
       </div>

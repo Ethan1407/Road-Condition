@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date("2026-12-27T02:00:00Z")); await page.goto("/check"); });
+test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date("2026-12-27T02:00:00Z")); await page.route("**/api/live", (r) => r.fulfill({ json: { roads: { state: "ok", dataAt: "2026-12-27T09:50:00+08:00", items: [] }, radio: { state: "unavailable" } } })); await page.goto("/check"); });
 const input = (page: Page) => page.locator("input[type=file]");
 const real = (page: Page, name: string) => input(page).setInputFiles(`tests/fixtures/${name}.gpx`);
 const text = (page: Page, body: string, name = "x.gpx") => input(page).setInputFiles({ name, mimeType: "application/octet-stream", buffer: Buffer.from(body) });
@@ -135,7 +135,7 @@ test("分享結果只有文字摘要：先看得到內容，沒有座標、檔�
 test("今天出發：路線 300 公尺內的即時通報另外列出，不算進數量", async ({ page }) => {
   const at = (id: string, point: [number, number]) => ({ id, title: `通報 ${id}`, area: "", reason: "", kind: "", start: "2026-12-27T08:00:00+08:00", end: null, updatedAt: "2026-12-27T08:10:00+08:00", point, county: "taipei" });
   await page.route("**/api/live", (r) => r.fulfill({ json: { roads: { state: "unavailable" }, radio: { state: "ok", dataAt: "2026-12-27T09:50:00+08:00", items: [at("near", [121.502, 25.03]), at("far", [121.52, 25.03])] } } }));
-  await page.reload(); await when(page, "2026-12-27", "07:00"); await text(page, gpx([[[25.03, 121.5], [25.035, 121.5]]])); const box = page.locator(".check-panel .live-box"); await expect(box).toContainText("路線附近有即時通報"); await expect(box).toContainText("通報 near"); await expect(box).not.toContainText("通報 far"); await expect(box).toContainText("不是封閉範圍");
+  await page.reload(); await when(page, "2026-12-27", "07:00"); await text(page, gpx([[[25.03, 121.5], [25.035, 121.5]]])); const box = page.locator(".check-panel .live-box"); await expect(box).toContainText("路線附近有坍方通報"); await expect(box).toContainText("通報 near"); await expect(box).not.toContainText("通報 far"); await expect(box).toContainText("不是封閉範圍");
   await page.getByLabel("日期", { exact: true }).fill("2026-12-29"); await expect(box).toHaveCount(0);
 });
 test("300 公里、26 格：CPU 降速 4 倍，3 秒內算完", async ({ page }) => {

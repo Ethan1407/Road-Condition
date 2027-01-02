@@ -13,16 +13,17 @@ import { presets } from "../lib/days.ts";
 import type { Bounds } from "../lib/map-marks.ts";
 import { PLACE_ZOOM, type Place } from "../lib/places.ts";
 import type { Closure } from "../lib/schema.ts";
+import { mergeLive } from "../lib/live-closure.ts";
 import { liveOn } from "../lib/live-types.ts";
 import { saved } from "../lib/saved.ts";
 import { addDays, atMinutes, clock, dayRange, isDate, longDate, shortDate, today as todayOf, weekdayName } from "../lib/time.ts";
 import { RIDE, RIDES } from "../lib/ride.ts";
 import { ClosureItem, Verdict } from "./ClosureItem.tsx";
 import { Sign } from "./Sign.tsx";
-import { LiveRoads } from "./LiveRoads.tsx";
+import { LiveRoads, RoadsGone } from "./LiveRoads.tsx";
 import { Logo } from "./Logo.tsx";
 import { PlaceSearch } from "./PlaceSearch.tsx";
-import { Updated } from "./Updated.tsx";
+import { Stale, Updated } from "./Updated.tsx";
 
 const ClosureMap = dynamic(() => import("./ClosureMap.tsx").then((m) => m.ClosureMap), { ssr: false, loading: () => <div className="map"><p className="map-problem">地圖載入中</p></div> });
 /** 首頁預設的期間 */
@@ -71,7 +72,9 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
     setLocating("定位中"); navigator.geolocation.getCurrentPosition((p) => { setLocating(""); setPlace({ name: "我的位置", at: [p.coords.longitude, p.coords.latitude], zoom: 14 }); }, (e) => setLocating(e.code === e.PERMISSION_DENIED ? "沒有取得定位權限" : "目前無法定位"), { timeout: 15_000, maximumAge: 60_000 });
   };
 
-  const ours = useMemo(() => (data.state === "ready" ? data.data.filter((c) => !county || c.city.includes(county)) : []), [data, county]);
+  // 省道即時封閉和其他封路放在同一份清單，數字、地圖和縣市標籤才會一致。只在從今天開始的日期出現；讀不到封路資料時仍然列出
+  const live = useLive(isToday, now), onRoads = live?.roads.state === "ok" ? liveOn(live.roads.items, date, null, now) : [];
+  const ours = mergeLive(data.state === "ready" ? data.data : [], onRoads, now).filter((c) => !county || c.city.includes(county) || (c.verification === "live" && !c.city.length));
   const items = until ? activeBetween(ours, from, until, cats) : activeOn(ours, date, minute, cats), { main, long } = arrange(items, isToday && !until ? (minute === null ? now : atMinutes(date, minute)) : null);
   // 所選日期之後才開始的封路：點開才載入後面的月份，已經列在上面的不重複
   const span = `${date}~${end}@${where}`, [openSpan, setOpenSpan] = useState(""), showLater = openSpan === span, afterEnd = dayRange(end)[1];
@@ -80,8 +83,8 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
   const laterOf = (list: Closure[]) => { const shown = new Set(items.map((i) => i.closure.id)); return activeBetween(list.filter((c) => !county || c.city.includes(county)), afterEnd, LAST_DAY, cats).filter((i) => !shown.has(i.closure.id)); };
   const hasLater = lastMonth > end.slice(0, 7) || laterOf(ours).length > 0, later = showLater && future.state === "ready" ? laterOf(future.data) : [];
   const shown = later.length ? [...items, ...later] : items;
-  const roads = !cats.length || cats.includes("mountain"), live = useLive(isToday, now);
-  const alerts = isToday && roads && live ? liveOn([live.roads, live.radio].flatMap((l) => (l.state === "ok" ? l.items : [])), date, minute === null ? null : atMinutes(date, minute), now).filter((i) => !county || i.county === county || i.county === null) : [];
+  const roads = !cats.length || cats.includes("mountain"), liveCount = items.filter((i) => i.closure.verification === "live").length;
+  const alerts = isToday && roads && live ? liveOn(live.radio.state === "ok" ? live.radio.items : [], date, minute === null ? null : atMinutes(date, minute), now).filter((i) => !county || i.county === county || i.county === null) : [];
   const eventId = params.get("event"), idRaw = params.get("id"), selected = idRaw ? (shown.find((i) => i.closure.aliases?.includes(idRaw))?.closure.id ?? idRaw) /* 合併掉的舊編號 */ : (eventId ? (items.find((i) => i.closure.eventId === eventId)?.closure.id ?? null) : null);
   // 縣市一起寫進網址，選到某一筆後重新整理才不會換掉
   const select = (id: string | null) => { set({ id, event: null, city: county ?? (cRaw === "all" ? "all" : null) }); if (id) setSnap((s) => (s === "peek" ? "half" : s)); };
@@ -145,20 +148,24 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
         <details className="legend" open={wide}><summary>圖例</summary><ul>
           {RIDES.map((r) => <li key={r}><span className="key">{r !== "open" && <Sign ride={r} />}<i className={`ln ${r}`} aria-hidden="true" /></span>{RIDE[r].text}</li>)}
           <li><span className="key"><Sign ride="unknown" hollow /><i className="ln dash" aria-hidden="true" /></span>推測或未確認</li>
-          <li><span className="key"><i className="warn-sign" aria-hidden="true">▲</i></span>即時通報，大約位置</li></ul></details>
+          <li><span className="key"><i className="ln live" aria-hidden="true" /></span>紫邊：即時封閉</li>
+          {alerts.length > 0 && <li><span className="key"><i className="warn-sign" aria-hidden="true">▲</i></span>坍方通報，大約位置</li>}</ul></details>
         {!until && slider("on-map")}
       </div>
       <section className="panel" aria-label="封路清單">
         <SheetHandle snap={snap} setSnap={setSnap} />
         <div className="panel-scroll" ref={list}>
+          <Stale now={now} />
+          {isToday && roads && live?.roads.state === "unavailable" && <RoadsGone />}
           {data.state === "loading" && <p className="count" role="status">{params.size === 0 && !county ? FIRST_TEXT : "載入封路資料"}</p>}
           {data.state === "error" && <div className="warn" role="alert"><p>封路資料載入失敗，目前無法判斷有沒有封路。</p><button type="button" className="chip" onClick={data.retry}>重新載入</button></div>}
           {data.state === "ready" && <p className="count" role="status">{items.length ? `${spanText || (isToday ? "今天" : shortDate(date))}${placeText}查到 ${items.length} 項封路${until || minute === null ? "" : `（${clock(minute)}）`}` : cats.length || (!until && minute !== null) ? "這個篩選條件下沒有查到封路" : noRecord ? (until ? "沒有這段期間的紀錄" : "沒有這天的紀錄") : `${spanText || (isToday ? "今天" : shortDate(date))}${placeText}沒有查到已公告的封路`}</p>}
           {county ? <p className="level"><b>{LEVEL_NAME[levelOf(county, reach)]}</b>{levelText(county, reach)}{data.state === "ready" && !items.length && !noRecord && <span>{emptyText(county, reach)}</span>}</p>
             : <p className="level">{data.state === "ready" && !items.length && !noRecord && <span>沒有查到不代表沒有封路。</span>}各縣市的資料完整程度不同，<Link href="/about#coverage" prefetch={false}>看各縣市等級</Link></p>}
-          {isToday && (roads || cats.includes("floodgate")) && <LiveRoads compact now={now} live={live} items={alerts} day={date} selected={selected} onSelect={select} roads={roads} gates={!cats.length || cats.includes("floodgate")} />}
+          {isToday && (roads || cats.includes("floodgate")) && <LiveRoads compact now={now} live={live} listed={liveCount} items={alerts} day={date} selected={selected} onSelect={select} roads={roads} gates={!cats.length || cats.includes("floodgate")} />}
           {/* 等級和即時狀況的位置載入前後都一樣，畫面才不會跳 */}
           {data.state === "loading" && params.size === 0 && !county && <FirstList first={first} />}
+          {data.state === "error" && main.length > 0 && <ul className="items">{main.map((i) => card(i, until ? null : date))}</ul>}
           {data.state === "ready" && <>
             <ul className="items">{main.map((i) => card(i, until ? null : date))}</ul>
             {long.length > 0 && <details className="group" open={long.some((i) => i.closure.id === selected) || undefined}><summary>長期施工和常態管制 {long.length} 項</summary><ul className="items">{long.map((i) => card(i, until ? null : date))}</ul></details>}
@@ -169,7 +176,7 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
               {future.state === "ready" && <><p className="count">{shortDate(end)} 之後查到 {later.length} 項封路</p><ul className="items">{later.map((i) => card(i, null))}</ul></>}
             </section>}
           </>}
-          <div className="foot"><Updated updatedAt={index.state === "ready" ? index.data.updatedAt : null} now={now} /></div>
+          <div className="foot"><Updated updatedAt={index.state === "ready" ? index.data.updatedAt : null} /></div>
         </div>
       </section>
     </div>

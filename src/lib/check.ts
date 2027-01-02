@@ -5,6 +5,7 @@ import { CHECK } from "./check-config.ts";
 import { windowsOn } from "./closures.ts";
 import { COUNTY_CODES, type CountyCode } from "./counties.ts";
 import { meters, type LngLat } from "./gpx.ts";
+import { hasLine } from "./live-closure.ts";
 import type { Closure, Segment } from "./schema.ts";
 import { addDays, dayRange, ms, today, type Window } from "./time.ts";
 
@@ -55,6 +56,8 @@ type Target = { closure: Closure; index: number; segment: Segment; area: Polygon
 /** 路線和一個封路路段相遇的一次。只看位置，和時間無關，所以換出發時間不用重算 */
 export type Contact = { closure: Closure; index: number; place: Place; reasons: string[] };
 type Hit = { i: number; d: number; /** 路線方向與封路線方向的內積 */ dot: number; in: boolean };
+/** 公告寫「之後看路況決定」時，預定結束後多久內仍請使用者確認 */
+const REOPEN_MS = 12 * 3600_000;
 const COS = Math.cos((CHECK.alignedDeg * Math.PI) / 180), CELL = 50;
 const key = (cx: number, cy: number) => cx * 1_000_000 + cy;
 
@@ -63,7 +66,7 @@ export function findContacts(t: Track, closures: Closure[]): Contact[] {
   if (!t.n) return [];
   const replaced = new Set(closures.filter((c) => c.status !== "cancelled").flatMap((c) => c.supersedes ?? [])), targets: Target[] = [];
   for (const closure of closures) {
-    if (closure.status === "cancelled" || replaced.has(closure.id)) continue;
+    if (closure.status === "cancelled" || replaced.has(closure.id) || !hasLine(closure)) continue;
     closure.segments.forEach((segment, index) => targets.push({ closure, index, segment, area: segment.geometry.type === "Polygon" || segment.geometry.type === "MultiPolygon" ? segment.geometry : null, length: 0 }));
   }
   const hits = findHits(t, targets);
@@ -76,7 +79,7 @@ export function timeContacts(t: Track, contacts: Contact[], o: CheckOptions): En
   const bufferAt = (m: number) => Math.max(CHECK.bufferMin * 60_000, (timeAt(m) - o.start) * CHECK.bufferRatio);
   // 緩衝可能跨到前一天或後一天，所以多取幾天的時段；最後只列出騎乘當天的
   const end = timeAt(t.totalM), firstDay = today(o.start), lastDay = today(end), days: string[] = [];
-  for (let d = today(o.start - bufferAt(0)); d <= today(end + bufferAt(t.totalM)); d = addDays(d, 1)) days.push(d);
+  for (let d = today(o.start - bufferAt(0) - REOPEN_MS); d <= today(end + bufferAt(t.totalM)); d = addDays(d, 1)) days.push(d);
   const ridden = [dayRange(firstDay)[0], dayRange(lastDay)[1]] as const, known = new Map<Segment, Window[]>(), out: Encounter[] = [];
   const windowsOf = (c: Closure, s: Segment) => { let w = known.get(s); if (!w) { w = [...new Map(days.flatMap((d) => windowsOn(c, s, d)).map((v) => [v.start + v.end, v])).values()].sort((a, b) => ms(a.start) - ms(b.start)); known.set(s, w); } return w; };
   for (const { closure, index, place: p, reasons: doubt } of contacts) {
@@ -84,10 +87,11 @@ export function timeContacts(t: Track, contacts: Contact[], o: CheckOptions): En
     const passFrom = timeAt(p.fromM), passTo = timeAt(p.toM), b0 = bufferAt(p.fromM), b1 = bufferAt(p.toM);
     const overlaps = (w: Window, a: number, b: number) => ms(w.start) <= b && ms(w.end) > a;
     const near = all.filter((w) => overlaps(w, passFrom - b0, passTo + b1)), now = near.some((w) => overlaps(w, passFrom, passTo));
-    const windows = all.filter((w) => near.includes(w) || overlaps(w, ridden[0], ridden[1] - 1));
+    const unsure = !near.length && closure.reopenUnsure ? all.filter((w) => ms(w.end) <= passTo + b1 && ms(w.end) > passFrom - REOPEN_MS) : [];
+    const windows = all.filter((w) => near.includes(w) || unsure.includes(w) || overlaps(w, ridden[0], ridden[1] - 1));
     if (!windows.length) continue;
-    const reasons = near.length ? [...(now ? [] : ["經過時間和封閉時段很接近"]), ...doubt] : [];
-    out.push({ closureId: closure.id, segmentIndex: index, kind: p.kind, result: !near.length ? "clear" : reasons.length ? "confirm" : "hit", reasons, fromM: p.fromM, toM: p.toM, passFrom, passTo, windows });
+    const reasons = near.length ? [...(now ? [] : ["經過時間和封閉時段很接近"]), ...doubt] : unsure.length ? ["預定的結束時間已過，但公告說要看路況決定是否開放", ...doubt] : [];
+    out.push({ closureId: closure.id, segmentIndex: index, kind: p.kind, result: !near.length && !unsure.length ? "clear" : reasons.length ? "confirm" : "hit", reasons, fromM: p.fromM, toM: p.toM, passFrom, passTo, windows });
   }
   return dropEchoes(out).sort((a, b) => a.fromM - b.fromM || a.toM - b.toM);
 }
@@ -220,7 +224,7 @@ function doubts({ closure: c, segment: s }: Target, p: Place): string[] {
   else if (p.kind === "along" && (s.level === "elevated" || s.level === "tunnel")) r.push(s.level === "elevated" ? "封閉的是高架道路，你可能走下方的平面道路" : "封閉的是隧道，你可能走上方的道路");
   if (c.status === "estimated") r.push(c.basis === "organizer" ? "主辦單位公布，尚無政府公告" : "依賽事路線推測，尚未正式公告");
   if (c.verification === "unverified") r.push("這筆封路尚未審核");
-  if (access === "unknown") r.push(c.status === "estimated" ? "還沒公告自行車能否通行" : "公告沒寫自行車能否通行，建議改道");
+  if (access === "unknown" && c.verification !== "live") r.push(c.status === "estimated" ? "還沒公告自行車能否通行" : "公告沒寫自行車能否通行，建議改道");
   if (access === "open") r.push("公告說自行車可以通行，但現場可能有管制");
   if (s.direction === "unknown" && severity !== "full" && p.kind === "along") r.push("公告沒有說明封閉哪個方向");
   return r;

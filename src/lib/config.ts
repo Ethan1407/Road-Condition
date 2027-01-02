@@ -9,6 +9,8 @@ export const UMAMI_WEBSITE_ID: string | null = "8df52b8e-1412-4325-a044-8f1b5b11
 export const HISTORY_START = "2026-06-26";
 /** 底圖網址集中在這裡，方便換成其他免費底圖 */
 export const BASEMAP_STYLE = { light: "https://tiles.openfreemap.org/styles/positron", dark: "https://tiles.openfreemap.org/styles/dark" } as const;
+/** 底圖樣式裡圖磚來源的名稱，和等多久還沒有就改用內建的簡易底圖 */
+export const BASE_SOURCE = "openmaptiles", BASE_WAIT_MS = 6000;
 /** 每日抓取上線後改成上線日。更早的日期查無資料時，只能說「沒有這天的紀錄」。 */
 export const RECORDS_COMPLETE_FROM: string | null = "2026-12-28";
 /** 正式上線日。填了才開始記錄坍方和省道封閉的開始與結束時間 */

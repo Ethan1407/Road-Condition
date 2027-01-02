@@ -16,7 +16,8 @@ function repeats(item: ActiveClosure, w: Window): string {
   return "";
 }
 /** day 為 null 代表看的是一段期間，時段要寫日期。now 用來挑正在進行或最近的時段 */
-export function closureWhen(item: ActiveClosure, day: string | null, now = 0): string {
+export function closureWhen(item: ActiveClosure, day: string | null, now = 0): string { return timesOf(item, day, now) + (item.closure.reopenUnsure ? "，之後看路況決定是否開放" : ""); }
+function timesOf(item: ActiveClosure, day: string | null, now: number): string {
   const all = distinctWindows(item), text = (w: Window) => windowIn(item, day, w);
   if (all.length === 1) return text(all[0]!);
   const again = repeats(item, all[0]!);
@@ -41,7 +42,7 @@ function metersOf(s: ActiveSegment): number {
 export function roadTag(item: ActiveClosure, s: ActiveSegment, more: number, day: string | null, now = 0): string {
   const name = shortRoad(s.segment.name), next = s.windows.find((w) => ms(w.end) > now) ?? s.windows[0];
   const time = more ? `這裡有 ${more + 1} 筆封路` : next ? windowIn(item, day, next).replace("–", " 到 ") + (s.windows.length > 1 ? `，共 ${s.windows.length} 個時段` : "") : "";
-  return [name.length > 14 ? `${name.slice(0, 13)}…` : name, time, item.closure.verification === "unverified" ? "未確認" : ""].filter(Boolean).join("\n");
+  return [name.length > 14 ? `${name.slice(0, 13)}…` : name, time, item.closure.verification === "unverified" ? "未確認" : item.closure.verification === "live" ? "即時" : ""].filter(Boolean).join("\n");
 }
 /** 「每天 08:00–15:00、每天 14:00–18:00」重複的字只寫一次 */
 export const joinRepeats = (texts: string[], again: string) => (again ? texts.join("、").replaceAll(`、${again} `, "、") : texts.join("、"));

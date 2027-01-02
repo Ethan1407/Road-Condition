@@ -96,16 +96,19 @@ export function monthsOf(c: Closure): { months: string[]; openFrom: string | nul
 
 type Basis = Pick<Closure, "status" | "basis" | "verification">;
 /** 清單收合時的公告狀態。不寫管制程度，才不會和前面的「不能騎」互相矛盾 */
-export const statusText = (c: Basis): string => (c.verification === "unverified" ? "未確認" : c.status !== "estimated" ? "已公告" : c.basis === "organizer" ? "主辦單位公布" : "依路線推測");
+export const statusText = (c: Basis): string => (c.verification === "live" ? "即時" : c.verification === "unverified" ? "未確認" : c.status !== "estimated" ? "已公告" : c.basis === "organizer" ? "主辦單位公布" : "依路線推測");
 /** 展開後的完整說法 */
-export const statusDetail = (c: Basis): string => (c.verification === "unverified" ? "未確認，這裡還沒審核。" : "") + (c.status !== "estimated" ? "政府已公告" : c.basis === "organizer" ? "主辦單位公布，尚無政府公告" : "依賽事路線推測，尚未正式公告");
+export const statusDetail = (c: Basis): string => (c.verification === "live" ? "即時資料，未經人工確認" : c.verification === "unverified" ? "未確認，這裡還沒審核。" : "") + (c.verification === "live" ? "" : c.status !== "estimated" ? "政府已公告" : c.basis === "organizer" ? "主辦單位公布，尚無政府公告" : "依賽事路線推測，尚未正式公告");
 export const ACCESS_TEXT = { closed: "不能騎", walk: "只能牽行", open: "可以騎", unknown: "公告沒寫" } as const;
 export type Access = keyof typeof ACCESS_TEXT;
 /** 推測的封路還沒有公告，不能說「公告沒寫」 */
 export const accessText = (c: Pick<Closure, "status">, a: Access): string => (a === "unknown" && c.status === "estimated" ? "還沒公告" : ACCESS_TEXT[a]);
 /** 不知道能不能騎時的說明 */
-export const unknownNote = (c: Basis): string => (c.status !== "estimated" ? "公告沒寫自行車能否通行，建議改道。" : c.basis === "organizer" ? "主辦單位公布了封路，但沒寫自行車能否通行。政府正式公告後會更新。" : "目前只有賽事路線，正式管制公布後會更新。");
+export const unknownNote = (c: Basis): string => (c.verification === "live" ? LIVE_NOTE : c.status !== "estimated" ? "公告沒寫自行車能否通行，建議改道。" : c.basis === "organizer" ? "主辦單位公布了封路，但沒寫自行車能否通行。政府正式公告後會更新。" : "目前只有賽事路線，正式管制公布後會更新。");
 export const cannotRide = (a: Access) => a === "closed" || a === "walk";
+/** 即時封閉沒寫自行車規定，但道路全線封閉，排序時和不能騎同一級 */
+export const LIVE_NOTE = "道路全線封閉，請勿前往。";
+const shut = (c: Closure, a: Access) => c.verification === "live" || cannotRide(a);
 /** 清單最先寫出的結論。各路段不同時，以不能騎的為準，part 是 true */
 export type Verdict = { kind: Access; text: string; part: boolean };
 export function verdict(a: ActiveClosure): Verdict {
@@ -117,7 +120,7 @@ export type Tier = "now" | "later" | "unclear" | "other" | "over";
 const TIERS: Tier[] = ["now", "later", "unclear", "other", "over"];
 /** 車友看清單的順序。now 是現在時刻；看別天時傳 null，就不分「正在封」和「稍後」 */
 export function tierOf(a: ActiveClosure, now: number | null): Tier {
-  const kind = verdict(a).kind, bad = a.segments.filter((s) => cannotRide(s.bicycleAccess));
+  const kind = verdict(a).kind, bad = a.segments.filter((s) => shut(a.closure, s.bicycleAccess));
   if (now === null) return bad.length ? "now" : kind === "unknown" ? "unclear" : "other";
   const on = (s: ActiveSegment) => s.windows.some((w) => ms(w.start) <= now && ms(w.end) > now), soon = (s: ActiveSegment) => s.windows.some((w) => ms(w.start) > now);
   if (bad.some(on)) return "now";
@@ -129,14 +132,14 @@ export function tierOf(a: ActiveClosure, now: number | null): Tier {
 const LONG = 30 * 86_400_000;
 /** 超過 30 天、又沒有寫明不能騎的管制，收合成一組 */
 export function isLong(a: ActiveClosure): boolean {
-  if (a.segments.some((s) => cannotRide(s.bicycleAccess))) return false;
+  if (a.segments.some((s) => shut(a.closure, s.bicycleAccess))) return false;
   const { windows, rules } = allTimes(a.closure); if (rules.some((r) => !r.until)) return true;
   const from = [...windows.map((w) => ms(w.start)), ...rules.map((r) => dayRange(r.from)[0])], to = [...windows.map((w) => ms(w.end)), ...rules.map((r) => dayRange(r.until!)[1])];
   return Math.max(...to) - Math.min(...from) > LONG;
 }
 /** 依車友需要排序，並把長期管制分開 */
 export function arrange(items: ActiveClosure[], now: number | null): { main: ActiveClosure[]; long: ActiveClosure[] } {
-  const rank = new Map(items.map((i) => [i, TIERS.indexOf(tierOf(i, now)) * 2 + (cannotRide(verdict(i).kind) ? 0 : 1)])), sorted = [...items].sort((a, b) => rank.get(a)! - rank.get(b)!); // sort 是穩定的，同級維持時間順序
+  const rank = new Map(items.map((i) => [i, TIERS.indexOf(tierOf(i, now)) * 2 + (shut(i.closure, verdict(i).kind) ? 0 : 1)])), sorted = [...items].sort((a, b) => rank.get(a)! - rank.get(b)!); // sort 是穩定的，同級維持時間順序
   return { main: sorted.filter((i) => !isLong(i)), long: sorted.filter(isLong) };
 }
 export const SEVERITY_TEXT = { full: "全線封閉", partial: "部分管制", unknown: "公告沒有說明" } as const;

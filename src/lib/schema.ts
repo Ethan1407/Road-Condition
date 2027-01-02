@@ -54,6 +54,8 @@ export const closureSchema = z.strictObject({
   city: cities.min(1),
   sources: z.array(source.extend({ readFrom: z.array(z.enum(["text", "image"])).min(1).optional() })).min(1),
   rainPolicy: z.string().optional(),
+  /** 公告寫明結束時間之後還要看路況才決定開放 */
+  reopenUnsure: z.boolean().optional(),
   supersedes: z.array(id).optional(),
   /** 合併掉的重複封路的 id，舊的分享連結會打開這一筆 */
   aliases: z.array(id).min(1).optional(),
