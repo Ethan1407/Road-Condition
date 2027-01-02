@@ -24,7 +24,7 @@
 
 ## 沿道路貼合的範圍
 
-1. 用瀏覽器從 https://download.geofabrik.de/asia/taiwan.html 下載 `taiwan-latest.osm.pbf`，放到 `.cache/osm/`。
+1. 用瀏覽器從 https://download.geofabrik.de/asia/taiwan.html 下載（對方不讓程式下載，要自己按） `taiwan-latest.osm.pbf`，放到 `.cache/osm/`。
 2. 執行 `npm run roads`，再重新啟動審核工具。
 
 產物存在 `.cache/roads/`，不進 git，涵蓋整個雙北桃園。檔案不完整或不對時會說明原因，舊的道路資料不會動。

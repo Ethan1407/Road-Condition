@@ -1,19 +1,15 @@
-// @mapbox/vector-tile 和 pbf 由 maplibre-gl 一起安裝，沒有另外列在 package.json；升級 maplibre-gl 後若找不到，再單獨安裝
 // npm run places -- <towns-10t.json>：產生地圖搜尋用的地名索引 public/places/*.json。只在使用者的電腦上跑，要更新地名時才需要。
 // top.json 是全台的鄉鎮市區、大地名、車站、景點和山；其他檔案依區域分開，放那一區的全部地名，需要時才下載。
-// 地名和道路名稱來自 OpenFreeMap 圖磚（OpenStreetMap 資料）；雙北桃園的道路改用 npm run roads 的資料，較完整。
+// 地名和道路名稱來自 OpenStreetMap（ODbL），先用 npm run overture 下載。不從底圖服務批次抓圖磚，那違反對方的條款。
 // 鄉鎮市區界線：npm pack taiwan-atlas 裡的 towns-10t.json（MIT，內政部國土測繪中心資料）。搜尋在瀏覽器內進行，不會送出使用者輸入的文字。
 import fs from "node:fs";
-import path from "node:path";
-import { VectorTile } from "@mapbox/vector-tile";
-import { PbfReader } from "pbf";
-import { ROADS_DIR } from "../src/lib/roads.ts";
 import type { LngLat } from "../src/lib/gpx.ts";
 import { countyCode, COUNTIES, regionOf, REGION_NAMES, type CountyCode, type Region } from "../src/lib/counties.ts";
 import type { PlaceFile, PlaceKind } from "../src/lib/places.ts";
 import { inRing } from "./osm-import.ts";
+import { rows as read } from "./overture.ts";
 
-const Z = 14, N = 2 ** Z, OUT = "public/places", TILES = ".cache/ofm14", townFile = process.argv[2]; if (!townFile) { console.error("請給 towns-10t.json 的路徑"); process.exit(1); }
+const OUT = "public/places", townFile = process.argv[2]; if (!townFile) { console.error("請給 towns-10t.json 的路徑"); process.exit(1); }
 type Town = { name: string; county: CountyCode; rings: LngLat[][]; box: [number, number, number, number]; at: LngLat };
 const topo = JSON.parse(fs.readFileSync(townFile, "utf8")) as { transform: { scale: LngLat; translate: LngLat }; arcs: LngLat[][]; objects: { towns: { geometries: { type: string; arcs: number[][] | number[][][]; properties: { COUNTYNAME: string; TOWNNAME: string } }[] } } };
 const arcs = topo.arcs.map((a) => { let x = 0, y = 0; return a.map(([dx, dy]): LngLat => { x += dx; y += dy; return [x * topo.transform.scale[0] + topo.transform.translate[0], y * topo.transform.scale[1] + topo.transform.translate[1]]; }); });
@@ -30,67 +26,54 @@ function townAt(p: LngLat): Town | null {
   let best: Town | null = null, d = PAD; for (const t of near) for (const r of t.rings) for (const q of r) { const m = Math.hypot(q[0] - p[0], q[1] - p[1]); if (m < d) { d = m; best = t; } }
   return best;
 }
-const inside = (p: LngLat) => !!townAt(p), DETAILED: CountyCode[] = ["taipei", "new_taipei", "taoyuan"];
-const col = (x: number) => Math.floor(((x + 180) / 360) * N), row = (y: number) => Math.floor(((1 - Math.asinh(Math.tan((y * Math.PI) / 180)) / Math.PI) / 2) * N);
-const lon = (x: number) => (x / N) * 360 - 180, lat = (y: number) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / N))) * 180) / Math.PI;
+const inside = (p: LngLat) => !!townAt(p);
 
-const POI: Record<string, PlaceKind> = { railway: "station", school: "school", college: "school", hospital: "hospital", park: "park", garden: "park", nature_reserve: "park", attraction: "sight", castle: "sight", museum: "sight", monument: "sight", zoo: "sight", theme_park: "sight", stadium: "sport", sports_centre: "sport", swimming_pool: "sport", golf: "sport", town_hall: "office", library: "office", police: "office", fire_station: "office", place_of_worship: "temple", campsite: "sight", ferry_terminal: "station", harbor: "sight", cinema: "sight" };
-const SHOP = /^(mall|department_store|marketplace|supermarket_mall)$/;
-function kindOf(layer: string, p: Record<string, unknown>): PlaceKind | null {
-  const c = String(p.class ?? ""), s = String(p.subclass ?? "");
-  if (layer === "place") return /^.{1,4}[區鄉鎮市]$/.test(String(p.name)) && !/^(suburb|quarter|neighbourhood)$/.test(c) ? null : /^(town|city)$/.test(c) ? "area" : /^(suburb|quarter|neighbourhood|village|hamlet|island)$/.test(c) ? "area" : null;
-  if (layer === "mountain_peak") return "peak"; if (layer === "park") return "park"; if (layer === "aerodrome_label") return "station"; if (layer === "water_name") return /^(river|lake)$/.test(c) ? "water" : null;
-  if (SHOP.test(s)) return "shop"; if (c === "bus") return s === "bus_station" ? "station" : null;
-  if (c === "hospital" && s !== "hospital") return null; if (c === "railway" && s === "subway_entrance") return null;
-  return POI[c] ?? null;
+type Row = { id: string; subtype: string; class: string | null; names: { primary: string; common: Record<string, string> | null }; geometry: { coordinates: unknown }; source_tags?: Record<string, string> | null };
+const EDU: Record<string, PlaceKind> = { school: "school", college: "school", university: "school" };
+const BUILT: Record<string, PlaceKind> = { train_station: "station", hospital: "hospital", museum: "sight", monument: "sight", library: "office", fire_station: "office", police_station: "office", post_office: "office", civic: "office", government: "office", public: "office", stadium: "sport", sports_centre: "sport", sports_hall: "sport", church: "temple", temple: "temple", chapel: "temple", mosque: "temple", shrine: "temple", monastery: "temple", cathedral: "temple", religious: "temple", supermarket: "shop", retail: "shop", college: "school", university: "school", school: "school" };
+/** 每種資料裡要收哪些、算哪一類 */
+function kindOf(file: string, r: Row): PlaceKind | null {
+  const c = r.class ?? "", s = r.subtype, n = r.names.primary, t = r.source_tags ?? {};
+  if (file === "division") return /^(region|country|county)$/.test(s) || /^.{1,4}[區鄉鎮市]$/.test(n) && s === "locality" ? null : "area";
+  if (file === "land") return c === "peak" || c === "volcano" ? "peak" : /^(beach|cave_entrance|cliff|valley|saddle|hill|peninsula)$/.test(c) ? "sight" : /^(island|islet|archipelago)$/.test(c) ? "area" : null;
+  if (file === "water") return /^(waterfall|hot_spring|cape|bay)$/.test(c) ? "sight" : /^(river|lake|reservoir|lagoon|pond|basin|water)$/.test(c) ? "water" : null;
+  if (file === "infrastructure") return /^(railway_station|subway_station|railway_halt|bus_station|ferry_terminal|airport|international_airport|regional_airport|domestic_airport|municipal_airport)$/.test(c) ? "station" : /^(viewpoint|camp_site|lighthouse|dam|pier)$/.test(c) ? "sight" : c === "bridge" && /橋$/.test(n) ? "road" : null;
+  if (file === "land_use") {
+    if (t.tourism && /^(attraction|museum|zoo|theme_park|gallery)$/.test(t.tourism)) return "sight"; if (s === "park" || /^(garden|nature_reserve|national_park|recreation_ground)$/.test(c)) return "park"; if (s === "education") return EDU[c] ?? null; if (c === "hospital") return "hospital"; if (s === "religious") return "temple";
+    if (/^(theme_park|zoo|camp_site|water_park|marina|plaza)$/.test(c)) return "sight"; if (/^(stadium|golf_course|track|pitch)$/.test(c)) return /^(pitch|track)$/.test(c) && !/場|館|公園/.test(n) ? null : "sport"; if (c === "retail") return "shop"; return s === "protected" ? "park" : null;
+  }
+  if (s === "education" && !/(校|國小|國中|高中|高職|高工|高商|大學|學院|幼兒園|幼稚園|圖書館)/.test(n)) return null; // 校園裡的單棟教室
+  return BUILT[c] ?? (/(夜市|市場|商場|百貨|購物中心|廣場)$/.test(n) ? "shop" : /(博物館|美術館|紀念館|文化館|故居|園區|老街|遊客中心|觀景台|文創|古厝)/.test(n) ? "sight" : /(宮|廟|寺|殿|祠|教會|教堂|庵|堂)$/.test(n) ? "temple" : /(區公所|鄉公所|鎮公所|市公所|市政府|縣政府|派出所|分局|圖書館|消防局|分隊)/.test(n) ? "office" : /(國小|國中|高中|高級中學|大學|國民小學|國民中學|學院)$/.test(n) ? "school" : /(體育館|運動中心|游泳池|棒球場|田徑場)/.test(n) ? "sport" : /(醫院)$/.test(n) ? "hospital" : /車站$/.test(n) ? "station" : null);
 }
-/** 圖磚裡沒有、寫法不同或被歸到其他類別的常用地名。座標取自同一份圖磚的相鄰地物 */
+/** 地點資料是商家自己填的，雜訊多：只收名稱結尾明確、可信度高的公共地點 */
+function placeKind(n: string): PlaceKind | null {
+  if (n.length > 16 || /[\s|｜/,，、。（(:：\-－~～!！?？]/.test(n)) return null;
+  return /.(宮|廟|寺|福德祠|清真寺|教會|教堂|聖堂)$/.test(n) ? "temple" : /(派出所|分駐所|警察局|分局|消防分隊|消防局|區公所|鄉公所|鎮公所|市公所|地政事務所|戶政事務所|監理站|圖書館|活動中心)$/.test(n) ? "office" : /.(夜市|公有市場|公有零售市場|黃昏市場|第[一二三四五]市場|購物中心)$/.test(n) ? "shop"
+    : /.(博物館|美術館|紀念館|文物館|文化館|故事館|老街|遊客中心|旅客服務中心|觀景台|觀景臺|瀑布|文化園區|文創園區|文化創意產業園區|古道|燈塔|森林遊樂區|舊址|遺址|故居|古厝)$/.test(n) ? "sight" : /.(運動中心|游泳池|棒球場|網球場|籃球場|體育館|體育場|田徑場|運動公園)$/.test(n) ? "sport" : /(轉運站|火車站)$/.test(n) ? "station" : /..(綜合醫院|總醫院|紀念醫院|聯合醫院|醫院)$/.test(n) && !/(動物|寵物|獸醫)/.test(n) ? "hospital" : /..(國小|國中|高中|國民小學|國民中學|高級中學|大學)$/.test(n) ? "school" : null;
+}
+/** 中間的點；線取中段，面取外框中心 */
+function spot(c: unknown): LngLat { if (typeof (c as number[])[0] === "number") return c as LngLat; let l = c as unknown[]; while (typeof (l[0] as unknown[])[0] !== "number") l = l[0] as unknown[]; const p = l as LngLat[]; if (p[0]![0] !== p.at(-1)![0] || p[0]![1] !== p.at(-1)![1]) return p[Math.floor(p.length / 2)]!; const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]); return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]; }
+/** 資料裡沒有、寫法不同或被歸到其他類別的常用地名 */
 const EXTRA: [string, PlaceKind, number, number][] = [
   ["烏來老街", "sight", 121.5503, 24.8633], ["淡水老街", "sight", 121.4443, 25.1689], ["大溪老街", "sight", 121.2874, 24.8853], ["西門紅樓", "sight", 121.5063, 25.0421],
   ["總統府", "office", 121.512, 25.04], ["臺北市立動物園", "sight", 121.5829, 24.9998], ["擎天崗", "sight", 121.5739, 25.1669], ["關渡", "area", 121.464, 25.1174], ["臺北流行音樂中心", "sight", 121.5985, 25.0515],
   ["華山1914文化創意產業園區", "sight", 121.5292, 25.0446], ["松山文創園區", "sight", 121.5608, 25.0437], ["八里左岸公園", "park", 121.4282, 25.1619], ["三貂角燈塔", "sight", 122.0016, 25.0074], ["福隆海水浴場", "sight", 121.9476, 25.019],
   ["國立臺灣大學", "school", 121.5385, 25.0168], ["新北市政府", "office", 121.4654, 25.0123], ["桃園市政府", "office", 121.3007, 24.9928], ["社子島", "area", 121.4664, 25.1089], ["圓山大飯店", "sight", 121.5262, 25.0788],
-  ["士林官邸公園", "park", 121.5309, 25.0927], ["臺北港", "sight", 121.3905, 25.1508], ["林口三井 MITSUI OUTLET PARK", "shop", 121.3663, 25.0699],
+  ["士林官邸公園", "park", 121.5309, 25.0927], ["臺北港", "sight", 121.3905, 25.1508], ["關渡宮", "temple", 121.4651, 25.1179], ["深澳象鼻岩", "sight", 121.8246, 25.1357], ["象鼻岩", "sight", 121.8246, 25.1357], ["舊草嶺隧道", "sight", 121.9551, 24.9834], ["鵝鑾鼻燈塔", "sight", 120.8527, 21.9022], ["莒光樓", "sight", 118.319, 24.425], ["赤科山", "sight", 121.312, 23.3316], ["三軍總醫院", "hospital", 121.5899, 25.0715],
+  ["花蓮機場", "station", 121.614, 24.0257], ["臺東機場", "station", 121.107, 22.7563], ["馬公機場", "station", 119.6294, 23.5607], ["小港機場", "station", 120.3392, 22.573], ["恆春機場", "station", 120.7296, 22.0447], ["臺南運河", "water", 120.1909, 22.9949],
+  ["林口三井 MITSUI OUTLET PARK", "shop", 121.3663, 25.0699],
 ];
 type Raw = { name: string; kind: PlaceKind; at: LngLat; big?: boolean };
 const near = (a: LngLat, b: LngLat) => Math.hypot((a[0] - b[0]) * 100_900, (a[1] - b[1]) * 110_770);
 /** 同名又相鄰的合併成一個 */
 function dedupe(list: Raw[], metres: number): Raw[] { const by = new Map<string, Raw[]>(); for (const r of list) { const k = `${r.name}|${r.kind}`, g = by.get(k) ?? []; if (!g.some((x) => near(x.at, r.at) < metres)) g.push(r); by.set(k, g); } return [...by.values()].flat(); }
 
-const tiles = [...new Set(towns.flatMap((t) => { const o: string[] = []; for (let x = col(t.box[0]); x <= col(t.box[2]); x++) for (let y = row(t.box[3]); y <= row(t.box[1]); y++) o.push(`${x}_${y}`); return o; }))].map((k) => k.split("_").map(Number) as [number, number]).filter(([x, y]) => [0, 0.5, 1].some((a) => [0, 0.5, 1].some((b) => inside([lon(x + a), lat(y + b)]))));
-console.log(`圖磚 ${tiles.length} 塊`); fs.mkdirSync(TILES, { recursive: true });
-const roads = new Map<string, LngLat[]>(), addRoad = (name: string, at: LngLat) => { if (!/[巷弄衖]|匝道|^\d+$|交流道/.test(name)) roads.set(name, [...(roads.get(name) ?? []), at]); };
-const tpl = ((await (await fetch("https://tiles.openfreemap.org/planet")).json()) as { tiles: string[] }).tiles[0]!, found: Raw[] = [];
-let next = 0;
-await Promise.all(Array.from({ length: 8 }, async () => {
-  while (next < tiles.length) {
-    const [x, y] = tiles[next++]!, file = `${TILES}/${x}_${y}.pbf`;
-    if (!fs.existsSync(file)) for (let n = 0; ; n++) try {
-      const r = await fetch(tpl.replace("{z}", String(Z)).replace("{x}", String(x)).replace("{y}", String(y)), { signal: AbortSignal.timeout(20_000) });
-      if (!r.ok) throw new Error(`圖磚 ${x}/${y} 回應 ${r.status}`); fs.writeFileSync(file, new Uint8Array(await r.arrayBuffer())); break;
-    } catch (e) { if (n > 2) throw e; await new Promise((k) => setTimeout(k, 2000)); } // 少一塊就不寫入，避免地名無聲變少
-    const t = new VectorTile(new PbfReader(new Uint8Array(fs.readFileSync(file))));
-    for (const layer of ["place", "poi", "mountain_peak", "park", "aerodrome_label", "water_name"]) {
-      const l = t.layers[layer]; if (!l) continue;
-      for (let i = 0; i < l.length; i++) {
-        const f = l.feature(i), name = String(f.properties.name ?? "").trim(), kind = name && name.length <= 40 ? kindOf(layer, f.properties) : null; if (!kind) continue;
-        const g = f.toGeoJSON(x, y, Z).geometry; if (g.type === "GeometryCollection") continue;
-        const flat = g.coordinates.flat(4) as number[], at: LngLat = [flat[0]!, flat[1]!]; if (inside(at)) found.push({ name, kind, at, ...(layer === "place" && /^(town|city)$/.test(String(f.properties.class)) ? { big: true } : {}) });
-      }
-    }
-    const named = t.layers.transportation_name; if (named) for (let i = 0; i < named.length; i++) {
-      const f = named.feature(i), name = String(f.properties.name ?? "").trim(), g = f.toGeoJSON(x, y, Z).geometry; if (!name || name.length > 30 || (g.type !== "LineString" && g.type !== "MultiLineString")) continue;
-      const line = (g.type === "LineString" ? g.coordinates : g.coordinates[0]!) as LngLat[], at = line[Math.floor(line.length / 2)]!, town = townAt(at); if (town && !DETAILED.includes(town.county)) addRoad(name, at);
-    }
-  }
-}));
-
-// 道路：同名又接近的路段算同一條，取中間那段的位置。巷弄太多，不收
-const seen = new Set<number>();
-for (const f of fs.readdirSync(ROADS_DIR)) if (/^\d+_\d+\.json$/.test(f)) for (const [id, name, , line] of JSON.parse(fs.readFileSync(path.join(ROADS_DIR, f), "utf8")) as [number, string, 0 | 1, LngLat[]][]) {
-  if (seen.has(id) || !name) continue; seen.add(id);
-  const at = line[Math.floor(line.length / 2)]!, town = townAt(at); if (town && DETAILED.includes(town.county)) addRoad(name, at);
+const roads = new Map<string, LngLat[]>(), found: Raw[] = [], nameOf = (r: Row) => (r.names?.common?.["zh-Hant"] ?? r.names?.primary ?? "").trim();
+for (const file of ["division", "land", "water", "infrastructure", "land_use", "building"]) for (const r of read<Row>(file)) {
+  const name = nameOf(r), kind = name && name.length <= 40 && /\p{L}/u.test(name) ? kindOf(file, r) : null; if (!kind) continue; const at = spot(r.geometry.coordinates); if (inside(at)) found.push({ name, kind, at, ...(file === "division" && r.class === "town" ? { big: true } : {}) });
 }
+// 道路：同名又接近的路段算同一條，取中間那段的位置。巷弄太多，不收
+for (const r of read<Row & { geometry: { coordinates: LngLat[] } }>("segment")) { if (!r.names?.primary || r.class === "motorway") continue; const name = nameOf(r), at = spot(r.geometry.coordinates); if (name.length <= 30 && !/[巷弄衖]|匝道|^\d+$|交流道/.test(name) && inside(at)) roads.set(name, [...(roads.get(name) ?? []), at]); }
 for (const [name, pts] of roads) {
   const left = [...pts];
   while (left.length) {
@@ -99,6 +82,12 @@ for (const [name, pts] of roads) {
     const c: LngLat = [group.reduce((s, p) => s + p[0], 0) / group.length, group.reduce((s, p) => s + p[1], 0) / group.length];
     found.push({ name, kind: "road", at: group.reduce((a, b) => (near(a, c) < near(b, c) ? a : b)) });
   }
+}
+// 上面都沒有的，才用地點資料補
+{
+  const have = new Map<string, LngLat[]>(), key = (n: string) => n.replaceAll("台", "臺"), put = (n: string, at: LngLat) => { const k = key(n); have.set(k, [...(have.get(k) ?? []), at]); }; for (const r of found) put(r.name, r.at);
+  const rows = [...read<Row & { confidence: number; operating_status: string | null }>("place")].filter((r) => r.confidence >= 0.75 && !/closed/.test(r.operating_status ?? "")).sort((a, b) => b.confidence - a.confidence || (a.id < b.id ? -1 : 1));
+  for (const r of rows) { const name = nameOf(r), kind = placeKind(name), at = r.geometry.coordinates as LngLat; if (!kind || have.get(key(name))?.some((p) => near(p, at) < 1500) || !inside(at)) continue; put(name, at); found.push({ name, kind, at }); }
 }
 for (const [name, kind, x, y] of EXTRA) if (inside([x, y])) found.push({ name, kind, at: [x, y] });
 for (const t of towns) found.push({ name: t.name.slice(3), kind: "district", at: t.at });

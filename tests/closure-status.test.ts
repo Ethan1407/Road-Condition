@@ -6,7 +6,7 @@ import { ms } from "../src/lib/time.ts";
 const T = "2026-12-28T10:00:00+08:00", H = 3600_000, src = (id: string, ok = true) => ({ id, name: id, enabled: true, ok, count: 1 }), check = (event: string, url: string) => ({ event, date: "2027-01-10", title: "t", url, from: "x", diffs: [] });
 const st = (o: Partial<LocalStatus>): LocalStatus => ({ at: T, sources: [], skipped: {}, updates: [], leads: [], ...o });
 describe("GitHub 和使用者電腦的狀態", () => {
-  it("只有連不上的來源改由電腦抓", () => { expect(NOTICE_SOURCES.filter((s) => s.local).map((s) => s.id)).toEqual(["tytraffic", "tytpd", "tytpdinfo"]); });
+  it("只有連不上的來源改由電腦抓", () => { expect(NOTICE_SOURCES.filter((s) => s.local && !s.refuses).map((s) => s.id)).toEqual(["tytraffic"]); });
   it("合併：電腦抓的來源蓋過舊的失敗紀錄，線索依日期排", () => {
     const m = mergeStatus(st({ sources: [src("heo"), src("tytraffic", false)], leads: [{ title: "a", url: "a", date: "2026-12-01" }] }), st({ sources: [src("tytraffic")], leads: [{ title: "b", url: "b", date: "2026-12-02" }] }))!;
     expect(m.sources.map((s) => [s.id, s.ok])).toEqual([["heo", true], ["tytraffic", true]]); expect(m.leads.map((l) => l.title)).toEqual(["b", "a"]);

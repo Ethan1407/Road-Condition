@@ -15,7 +15,7 @@ export const LOCAL_SOURCES: Partial<Record<CountyCode, readonly LocalSource[]>> 
   taoyuan: [
     { id: "tyopc", name: "新工處", kinds: WORK }, { id: "tyoram", name: "養工處", kinds: WORK },
     ...(["daxi", "taoyuan", "zhongli", "pingzhen", "bade", "yangmei", "guishan", "dayuan", "longtan"] as const).map((d, i) => ({ id: `ty${d}`, name: `${["大溪", "桃園", "中壢", "平鎮", "八德", "楊梅", "龜山", "大園", "龍潭"][i]!}警分局`, kinds: RACE })),
-    { id: "tytraffic", name: "交通局", kinds: RACE, manual: true }, { id: "tytpd", name: "交警大隊（最新消息）", kinds: RACE, manual: true }, { id: "tytpdinfo", name: "交警大隊（交通訊息）", kinds: RACE, manual: true },
+    { id: "tytraffic", name: "交通局", kinds: RACE, manual: true },
   ],
   // 種類只寫 2026-12-31 查證時真的在該網站看過的公告，不是機關可能會管的範圍
   taichung: [{ id: "tccon", name: "建設局", kinds: WORK }, { id: "tctraffic", name: "交通局", kinds: WORK }, { id: "tcpolice", name: "交通警察大隊", kinds: ["event"] }],

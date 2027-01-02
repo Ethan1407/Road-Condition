@@ -60,8 +60,8 @@ export const NOTICE_SOURCES: NoticeSource[] = [
   { ...ty("tytraffic", "桃園市交通局", "https://traffic.tycg.gov.tw/businessD/post/list.aspx"), draft: false, local: true, parse: parseTyTraffic },
   // 各分局的「交通」分類和交警大隊。蘆竹分局的分類停在 2023 年，不收
   ...([["tydaxi", "大溪警分局", "daxi", 384], ["tytaoyuan", "桃園警分局", "taoyuan", 360], ["tyzhongli", "中壢警分局", "zhongli", 348], ["typingzhen", "平鎮警分局", "pingzhen", 396], ["tybade", "八德警分局", "bade", 408], ["tyyangmei", "楊梅警分局", "yangmei", 333], ["tyguishan", "龜山警分局", "guishan", 420], ["tydayuan", "大園警分局", "dayuan", 372], ["tylongtan", "龍潭警分局", "longtan", 444]] as const).map(([id, name, dir, cat]) => ({ ...ty(id, `桃園市${name}`, `https://www.typd.gov.tw/${dir}/index.php?catid=${cat}&cid=5`), draft: false, parse: parseTyPolice })),
-  { ...ty("tytpd", "桃園市交警大隊（最新消息）", "https://traffic2.tyhp.gov.tw/index-15"), draft: false, local: true, parse: parseTyPolice },
-  { ...ty("tytpdinfo", "桃園市交警大隊（交通訊息）", "https://traffic2.tyhp.gov.tw/index-55"), draft: false, local: true, parse: parseTyPolice },
+  { ...ty("tytpd", "桃園市交警大隊（最新消息）", "https://traffic2.tyhp.gov.tw/index-15"), draft: false, local: true, refuses: true, parse: parseTyPolice }, // robots.txt 禁止全部讀取，2027-01-02 起停用
+  { ...ty("tytpdinfo", "桃園市交警大隊（交通訊息）", "https://traffic2.tyhp.gov.tw/index-55"), draft: false, local: true, refuses: true, parse: parseTyPolice },
   // 其他縣市：只取符合交管關鍵字的標題當線索，對到活動時才讀內文。查證結果在 docs/sources.md
   at("taichung", "tccon", "臺中市建設局", "https://www.construction.taichung.gov.tw/27778/Lpsimplelist"),
   at("taichung", "tctraffic", "臺中市交通局", "https://www.traffic.taichung.gov.tw/news/index.asp?Parser=9,4,617"),
