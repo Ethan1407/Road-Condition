@@ -22,8 +22,8 @@ export default function Page() {
       <ul>
         <li><b>Vercel</b>：網站放在這裡。連線紀錄由 Vercel 保存，方式見<A href="https://vercel.com/legal/privacy-notice">Vercel 的隱私政策</A>。網址裡有你選的日期和縣市。</li>
         <li><b>OpenFreeMap</b>：提供地圖底圖。對方會知道你在看地圖的哪一帶，用「我的位置」或看路線檢查的結果時也一樣，但收不到你的 GPX。見<A href="https://openfreemap.org/privacy/">OpenFreeMap 的隱私政策</A>。</li>
-        {UMAMI_WEBSITE_ID && <li><b>Umami</b>：我們自己架設的瀏覽統計，也放在 Vercel。</li>
-        {REPORT_FORM_URL && <li><b>Google 表單</b>：按「填表單」回報時才會連到 Google，內容存在我們的 Google 帳號裡。請不要填個人資料。</li>}}
+        {UMAMI_WEBSITE_ID && <li><b>Umami</b>：我們自己架設的瀏覽統計，也放在 Vercel。</li>}
+        {REPORT_FORM_URL && <li><b>Google 表單</b>：按「填表單」回報時才會連到 Google，內容存在我們的 Google 帳號裡。請不要填個人資料。</li>}
       </ul>
       <p>按下公告、報名或 GitHub 等連結後，就適用那個網站的規定。</p>
       {UMAMI_WEBSITE_ID && <>

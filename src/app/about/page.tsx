@@ -19,7 +19,7 @@ export default function Page() {
     <div className="page prose">
       <h1>關於</h1>
       <p>這是免費、非營利的網站，讓車友出門前查某一天的封路，也整理全台的自行車、路跑和鐵人賽事。</p>
-      <ul className="ways"><li><Link prefetch={false} href="/">查封路</Link><small>選日期和縣市，看哪裡不能騎</small></li><li><a href="/check">檢查路線</a><small>上傳 GPX，看第幾公里會遇到封路</small></li><li><Link prefetch={false} href="/events">找活動</Link><small>日期、報名和封路狀態</small></li></ul>
+      <ul className="ways"><li><Link prefetch={false} href="/">查封路</Link><small>選日期和縣市，看哪裡不能騎</small></li><li><a href="/check">檢查路線</a><small>選 GPX 檔，看第幾公里會遇到封路</small></li><li><Link prefetch={false} href="/events">找活動</Link><small>日期、報名和封路狀態</small></li></ul>
       <p>其他說明：<Link prefetch={false} href="/privacy">隱私</Link>、<Link prefetch={false} href="/terms">聲明</Link>、<Link prefetch={false} href="/changes">更正紀錄</Link>。</p>
       <ThemePicker />
       <h2>使用限制</h2>
