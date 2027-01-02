@@ -15,7 +15,7 @@ export type Created = { map: MlMap; marker: (o: MarkerOptions) => Marker; /** �
 /** setup 在每次底圖樣式載好時執行：第一次建立，和之後切換深淺色 */
 export async function createMap(container: HTMLElement, label: string, setup: (map: MlMap, theme: Theme) => void, options: Partial<MapOptions> = {}, /** 底圖能不能用，改變時通知 */ onBase: (s: BaseState) => void = () => {}): Promise<Created> {
   const first = basemap(currentTheme()), ml = await import("maplibre-gl");
-  ml.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
+  ml.setWorkerUrl(`/maplibre/${ml.getVersion()}/maplibre-gl-worker.mjs`); // 網址含版本，升級後不會用到瀏覽器存下的舊檔
   let theme = currentTheme(), now = await first, want = 0, gone = false; if (now.theme !== theme) now = await basemap(theme);
   const map = new ml.Map({
     container, style: now.style, bounds: TAIWAN_BOUNDS, minZoom: 4, fadeDuration: 0, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false,

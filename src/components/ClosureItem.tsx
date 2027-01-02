@@ -42,10 +42,10 @@ export function ClosureItem({ item, day, now = 0, open, onToggle }: { item: Acti
         <div className="detail">
           {live && <p className="notice-line">即時資料，未經人工確認。公告沒寫自行車規定。{c.reopenUnsure ? "預定時間到了也不一定開放。" : "可能延長或提前開放。"}</p>}
           {v.kind === "unknown" && !live && <p className="notice-line">{unknownNote(c)}</p>}
-          <p className="event-links">{c.eventId && <Link className="button" href={`/events/${c.eventId}`}>活動介紹</Link>}{site && <a className="button second" href={site} target="_blank" rel="noopener noreferrer">活動網站</a>}<ShareButton title={c.title} path={`/?${new URLSearchParams({ date: day ?? first ?? "", id: c.id })}`} /></p>
+          <p className="event-links">{c.eventId && <Link prefetch={false} className="button" href={`/events/${c.eventId}`}>活動介紹</Link>}{site && <a className="button second" href={site} target="_blank" rel="noopener noreferrer">活動網站</a>}<ShareButton title={c.title} path={`/?${new URLSearchParams({ date: day ?? first ?? "", id: c.id })}`} /></p>
           <h3>路段</h3>
           <ul className="segments">{item.segments.map((s) => <li key={s.index}><span>{s.segment.name}{s.segment.extent === "approximate" && <small>（概略）</small>}{(s.segment.direction === "forward" || s.segment.direction === "backward") && !/[往向上下]|[東西南北]往/.test(s.segment.name) && <small>只管單一方向</small>}</span><span>{segmentWhen(item, day, s.windows)}{access.length > 1 && <small>{accessText(c, s.bicycleAccess)}</small>}{sev.length > 1 && <small>{SEVERITY_TEXT[s.severity]}</small>}</span></li>)}</ul>
-          {c.related && <ul className="related">{c.related.map((r) => <li key={r.id}><Link href={`/?${new URLSearchParams({ date: day ?? first ?? "", id: r.id })}`}>{r.text}</Link></li>)}</ul>}
+          {c.related && <ul className="related">{c.related.map((r) => <li key={r.id}><Link prefetch={false} href={`/?${new URLSearchParams({ date: day ?? first ?? "", id: r.id })}`}>{r.text}</Link></li>)}</ul>}
           <dl>
             <dt>公告狀態</dt><dd>{statusDetail(c)}</dd>
             <dt>種類</dt><dd>{CATEGORY[c.category]}</dd>

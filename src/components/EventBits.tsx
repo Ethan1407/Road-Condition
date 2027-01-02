@@ -25,6 +25,6 @@ export function Actions({ event: e, now, today }: { event: SportsEvent; now: num
   return <>
     {links.map((l) => <a key={l.url} className={l.look === "plain" ? "plain-link" : l.look === "second" ? "button second" : "button"} href={l.url} target="_blank" rel="noopener noreferrer">{l.text}</a>)}
     {missing && <span className="muted">還沒找到報名網址</span>}
-    {(e.closureStatus === "announced" || e.closureStatus === "estimated") && <Link className="button second" href={`/?date=${e.startDate}&event=${e.id}`}>看封路</Link>}
+    {(e.closureStatus === "announced" || e.closureStatus === "estimated") && <Link prefetch={false} className="button second" href={`/?date=${e.startDate}&event=${e.id}`}>看封路</Link>}
   </>;
 }

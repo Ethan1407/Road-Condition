@@ -18,6 +18,7 @@
     "collect:events": "node scripts/collect-events.ts",
     "collect:missing": "node scripts/collect-missing.ts",
     "links": "node scripts/check-links.ts",
+    "check:site": "node scripts/check-site.ts --once",
     "completeness": "node scripts/completeness.ts",
     "collect:report": "node scripts/collect-report.ts",
     "collect:guard": "node scripts/collect-guard.ts",

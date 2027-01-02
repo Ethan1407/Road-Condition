@@ -70,6 +70,7 @@ describe("資料集", () => {
     try {
       for (const [k, v] of [["closures", draft()], ["events", event({ startDate: "2026-12-31" })]] as const) { fs.mkdirSync(path.join(cwd, "data/drafts", k), { recursive: true }); fs.writeFileSync(path.join(cwd, "data/drafts", k, "x.json"), JSON.stringify(k === "closures" ? wrap({ ...v, id: "sample" }) : { issues: [], event: { ...v, id: "sample" } })); }
       fs.mkdirSync(path.join(cwd, "node_modules/maplibre-gl/dist"), { recursive: true });
+      fs.writeFileSync(path.join(cwd, "node_modules/maplibre-gl/package.json"), JSON.stringify({ version: "1.2.3" }));
       for (const f of ["maplibre-gl-worker.mjs", "maplibre-gl-shared.mjs"]) fs.writeFileSync(path.join(cwd, "node_modules/maplibre-gl/dist", f), "");
       const env = { ...process.env, VERCEL: "" }, run = (...a: string[]) => execFileSync(process.execPath, [path.resolve("scripts/build-data.ts"), ...a], { cwd, env });
       const names = () => list(path.join(cwd, "public/data")).map((f) => path.basename(f)).sort();

@@ -1,0 +1,26 @@
+name: 每天檢查網站
+on:
+  schedule:
+    - cron: "37 0 * * *" # 臺灣時間 08:37，在每天收集資料之後
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: site-check
+  cancel-in-progress: false
+
+jobs:
+  site:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      # 第一次失敗會等 15 分鐘再查，連續兩次失敗才算失敗並寄信
+      - name: 檢查首頁、即時狀況、資料檔和最後檢查時間
+        run: node scripts/check-site.ts

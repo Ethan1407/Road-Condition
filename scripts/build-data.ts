@@ -12,8 +12,9 @@ try {
   const d = loadDataset(root ?? "data", { drafts });
   const log = `${root ?? "data"}/status/closures.json`, reach = fs.existsSync(log) ? readReach(JSON.parse(fs.readFileSync(log, "utf8"))) : null;
   publish(d, out ?? "public/data", reach ?? undefined);
-  fs.mkdirSync("public/maplibre", { recursive: true });
-  for (const f of ["maplibre-gl-worker.mjs", "maplibre-gl-shared.mjs"]) fs.copyFileSync(`node_modules/maplibre-gl/dist/${f}`, `public/maplibre/${f}`);
+  const ver = (JSON.parse(fs.readFileSync("node_modules/maplibre-gl/package.json", "utf8")) as { version: string }).version;
+  fs.mkdirSync(`public/maplibre/${ver}`, { recursive: true });
+  for (const f of ["maplibre-gl-worker.mjs", "maplibre-gl-shared.mjs"]) fs.copyFileSync(`node_modules/maplibre-gl/dist/${f}`, `public/maplibre/${ver}/${f}`);
   console.log(`資料通過驗證：封路 ${d.closures.length} 筆、活動 ${d.events.length} 場${drafts ? `（含草稿 ${d.draftIds.length} 筆，僅供本機預覽）` : ""}`);
   const same = findDuplicates(d.closures); if (same.length) console.warn(`可能重複的封路 ${same.length} 組，請到 /review 處理：\n${same.map((x) => `- ${x.a.title}（${x.a.id}）\n  ${x.b.title}（${x.b.id}）\n  ${x.reason}`).join("\n")}`);
 } catch (e) { console.error((e as Error).message); process.exit(1); }

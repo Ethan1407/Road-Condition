@@ -13,7 +13,7 @@ export function Nav() {
     {/* 手機的主選單在畫面下方，所以上面另外放網站名稱。地圖頁自己有 */}
     {path !== "/" && <nav className="brand-nav" aria-label="網站首頁"><Link href="/" prefetch={false} className="brand-bar"><Logo size={24} />{SITE_NAME}</Link></nav>}
     <header className="top">
-      <Link href="/" className="brand"><Logo />{SITE_NAME}</Link>
+      <Link href="/" prefetch={false} className="brand"><Logo />{SITE_NAME}</Link>
       <nav aria-label="主要分頁">
         {[...TABS, ...LOCAL].map(([href, label]) => {
           const current = (href === "/" ? path === "/" : path.startsWith(href)) ? "page" as const : undefined;

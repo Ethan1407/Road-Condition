@@ -96,3 +96,8 @@ test("返回鍵：離開再回來，還是剛才打開的那一筆；外部連�
   await page.goto("/"); const b = page.locator("#list .item h2 button").first(); await b.click(); await expect(page).toHaveURL(/id=/); const url = page.url(); await page.goto("/events"); await page.goBack(); await expect(page).toHaveURL(url); await expect(page.locator(".item[data-open]")).toHaveCount(1);
   for (const u of ["/", "/check", "/events", "/about", "/licenses"]) { await page.goto(u); const bad = await page.locator('main a[href^="http"], footer a[href^="http"]').evaluateAll((els) => els.filter((e) => !e.closest(".maplibregl-map") && !(e.getAttribute("target") === "_blank" && /noopener|noreferrer/.test(e.getAttribute("rel") ?? ""))).map((e) => e.getAttribute("href"))); expect(bad, u).toEqual([]); }
 });
+test("重複瀏覽不會一直詢問伺服器：資料 5 分鐘、圖示 1 天，地圖 worker 網址有版本", async ({ page, request }) => {
+  const age = async (u: string) => (await request.get(u)).headers()["cache-control"]; expect(await age("/data/index.json")).toBe("public, max-age=300"); expect(await age("/data/closures/soon.json")).toBe("public, max-age=300"); expect(await age("/icon.svg")).toBe("public, max-age=86400");
+  const all: string[] = []; page.on("request", (r) => all.push(new URL(r.url()).pathname + new URL(r.url()).search)); await page.goto("/"); await expect(page.locator(".county-tag:visible").first()).toBeVisible(); const w = all.find((u) => u.includes("maplibre-gl-worker"))!; expect(w).toMatch(/^\/maplibre\/\d+\.\d+\.\d+\/maplibre-gl-worker\.mjs$/); expect(await age(w)).toContain("immutable");
+  all.length = 0; await page.goto("/events"); await page.waitForTimeout(1500); expect(all.filter((u) => u.includes("_rsc"))).toEqual([]);
+});

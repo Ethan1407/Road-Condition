@@ -31,7 +31,7 @@ export default async function Page({ params }: Props) {
   return (
     <article className="page detail-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldText(eventLd(e)) }} />
-      <p><Link href="/events">回活動列表</Link></p>
+      <p><Link prefetch={false} href="/events">回活動列表</Link></p>
       <h1>{e.name}</h1><Notice event={e} />
       <EventActions event={e} />
       <dl>

@@ -19,8 +19,8 @@ export default function Page() {
     <div className="page prose">
       <h1>關於</h1>
       <p>這是免費、非營利的網站，讓車友出門前查某一天的封路，也整理全台的自行車、路跑和鐵人賽事。</p>
-      <ul className="ways"><li><Link href="/">查封路</Link><small>選日期和縣市，看哪裡不能騎</small></li><li><a href="/check">檢查路線</a><small>上傳 GPX，看第幾公里會遇到封路</small></li><li><Link href="/events">找活動</Link><small>日期、報名和封路狀態</small></li></ul>
-      <p>其他說明：<Link href="/privacy">隱私</Link>、<Link href="/terms">聲明</Link>、<Link href="/changes">更正紀錄</Link>。</p>
+      <ul className="ways"><li><Link prefetch={false} href="/">查封路</Link><small>選日期和縣市，看哪裡不能騎</small></li><li><a href="/check">檢查路線</a><small>上傳 GPX，看第幾公里會遇到封路</small></li><li><Link prefetch={false} href="/events">找活動</Link><small>日期、報名和封路狀態</small></li></ul>
+      <p>其他說明：<Link prefetch={false} href="/privacy">隱私</Link>、<Link prefetch={false} href="/terms">聲明</Link>、<Link prefetch={false} href="/changes">更正紀錄</Link>。</p>
       <ThemePicker />
       <h2>使用限制</h2>
       <ul>
@@ -53,7 +53,7 @@ export default function Page() {
       <p>每一筆封路和活動的頁面都附有公告來源的連結。</p>
       {(Object.keys(SOURCE_GROUPS) as SourceGroup[]).map((g) => { const list = sources.filter((s) => s.group === g); return list.length > 0 && <details key={g} className="sources"><summary>{SOURCE_GROUPS[g]}（{list.length} 個）</summary><table><thead><tr><th scope="col">來源</th><th scope="col">最後擷取</th></tr></thead><tbody>{list.map((s) => <tr key={s.name}><td>{s.name}</td><td>{longDate(isoDate(s.fetchedAt))}</td></tr>)}</tbody></table></details>; })}
       <h2>地圖與授權</h2>
-      <p>地圖和道路資料 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap 貢獻者</a>。省道即時封閉取自<a href="https://alerts.ncdr.nat.gov.tw/" target="_blank" rel="noopener noreferrer">民生示警公開資料平台</a>。{sources.some((s) => /TDX/.test(s.name)) && "部分施工和管制資料介接「交通部 TDX 平臺」（https://tdx.transportdata.tw）。"}完整的授權和政府資料標示見<Link href="/licenses">授權</Link>。</p>
+      <p>地圖和道路資料 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap 貢獻者</a>。省道即時封閉取自<a href="https://alerts.ncdr.nat.gov.tw/" target="_blank" rel="noopener noreferrer">民生示警公開資料平台</a>。{sources.some((s) => /TDX/.test(s.name)) && "部分施工和管制資料介接「交通部 TDX 平臺」（https://tdx.transportdata.tw）。"}完整的授權和政府資料標示見<Link prefetch={false} href="/licenses">授權</Link>。</p>
       <h2 id="install">安裝到手機</h2>
       <ul>
         <li>iPhone、iPad：用 Safari 打開網站，按「分享」，選「加入主畫面」，再按「加入」。</li>
