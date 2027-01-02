@@ -1,0 +1,28 @@
+{
+ "issues": [],
+ "event": {
+  "id": "2027-04-11-e0c052",
+  "name": "田中馬運動小鎮「田水集超半馬」",
+  "sport": "other",
+  "startDate": "2027-04-11",
+  "startTime": "06:30",
+  "venue": {
+   "name": "彰化田中穀倉起義(彰化縣田中鎮興工路315號)",
+   "city": "彰化縣"
+  },
+  "distances": [
+   "22K"
+  ],
+  "organizer": "中華民國舒康樂活運動協會",
+  "registration": {},
+  "status": "scheduled",
+  "closureStatus": "not_announced",
+  "sources": [
+   {
+    "name": "跑者廣場全國賽會",
+    "url": "http://www.taipeimarathon.org.tw/contest.aspx",
+    "fetchedAt": "2027-01-02T10:12:10+08:00"
+   }
+  ]
+ }
+}
