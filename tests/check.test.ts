@@ -121,10 +121,12 @@ it("300 公里、100 筆封路在桌機 0.5 秒內（手機約慢 4 倍）", () 
 
 describe("比較出發時間", () => {
   const closures = [...fs.readdirSync("data/closures/2026"), ...fs.readdirSync("data/closures/2027")].map((f) => JSON.parse(fs.readFileSync(`data/closures/${f.slice(0, 4)}/${f}`, "utf8")) as Closure), read = (n: string) => prepare(parseGpx(fs.readFileSync(`tests/fixtures/${n}.gpx`)).pieces);
-  it.each(["test-riverside", "test-yuanshan"])("%s：每一格和逐一檢查完全相同", (n) => {
-    const t = read(n), starts = ["2027-01-10", "2027-01-23", "2026-12-01", "2026-12-31"].flatMap((d) => Array.from({ length: 13 }, (_, i) => ms(`${d}T05:00:00+08:00`) + i * 1_800_000));
+  // 按日期拆開，電腦忙的時候單項才不會超過時限；每一項都先算完整四天，再逐一核對其中一天
+  const DAYS = ["2027-01-10", "2027-01-23", "2026-12-01", "2026-12-31"];
+  it.each(["test-riverside", "test-yuanshan"].flatMap((n) => DAYS.map((d, i) => [n, d, i] as const)))("%s %s：每一格和逐一檢查完全相同", (n, _d, day) => {
+    const t = read(n), starts = DAYS.flatMap((d) => Array.from({ length: 13 }, (_, i) => ms(`${d}T05:00:00+08:00`) + i * 1_800_000));
     const cells = compareStarts(t, findContacts(t, closures), starts, 20); expect(cells.map((c) => c.start)).toEqual(starts); expect(cells.some((c) => c.hit + c.confirm > 0)).toBe(true);
-    for (const c of cells) { const g = groupEncounters(checkRoute(t, closures, { start: c.start, speedKmh: 20 })); expect([c.hit, c.confirm]).toEqual([g.filter((x) => x.result === "hit").length, g.filter((x) => x.result === "confirm").length]); }
+    for (const c of cells.slice(day * 13, day * 13 + 13)) { const g = groupEncounters(checkRoute(t, closures, { start: c.start, speedKmh: 20 })); expect([c.hit, c.confirm]).toEqual([g.filter((x) => x.result === "hit").length, g.filter((x) => x.result === "confirm").length]); }
   });
   it("排序：先少會遇到，再少請確認，再短，最後早出發", () => {
     const c = (start: number, hit: number, confirm: number, meters: number) => ({ start, hit, confirm, meters });

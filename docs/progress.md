@@ -25,7 +25,7 @@
 | 版面位移 | 0.03 | 0 |
 | 網站傳輸量 | 690 KB、40 次請求 | 618 KB、26 次請求 |
 
-還沒做的事：真的手機測試、聯絡信箱或表單、程式碼授權、重新安裝電腦排程，都要使用者自己做。維運方式見 [operations.md](operations.md)。
+還沒做的事：真的手機測試、聯絡信箱或表單，都要使用者自己做。維運方式見 [operations.md](operations.md)。
 
 ## 地圖外觀重做（分支 `map-redesign`，規格 `road-condition-map-redesign-prompt.md`）
 

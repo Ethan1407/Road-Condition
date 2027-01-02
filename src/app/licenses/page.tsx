@@ -30,6 +30,8 @@ export default function Page() {
       </ul>
       <h2>重複使用這裡的資料</h2>
       <p>封路路線和地名含有 OpenStreetMap 的衍生資料，再利用時要依 ODbL 標示來源，並用相同方式分享。完整說明見<A href="https://github.com/Ethan1407/Road-Condition/blob/main/DATA-LICENSE.md">資料授權說明</A>。活動名稱和商標屬於各自的所有人。</p>
+      <h2>這個網站的程式碼</h2>
+      <p>程式碼公開在 <A href="https://github.com/Ethan1407/Road-Condition">GitHub</A>，採 <A href="https://github.com/Ethan1407/Road-Condition/blob/main/LICENSE">MIT 授權</A>。這只管程式碼，不包含上面列出的資料。</p>
       <h2>網站使用的程式</h2>
       <p>網站用到 MapLibre GL JS、Next.js、React、Turf、saxes 和 zod 等開放原始碼程式。<a href="/licenses.txt">看每個程式的授權全文</a></p>
     </div>

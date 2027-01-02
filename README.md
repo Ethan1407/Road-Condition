@@ -23,7 +23,7 @@
 ## 授權
 
 - **資料**：各來源的授權不同，見 [DATA-LICENSE.md](DATA-LICENSE.md) 和網站的[授權頁](https://road-condition.vercel.app/licenses)。道路資料 © OpenStreetMap 貢獻者（ODbL），底圖由 OpenFreeMap 提供。
-- **程式碼**：還沒有選定授權。在選定之前保留所有權利，要使用請先詢問。
+- **程式碼**：[MIT](LICENSE)。可以自由使用、修改和商用，只要保留著作權標示和授權文字。MIT 只管程式碼，不包含上面的資料。
 
 ---
 
