@@ -1,5 +1,5 @@
 node_modules/
-stage0/cache/
+docs/archive/stage0/cache/
 .env*
 !.env.example
 .next/
@@ -14,3 +14,5 @@ test-results/
 test-results-review/
 playwright-report/
 .next-*/
+
+public/licenses.txt

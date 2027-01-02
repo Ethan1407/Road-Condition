@@ -1,0 +1,51 @@
+{
+ "id": "2026-12-02-khtraffic-2d34c6c3",
+ "title": "2026 AAA 亞洲明星盛典 世運大道管制",
+ "category": "event",
+ "status": "confirmed",
+ "basis": "government",
+ "severity": "full",
+ "bicycleAccess": "unknown",
+ "windows": [
+  {
+   "start": "2026-12-05T08:00:00+08:00",
+   "end": "2026-12-06T00:00:00+08:00"
+  },
+  {
+   "start": "2026-12-06T08:00:00+08:00",
+   "end": "2026-12-07T00:00:00+08:00"
+  }
+ ],
+ "segments": [
+  {
+   "name": "世運大道（軍校路至左楠路）",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [120.29242,22.70065],
+     [120.30244,22.70089]
+    ]
+   },
+   "extent": "approximate",
+   "level": "ground",
+   "direction": "both"
+  }
+ ],
+ "city": [
+  "kaohsiung"
+ ],
+ "sources": [
+  {
+   "name": "高雄市政府交通局",
+   "url": "https://www.tbkc.gov.tw/Message/Bulletin/News?id=2d34c6c3-586d-4f5a-a5a6-ff7f413a98d7",
+   "publishedAt": "2026-12-02",
+   "fetchedAt": "2027-01-02T13:40:00+08:00",
+   "readFrom": [
+    "text"
+   ]
+  }
+ ],
+ "verification": "verified",
+ "verifiedAt": "2027-01-02T13:40:00+08:00",
+ "notes": "公告寫汽車、機車禁止通行和停放，沒有說明自行車。"
+}

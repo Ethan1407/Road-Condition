@@ -4,6 +4,9 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { loadDataset, split } from "../src/lib/dataset.ts";
+import { activeBetween, inMonths } from "../src/lib/closures.ts";
+import { regionOf, REGION_NAMES } from "../src/lib/counties.ts";
+import type { Closure } from "../src/lib/schema.ts";
 import { closure, event } from "./helpers.ts";
 
 let root: string;
@@ -71,7 +74,13 @@ describe("資料集", () => {
       const env = { ...process.env, VERCEL: "" }, run = (...a: string[]) => execFileSync(process.execPath, [path.resolve("scripts/build-data.ts"), ...a], { cwd, env });
       const names = () => list(path.join(cwd, "public/data")).map((f) => path.basename(f)).sort();
       run("--drafts"); expect(names()).toContain("sample.ics");
-      run(); expect(names()).toEqual(["event-roads.json", "event-sites.json", "index.json"]);
+      run(); expect(names()).toEqual(["event-roads.json", "event-sites.json", "index.json", "soon.json"]);
     } finally { for (const f of list(cwd)) fs.unlinkSync(f); execFileSync(process.execPath, ["-e", "const fs=require('fs');const r=d=>{for(const x of fs.readdirSync(d))r(d+'/'+x);fs.rmdirSync(d)};r(process.argv[1])", cwd]); }
   });
+});
+
+it("合併檔和分開的月份檔列出一樣的封路；每一區都一樣", () => {
+  const now = Date.parse("2027-01-02T12:00:00+08:00"), d = loadDataset("data", { drafts: false }), s = split(d, now), ids = (l: Closure[]) => [...new Set(activeBetween(l, now, "2027-07-02").map((a) => a.closure.id))].sort(); expect(s.index.soonFrom).toBe("2027-01");
+  for (const r of REGION_NAMES) { const f = s.closures[r]; if (!f) continue; const apart = [...Object.entries(f.months).filter(([m]) => m >= "2027-01" && m <= "2027-07").flatMap(([, v]) => v), ...f.open], one = s.soon.filter((c) => c.city.some((x) => regionOf(x) === r) && inMonths(c, "2027-01", "2027-07")); expect(ids(one), r).toEqual(ids(apart)); }
+  expect(new Set(s.soon.map((c) => c.id)).size).toBe(s.soon.length); expect(s.soon.some((c) => c.status === "cancelled")).toBe(false);
 });

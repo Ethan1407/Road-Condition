@@ -1,6 +1,7 @@
 // 「最後檢查公告」：每天的抓取狀態放在公開 repo，抓取本身不會重新部署網站，所以由伺服器讀 repo 的檔案。
 import { z } from "zod";
-import { readReach, type Reach } from "./reach.ts";
+import { readReach } from "./reach-read.ts";
+import type { Reach } from "./reach.ts";
 import { ms, toIso } from "./time.ts";
 
 export const CHECKED = { url: "https://raw.githubusercontent.com/Ethan1407/Road-Condition/main/data/status/closures.json", keepMs: 10 * 60_000, retryMs: 60_000 } as const;

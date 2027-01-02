@@ -1,4 +1,72 @@
-# 資料來源查證（2026-12-27）
+# 資料來源查證
+
+## 來源條款總檢查（2027-01-02 查）
+
+做法一律相同：只取日期、地點、路段、管制方式這些事實，附上來源名稱和連結；不轉載公告原文和圖片。robots.txt 或條款禁止自動讀取的就停用。「沒有」代表網站沒放 robots.txt，也就沒有禁止。
+
+| 來源 | robots.txt | 條款 | 條款網址 |
+|---|---|---|---|
+| 跑者廣場 | 沒有（404） | 沒找到使用條款 | — |
+| 路跑協會 | 沒有（404） | 沒找到使用條款 | — |
+| 全統 | 沒有（404） | 沒找到使用條款 | — |
+| Joinnow | 沒有（404） | 沒找到使用條款 | — |
+| 自行車騎士協會 | 允許 | 沒找到使用條款 | — |
+| NeverStop | 沒有（404） | 沒找到使用條款 | — |
+| 鐵人三項協會 | 沒有（404） | 沒找到使用條款 | — |
+| 活動咖 | 允許 | 沒找到使用條款 | — |
+| 觀光署 | 沒有（404） | 有開放宣告：無償、可重製，須註明出處（政府資料開放授權條款第 1 版） | <https://media.taiwan.net.tw/zh-tw/portal/home/license> |
+| 臺北市水利處 | 沒有（404） | 有開放宣告：無償、可重製，須註明出處 | <https://heo.gov.taipei/News_Content.aspx?Create=1&n=E9A6D052935BE918&ccms_cs=1&state=F5D336F102ACBC68&s=ABE47FFD9E665599&sms=D7569FACF9E3BA6D> |
+| 臺北市新工處 | 沒有（404） | 有開放宣告：無償、可重製，須註明出處（政府資料開放授權條款第 1 版） | <https://nco.gov.taipei/News_Content.aspx?n=82F494CDF7C902DA&s=AF5E4FC274BB4F3D&sms=0909EA40AAE919B3> |
+| 臺北市交通局 | 沒有（404） | 有開放宣告：無償、可重製，須註明出處 | <https://dot.gov.taipei/News_Content.aspx?Create=1&n=35F0903ACA1B3638&state=F5D336F102ACBC68&s=4D2D9B0E2DF80163&sms=00EB5DFD697C1911> |
+| 臺北市交通警察大隊 | 沒有（404） | 有開放宣告：無償、可重製，須註明出處（政府資料開放授權條款第 1 版） | <https://td.police.gov.taipei/cp.aspx?n=663DF4636E6DE905> |
+| 新北市工務局 | 沒有（404） | 沒找到使用條款 | — |
+| 新北市交通局 | 沒有（404） | 有開放宣告：無償、可重製，須註明出處 | <https://www.traffic.ntpc.gov.tw/home.jsp?id=905aa71f65240f7e> |
+| 桃園市新工處 | 沒有（404） | 連到桃園市府的開放宣告，但那一頁打不開（428） | <https://www.tycg.gov.tw/cp.aspx?n=5847&s=1314&ccms_cs=1&state=1C5D152DDF4F3ED0> |
+| 桃園市養工處 | 沒有（404） | 連到桃園市府的開放宣告，但那一頁打不開（428） | <https://www.tycg.gov.tw/cp.aspx?n=5847&s=1314&ccms_cs=1&state=1C5D152DDF4F3ED0> |
+| 桃園市交通局 | 允許 | 有開放宣告：無償、可重製，須註明出處 | <https://traffic.tycg.gov.tw/other/websafety/web.aspx> |
+| 桃園市大溪警分局 | 允許 | 沒找到使用條款 | — |
+| 桃園市桃園警分局 | 允許 | 沒找到使用條款 | — |
+| 桃園市中壢警分局 | 允許 | 沒找到使用條款 | — |
+| 桃園市平鎮警分局 | 允許 | 沒找到使用條款 | — |
+| 桃園市八德警分局 | 允許 | 沒找到使用條款 | — |
+| 桃園市楊梅警分局 | 允許 | 沒找到使用條款 | — |
+| 桃園市龜山警分局 | 允許 | 沒找到使用條款 | — |
+| 桃園市大園警分局 | 允許 | 沒找到使用條款 | — |
+| 桃園市龍潭警分局 | 允許 | 沒找到使用條款 | — |
+| 桃園市交警大隊（最新消息） | **禁止** | 已停用，不再讀取 | — |
+| 桃園市交警大隊（交通訊息） | **禁止** | 已停用，不再讀取 | — |
+| 臺中市建設局 | 允許 | 有版權聲明頁，但讀不到自動讀取或引用的規定 | <https://www.construction.taichung.gov.tw/40076/post> |
+| 臺中市交通局 | 允許 | 有開放宣告：無償、可重製，須註明出處（政府資料開放授權條款第 1 版） | <https://www.traffic.taichung.gov.tw/content/index.asp?Parser=1,12,442> |
+| 臺中市交通警察大隊 | 沒有（200） | 有開放宣告：無償、可重製，須註明出處（政府資料開放授權條款第 1 版） | <https://www.police.taichung.gov.tw/ch/home.jsp?id=69&parentpath=0,9> |
+| 宜蘭縣政府 | 沒有（301） | 有開放宣告：無償、可重製，須註明出處 | <https://www.e-land.gov.tw/cp.aspx?n=4771&s=309> |
+| 日月潭國家風景區管理處 | 允許 | **不清楚**：有開放宣告，另一句又要求引用前先徵得同意 | <https://www.sunmoonlake.gov.tw/About/Articles?a=87> |
+| 花蓮縣警察局 | 允許 | 有開放宣告：無償、可重製，須註明出處（政府資料開放授權條款第 1 版）；附件（PDF）對程式回 403，不讀附件 | <https://www.hlpb.gov.tw/system-contents/1607?node=262&level=> |
+| 臺南市交通局 | 允許 | 沒找到使用條款 | — |
+| 高雄市交通局 | 允許 | 有開放宣告：無償、可重製，須註明出處（政府資料開放授權條款第 1 版） | <https://www.tbkc.gov.tw/WebInfo/Declare/Copyright> |
+| 臺東縣政府 | 沒有（404） | 有開放宣告：無償、可重製，須註明出處 | <https://www.taitung.gov.tw/cp.aspx?n=13429> |
+| 新竹縣政府 | 沒有（404） | 有開放宣告：無償、可重製，須註明出處。頁尾另寫未授權請勿使用 | <https://www.hsinchu.gov.tw/cp.aspx?n=303> |
+| 屏東縣政府 | 允許 | 合理使用須註明出處，另有資料開放宣告 | <https://www.pthg.gov.tw/cp.aspx?n=71AA0F794E4D8D92> |
+| 苗栗縣交通安全網 | 沒有（404） | **不清楚**：只准個人、非商業使用 | <https://traffic.miaoli.gov.tw/cp.aspx?n=2404> |
+| 彰化縣警察局 | 允許 | 有開放宣告：無償、可重製，須註明出處（政府資料開放授權條款第 1 版） | <https://www.chpb.gov.tw/StaticPage/opendata> |
+| 澎湖縣警察局 | 沒有（200） | 有開放宣告：無償、可重製，須註明出處 | <https://www.phpb.gov.tw/home.jsp?id=273> |
+| 金門縣政府 | 沒有（404） | 有開放宣告：無償、可重製，須註明出處 | <https://www.kinmen.gov.tw/cp.aspx?n=14DACD0914AD3863> |
+
+其他來源：
+
+| 來源 | 允許嗎 | 標示方式 |
+|---|---|---|
+| 民生示警公開資料平台 | 允許，政府資料開放授權條款第 1 版 | `/licenses` 的顯名聲明 |
+| 警察廣播電臺路況 | 允許，政府資料開放授權條款第 1 版 | 同上 |
+| TDX | 允許，免費會員要註明來源 | 「關於」頁（有資料時） |
+| OpenStreetMap（經 Overture Maps） | 允許，ODbL | 地圖右下角、「關於」、`/licenses`、`DATA-LICENSE.md` |
+| Overture Places | 允許，CDLA Permissive 2.0、Apache 2.0、CC0 | `/licenses` |
+| OpenFreeMap 底圖 | 網頁顯示允許，批次下載不允許 | 地圖右下角 |
+
+**條款不清楚的**：苗栗縣、日月潭管理處、臺中市建設局、新北市工務局、臺南市交通局、桃園 2 個工務單位和 9 個警分局，以及賽事網站（跑者廣場、路跑協會、全統、Joinnow、自行車騎士協會、NeverStop、鐵人三項協會、活動咖）。沒有一家明文禁止讀取，所以先保留。對方要求時，把 `scripts/collect/notices.ts`（賽事網站在同資料夾的對應檔）裡那一家標成 `refuses` 就會停用。
+
+顯名聲明的格式照 <https://data.gov.tw/license> 的附件寫在 `/licenses`。
+
+## 第一次查證（2026-12-27）
 
 只記錄實際查過的事。其餘來源在階段 4 啟用前再查。
 
@@ -10,8 +78,8 @@
 | data.gov.tw 90135 全國自行車道 | 頁面可開，每年更新，有起訖點描述欄位。檔案未測 |
 | data.gov.tw 145612、177913 | 頁面可開。檔案未測 |
 | 臺北水門即時啟閉 taipeiheo.aws-gov.org | robots.txt 只允許 `/public`、`/assets/` 等，其餘禁止。頁面背後的資料介面位置未查，階段 5 前要確認 |
-| 跑者廣場、路跑協會、水利處、交通局 | 首頁或列表可開，robots.txt 回 404（沒有設定）。使用條款未查 |
-| KKTIX | 活動頁可開，robots.txt 沒有禁止規則。使用條款未查 |
+| 跑者廣場、路跑協會、水利處、交通局 | 首頁或列表可開，robots.txt 回 404（沒有設定）。條款見上方總檢查 |
+| KKTIX | 活動頁可開，robots.txt 沒有禁止規則。沒有自動讀取，條款未查 |
 | OpenStreetMap（Overpass） | 可用，ODbL，須標示來源。階段 1 之後應改用整包下載檔，不要依賴公用 API |
 | OpenFreeMap | 底圖可載入，不需金鑰 |
 

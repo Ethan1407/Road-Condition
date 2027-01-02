@@ -1,5 +1,6 @@
 // npm run completeness：未來活動每個欄位的完成比例、各縣市封路狀態、過期未查和補不齊的名單。
-import { NO_REACH, readReach } from "../src/lib/reach.ts";
+import { readReach } from "../src/lib/reach-read.ts";
+import { NO_REACH } from "../src/lib/reach.ts";
 import fs from "node:fs";
 import { loadDataset } from "../src/lib/dataset.ts";
 import { LEVEL_NAME, levelOf } from "../src/lib/coverage-levels.ts";

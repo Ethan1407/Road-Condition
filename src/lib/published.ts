@@ -1,7 +1,7 @@
 // 讀取 build-data 產生的檔案。只在伺服器元件使用。
 import fs from "node:fs";
 import { firstItem, type FirstItem } from "./closure-text.ts";
-import { activeBetween, RANGES } from "./closures.ts";
+import { activeBetween, arrangeSpan, RANGES } from "./closures.ts";
 import type { DataIndex } from "./dataset.ts";
 import type { Closure, SportsEvent } from "./schema.ts";
 import { addDays, today } from "./time.ts";
@@ -15,5 +15,6 @@ export function allClosures(): Closure[] {
 }
 /** 建置當下起，未來半年的前幾筆封路 */
 export function firstClosures(now = Date.now()): FirstItem[] {
-  return activeBetween(allClosures().filter((c) => c.verification === "verified"), now, addDays(today(now), RANGES.half[1] - 1)).slice(0, 5).map(firstItem);
+  const { soon, rest } = arrangeSpan(activeBetween(allClosures().filter((c) => c.verification === "verified"), now, addDays(today(now), RANGES.half[1] - 1)), now);
+  return [...soon, ...rest].slice(0, 5).map(firstItem);
 }

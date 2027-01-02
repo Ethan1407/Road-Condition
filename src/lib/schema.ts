@@ -56,6 +56,8 @@ export const closureSchema = z.strictObject({
   rainPolicy: z.string().optional(),
   /** 公告寫明結束時間之後還要看路況才決定開放 */
   reopenUnsure: z.boolean().optional(),
+  /** 不是每天都封，符合這個條件才封，例如「路面結冰或積雪時」 */
+  conditional: z.string().min(2).max(40).optional(),
   supersedes: z.array(id).optional(),
   /** 合併掉的重複封路的 id，舊的分享連結會打開這一筆 */
   aliases: z.array(id).min(1).optional(),

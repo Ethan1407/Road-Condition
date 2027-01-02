@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { loadEventSites, useLoad } from "../lib/client.ts";
 import { accessText, allTimes, CATEGORY, ruleText, SEVERITY_TEXT, statusDetail, statusText, LIVE_NOTE, unknownNote, verdict, type ActiveClosure } from "../lib/closures.ts";
+import { isStale } from "../lib/link-check.ts";
 import { rideOf, type Ride } from "../lib/ride.ts";
 import { closureWhen, closureWhere, segmentWhen, uniq } from "../lib/closure-text.ts";
 import { COUNTIES } from "../lib/counties.ts";
 import type { Closure } from "../lib/schema.ts";
 import { splitSources } from "../lib/source-types.ts";
 import { dayRange, isoDate, longDate, ms, shortDate } from "../lib/time.ts";
+import { ReportThis } from "./Foot.tsx";
 import { ShareButton } from "./ShareButton.tsx";
 
 const READ = { text: "公告文字", image: "公告附圖" };
@@ -34,8 +36,8 @@ export function ClosureItem({ item, day, now = 0, open, onToggle }: { item: Acti
       <h2><button type="button" aria-expanded={open} onClick={onToggle}><Verdict ride={rideOf(item)} text={v.text} /><span className="name">{c.title}</span></button></h2>
       <p className="when">{closureWhen(item, day, now)}{over && <b className="over">今天已結束</b>}</p>
       {live && <p className="shut">{LIVE_NOTE}</p>}
-      {!open && <p className="where">{closureWhere(item)}</p>}
-      {!open && <StatusLine item={item} />}
+      {now > 0 && isStale(c, now) && <p className="stale-note">最後確認：{longDate(isoDate(c.verifiedAt!))}，可能已經改變</p>}
+      {!open && <div className="sub"><p className="where">{closureWhere(item)}</p><StatusLine item={item} /></div>}
       {open && (
         <div className="detail">
           {live && <p className="notice-line">即時資料，未經人工確認。公告沒寫自行車規定。{c.reopenUnsure ? "預定時間到了也不一定開放。" : "可能延長或提前開放。"}</p>}
@@ -57,6 +59,7 @@ export function ClosureItem({ item, day, now = 0, open, onToggle }: { item: Acti
           <Sources list={c.sources} />
           {c.verification === "unverified" && <p className="warn">這筆資料尚未審核，請以原始公告為準。</p>}
           {live ? <p className="muted">來源最後更新：{longDate(isoDate(c.sources[0]!.fetchedAt))} {c.sources[0]!.fetchedAt.slice(11, 16)}</p> : <p className="muted">最後確認：{c.verifiedAt ? longDate(isoDate(c.verifiedAt)) : "尚未審核"}{c.sources.some((s) => s.readFrom) && `　資訊來自${uniq(c.sources.flatMap((s) => s.readFrom ?? [])).map((r) => READ[r]).join("、")}`}</p>}
+          <ReportThis about={{ title: c.title, id: c.id, path: `/?${new URLSearchParams({ date: first ?? "", id: c.id })}` }} />
         </div>
       )}
     </li>

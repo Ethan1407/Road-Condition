@@ -9,7 +9,9 @@ const TABS = [["/", "地圖"], ["/check", "路線檢查"], ["/events", "活動"]
 const LOCAL = process.env.NODE_ENV === "development" ? ([["/review", "審核"]] as const) : [];
 export function Nav() {
   const path = usePathname();
-  return (
+  return <>
+    {/* 手機的主選單在畫面下方，所以上面另外放網站名稱。地圖頁自己有 */}
+    {path !== "/" && <nav className="brand-nav" aria-label="網站首頁"><Link href="/" prefetch={false} className="brand-bar"><Logo size={24} />{SITE_NAME}</Link></nav>}
     <header className="top">
       <Link href="/" className="brand"><Logo />{SITE_NAME}</Link>
       <nav aria-label="主要分頁">
@@ -21,5 +23,5 @@ export function Nav() {
       </nav>
       <ThemePicker />
     </header>
-  );
+  </>;
 }

@@ -11,7 +11,10 @@ const CITIES = (data.names as (number | string)[][]).filter((n) => n[3] === 0) a
 const SPOTS = data.spots as unknown as Record<CountyCode, [number, number][]>;
 /** 在最外面的縣市不合併：離本島太遠，合併後位置會不對 */
 export const ISLANDS: CountyCode[] = ["kinmen", "lienchiang", "penghu"];
-export const TAG_H = 30;
+/** 手指點的範圍，看得見的只有 28 像素高。用這個高度排開，相鄰標籤才不會互搶 */
+export const TAG_H = 44;
+/** 看得見的高度，用來決定遮住底下哪些地名 */
+export const TAG_SEEN = 30;
 export const tagWidth = (name: string, n: number) => name.length * 15 + String(n).length * 9 + 26;
 /** 每個縣市有哪些封路。跨縣市的每個縣市都算一筆 */
 export function byCounty(items: ActiveClosure[]): Map<CountyCode, ActiveClosure[]> { const m = new Map<CountyCode, ActiveClosure[]>(); for (const i of items) for (const c of i.closure.city) m.set(c, [...(m.get(c) ?? []), i]); return m; }
@@ -29,7 +32,7 @@ export function countyTags(items: ActiveClosure[], zoom: number): Tag[] {
       else if (!units.has(r)) { const codes = [...by.keys()].filter((x) => regionOf(x) === r).sort((a, b) => by.get(b)!.length - by.get(a)!.length); units.set(r, { tag: make(r, codes, REGION_TEXT[r]), spots: codes.flatMap((x) => SPOTS[x]), region: null }); }
     }
     // 可以放的地方少的先放；放不下就回頭換前一個的位置，真的都不行才合併
-    const list = [...units.values()].sort((a, b) => extent(a.spots) - extent(b.spots)), size = list.map(({ tag }) => [tagWidth(tag.name, tag.n) + 4, TAG_H + 4] as const), points = list.map((u) => u.spots.map((p) => pixel(p, zoom)));
+    const list = [...units.values()].sort((a, b) => extent(a.spots) - extent(b.spots)), size = list.map(({ tag }) => [tagWidth(tag.name, tag.n) + 4, TAG_H + 1] as const), points = list.map((u) => u.spots.map((p) => pixel(p, zoom)));
     const shown = new Set([...by.keys()].map((c) => COUNTIES[c].slice(0, 2))), walls = CITIES.filter((c) => !shown.has(c[4])).map((c) => pixel([c[0], c[1]], zoom));
     const at: number[] = []; let deepest = 0, tries = 0, open: number[][] = [];
     const free = (i: number, k: number) => at.every((m, j) => { const [x, y] = points[i]![k]!, [u, v] = points[j]![m]!; return Math.abs(x - u) >= (size[i]![0] + size[j]![0]) / 2 || Math.abs(y - v) >= (size[i]![1] + size[j]![1]) / 2; });

@@ -23,6 +23,7 @@ import { addDays, isDate, isoDate, longDate, shortDate, toIso, today as todayOf,
 import type { GroupView, RouteInfo } from "../workers/check.worker.ts";
 import { BestStart } from "./BestStart.tsx";
 import { Sources } from "./ClosureItem.tsx";
+import { FootLinks } from "./Foot.tsx";
 import { ShareButton } from "./ShareButton.tsx";
 
 const RouteMap = dynamic(() => import("./RouteMap.tsx").then((m) => m.RouteMap), { ssr: false, loading: () => <div className="map"><p className="map-problem">地圖載入中</p></div> });
@@ -91,7 +92,12 @@ function Loaded({ now, today }: { now: number; today: string }) {
   if (!route) return (
     <div className="page prose check-start"><h1>路線檢查</h1><p>看你的路線會在第幾公里、幾點遇到封路。</p>
       <div className="drop" data-over={over || undefined} {...drop}>{reading ? <p role="status">讀取檔案中</p> : <>{picker("選擇 GPX 檔", "button file-button")}<p className="muted">或把檔案拖到這裡。上限 10 MB</p><button type="button" className="chip" onClick={() => void open(SAMPLE)}>沒有檔案？看範例路線</button></>}</div>
-      {failed}{form}{privacy}
+      {failed}{form}
+      <details className="how"><summary>怎麼拿到 GPX 檔</summary><ul>
+        <li><b>Strava</b>：用電腦開網站，在自己的活動頁按「⋯」，選 Export GPX（匯出 GPX）。<a href="https://support.strava.com/en-us/articles/15401919-how-do-i-export-my-strava-data" target="_blank" rel="noopener noreferrer">官方說明</a></li>
+        <li><b>Garmin Connect</b>：用電腦開網站，打開活動，按右上角齒輪，選 Export to GPX（匯出為 GPX）。<a href="https://support.garmin.com/en-US/?faq=W1TvTPW8JZ6LfJSfK512Q8" target="_blank" rel="noopener noreferrer">官方說明</a></li>
+        <li><b>Komoot</b>：打開自己存的路線，選 Download GPX file（下載 GPX 檔）。起點所在的地區要先解鎖。<a href="https://support.komoot.com/hc/en-us/articles/10115477099674-Export-and-import-Routes-and-Activities" target="_blank" rel="noopener noreferrer">官方說明</a></li>
+      </ul></details>{privacy}
     </div>
   );
   return <Results key={route.n} client={client} info={route.info} now={now} today={today} date={date} time={time} start={problem ? null : Date.parse(`${date}T${time}:00+08:00`)} speedKmh={v} drop={drop} onPick={(d, t) => { setDate(d); setTime(t); }}
@@ -177,7 +183,7 @@ function Results({ client, info, now, today, date, time, onPick, start, speedKmh
                   : allOutside ? <p className="none">這條路線都在台灣的縣市範圍外，沒有封路資料可以檢查</p>
                   : <><p className="none">{clear.length ? "依預估時間，沒有查到經過時會封閉的路段" : unsure.length ? "除了上面的即時封閉，沒有查到其他封路" : "目前沒有查到已公告的封路"}</p><p>沒有查到不代表沒有封路，出發前請再確認主管機關公告。</p></>}
               </div>
-              {isToday && (nearby.length > 0 ? <div className="live-box"><h2>路線附近有坍方通報</h2><ul>{nearby.map((n) => <li key={n.item.id}>第 {km(n.atM)} 公里附近：{n.item.title}{n.item.kind && `（${n.item.kind}）`}</li>)}</ul><p className="muted">來源只給大約位置，不是封閉範圍，也沒有算進上面的數量。{aging && "其中警廣的資料可能已過時。"}</p></div> : aging ? <p className="notice-line">警廣的坍方通報可能已過時，不代表路上沒有坍方或封閉。</p> : live?.radio.state === "unavailable" ? <NoRadio /> : null)}
+              {isToday && (nearby.length > 0 ? <div className="live-box"><h2>路線附近有坍方通報</h2><ul>{nearby.map((n) => <li key={n.item.id}>第 {km(n.atM)} 公里附近：{n.item.title}{n.item.kind && `（${n.item.kind}）`}</li>)}</ul><p className="muted">通報只給大約位置，不是封閉範圍，也沒有算進上面的數量。{aging && "其中警廣的資料可能已過時。"}</p></div> : aging ? <p className="notice-line">警廣的坍方通報可能已過時，不代表路上沒有坍方或封閉。</p> : live?.radio.state === "unavailable" ? <NoRadio /> : null)}
               <ul className="route-counties" aria-label="經過的縣市和資料完整程度">{info.counties.map((c) => { return <li key={c.code}><b>{COUNTIES[c.code]}</b> {km(c.meters)} 公里<small>{LEVEL_NAME[levelOf(c.code, reach)]}：{levelText(c.code, reach)}</small></li>; })}</ul>
               {!allOutside && info.outside.map((o) => <p key={o.fromM} className="notice-line">{span(o)}在海上或台灣以外，沒有封路資料。</p>)}
               {info.gaps.map((g) => <p key={g.atM} className="notice-line">第 {km(g.atM)} 公里處軌跡中斷，直線距離約 {g.meters < 1000 ? `${Math.round(g.meters)} 公尺` : `${km(g.meters)} 公里`}，這段沒有檢查，也沒有算進里程和時間。</p>)}
@@ -193,6 +199,7 @@ function Results({ client, info, now, today, date, time, onPick, start, speedKmh
           {start !== null && !allOutside && <details className="finder" onToggle={(e) => setFinder(e.currentTarget.open)}><summary>找最好的出發時間</summary>{finder && <BestStart client={client} live={kept.items} regions={regions} today={today} speedKmh={speedKmh} totalM={info.totalM} incomplete={incomplete} picked={start} onPick={onPick} />}</details>}
         </section>
         {footer}
+        <FootLinks />
       </div>
     </div>
   );

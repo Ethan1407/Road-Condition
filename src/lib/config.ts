@@ -18,6 +18,10 @@ export const LAUNCH_DATE: string | null = "2026-12-28";
 /** 回報錯誤的地方；表單在 .github/ISSUE_TEMPLATE/report.yml */
 export const EVENT_INFO_URL = "https://github.com/Ethan1407/Road-Condition/issues/new?template=event.yml";
 export const REPORT_URL = "https://github.com/Ethan1407/Road-Condition/issues/new?template=report.yml";
+/** 聯絡信箱。null 就不顯示；填了會公開在網站上 */
+export const CONTACT_EMAIL: string | null = null;
+/** Google 表單的「預先填入的連結」，用 {title}、{id}、{url} 代表會自動帶入的內容。做法見 docs/operations.md */
+export const REPORT_FORM_URL: string | null = null;
 export const SITE_URL = `https://${SITE_HOST}`;
 /** 每頁共用的社群預覽。圖在建置前就做好（scripts/build-icons.ts），不會每次請求都重畫 */
 export const OPEN_GRAPH = { siteName: SITE_NAME, locale: "zh_TW", type: "website", images: [{ url: "/og.png", width: 1200, height: 630, alt: "避封港：全台封路地圖" }] } satisfies NonNullable<Metadata["openGraph"]>;

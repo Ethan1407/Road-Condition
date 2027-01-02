@@ -8,6 +8,7 @@ import { draftSchema, inspect, newDraft, toClosure, toDraft, type DraftFile } fr
 import { eventDraftSchema, inspectEvent, type CollectStatus, type EventDraft } from "./event-draft.ts";
 import { findDuplicates, type Duplicate } from "./duplicates.ts";
 import { mergeStatus, type LocalStatus, type TdxStatus } from "./closure-status.ts";
+import { staleClosures, type LinkStatus } from "./link-check.ts";
 import type { MissingStatus } from "./missing.ts";
 import type { PbsStatus } from "./pbs-status.ts";
 import { closureSchema, eventSchema, id as idSchema, iso, type Closure, type SportsEvent } from "./schema.ts";
@@ -23,7 +24,7 @@ export type ReviewList = {
   today: string; practice: boolean;
   drafts: { rev: string; file: DraftFile }[]; approved: Closure[]; rejected: Rejected[]; events: { id: string; name: string; startDate: string }[];
   eventDrafts: { rev: string; file: EventDraft }[]; approvedEvents: SportsEvent[]; rejectedEvents: z.infer<typeof rejectedEventSchema>[];
-  status: CollectStatus | null; closureStatus: ClosureStatus | null; pbs: PbsStatus | null; /** 自動重查缺資料活動的結果 */ missing: MissingStatus | null; /** 使用者的電腦自己抓的來源 */ local: LocalStatus | null; now: number;
+  status: CollectStatus | null; closureStatus: ClosureStatus | null; pbs: PbsStatus | null; /** 自動重查缺資料活動的結果 */ missing: MissingStatus | null; /** 每週連結檢查的結果 */ links: LinkStatus | null; /** 沒有結束日、超過 90 天沒有重新確認 */ stale: { id: string; title: string; verifiedAt: string }[]; /** 使用者的電腦自己抓的來源 */ local: LocalStatus | null; now: number;
   /** 已經自動公開、標成「未確認」的封路編號 */
   unverified: string[];
   /** 可能重複的已核准封路 */
@@ -79,7 +80,7 @@ export class ReviewStore {
       drafts: this.all("drafts/closures", draftSchema, broken).map(({ value, rev }) => ({ rev, file: value })),
       approved, rejected: this.all("rejected/closures", rejectedSchema, broken).map((x) => x.value),
       events: [...events, ...eventDrafts.map((d) => d.file.event)].sort((a, b) => a.startDate.localeCompare(b.startDate)).map((e) => ({ id: e.id, name: e.name, startDate: e.startDate })),
-      eventDrafts, approvedEvents: events, rejectedEvents: this.all("rejected/events", rejectedEventSchema, broken).map((x) => x.value), status: this.status("events"), closureStatus: mergeStatus(this.status("closures"), this.status("closures-local"), this.status<TdxStatus>("tdx")), local: this.status("closures-local"), pbs: this.status("pbs"), missing: this.status("missing"), now: this.now(), unverified: this.all("unverified", closureSchema, broken).map((x) => x.value.id), broken,
+      eventDrafts, approvedEvents: events, rejectedEvents: this.all("rejected/events", rejectedEventSchema, broken).map((x) => x.value), status: this.status("events"), closureStatus: mergeStatus(this.status("closures"), this.status("closures-local"), this.status<TdxStatus>("tdx")), local: this.status("closures-local"), pbs: this.status("pbs"), missing: this.status("missing"), links: this.status("links"), stale: staleClosures(approved, this.now()).map((c) => ({ id: c.id, title: c.title, verifiedAt: c.verifiedAt! })), now: this.now(), unverified: this.all("unverified", closureSchema, broken).map((x) => x.value.id), broken,
     };
   }
   save(input: DraftFile, rev: string) { const d = this.parse(input); this.current(d.closure.id, rev); this.write(this.file("drafts/closures", d.closure.id), d); }

@@ -5,12 +5,12 @@ import { z } from "zod";
 import { draftSchema, toClosure } from "./draft.ts";
 import { eventDraftSchema } from "./event-draft.ts";
 import { closureSchema, eventSchema, type Closure, type SportsEvent } from "./schema.ts";
-import { activeOn, monthsOf, timing } from "./closures.ts";
+import { activeOn, inMonths, monthsOf, timing } from "./closures.ts";
 import { regionOf, type Region } from "./counties.ts";
 import { NO_REACH, type Reach } from "./reach.ts";
 import { groupSources } from "./source-groups.ts";
 import type { SourceRow } from "./source-types.ts";
-import type { Window } from "./time.ts";
+import { today, type Window } from "./time.ts";
 import { HISTORY_START } from "./config.ts";
 
 function readDir<T>(dir: string, schema: z.ZodType<T>, errors: string[]): T[] {
@@ -84,9 +84,11 @@ function check(closures: Closure[], events: SportsEvent[], errors: string[], all
 export type EventRoads = Record<string, { name: string; windows: Window[] }[]>;
 /** 地圖上的封路要連去的活動官方網站 */
 export type EventSites = Record<string, string>;
-export type DataIndex = { /** 最晚一個有封路的月份 */ lastMonth: string | null; /** 各區有哪些月份的檔案 */ regions: Partial<Record<Region, { months: string[]; open: boolean }>>; eventMonths: string[]; updatedAt: string | null; drafts: boolean; sources: SourceRow[]; /** 建置時各地方來源最後成功的時間 */ reach: Reach };
+export type DataIndex = { /** closures/soon.json 從哪個月開始有完整資料 */ soonFrom: string; /** 最晚一個有封路的月份 */ lastMonth: string | null; /** 各區有哪些月份的檔案 */ regions: Partial<Record<Region, { months: string[]; open: boolean }>>; eventMonths: string[]; updatedAt: string | null; drafts: boolean; sources: SourceRow[]; /** 建置時各地方來源最後成功的時間 */ reach: Reach };
+/** 這個月起、全台的封路合成一個檔案，首頁看半年只要抓一次，不用分別抓二十幾個月份檔 */
+export const soonOf = (list: readonly Closure[], month: string): Closure[] => list.filter((c) => inMonths(c, month, "9999-12"));
 /** 依區域、月份切檔，看雙北的人不用下載全台資料。沒有結束日、或橫跨 4 個月以上的封路（例如假日常態管制）放在該區的 open.json，任何月份都一起載入，才不會每個月重複下載。跨區的封路每一區都有一份。 */
-export function split(d: Dataset) {
+export function split(d: Dataset, now = Date.now()) {
   const closures: Partial<Record<Region, { months: Record<string, Closure[]>; open: Closure[] }>> = {}, events: Record<string, SportsEvent[]> = {};
   const replaced = new Set(d.closures.filter((c) => c.status !== "cancelled").flatMap((c) => c.supersedes ?? []));
   for (const c of d.closures) { if (c.status === "cancelled" || replaced.has(c.id)) continue; const m = monthsOf(c); const long = m.months.length >= 4;
@@ -98,10 +100,11 @@ export function split(d: Dataset) {
     if (!list.some((x) => x.name === s.name)) list.push({ name: s.name, windows });
   }
   const sources = [...d.closures, ...d.events].flatMap((x) => x.sources);
-  const index: DataIndex = {
+  const soonFrom = today(now).slice(0, 7), index: DataIndex = {
+    soonFrom,
     lastMonth: Object.values(closures).flatMap((v) => Object.keys(v.months)).sort().at(-1) ?? null,
     regions: Object.fromEntries(Object.entries(closures).map(([r, v]) => [r, { months: Object.keys(v.months).filter((m) => v.months[m]!.length).sort(), open: v.open.length > 0 }])), eventMonths: Object.keys(events).sort(),
     updatedAt: sources.map((s) => s.fetchedAt).sort().at(-1) ?? null, drafts: d.draftIds.length > 0, sources: groupSources(sources), reach: NO_REACH,
   };
-  return { closures, events, index, roads, sites: Object.fromEntries(d.events.flatMap((e) => { const u = e.officialUrl ?? e.registration.url; return roads[e.id] && u ? [[e.id, u]] : []; })) as EventSites };
+  return { closures, events, index, roads, soon: soonOf(d.closures.filter((c) => c.status !== "cancelled" && !replaced.has(c.id)), soonFrom), sites: Object.fromEntries(d.events.flatMap((e) => { const u = e.officialUrl ?? e.registration.url; return roads[e.id] && u ? [[e.id, u]] : []; })) as EventSites };
 }

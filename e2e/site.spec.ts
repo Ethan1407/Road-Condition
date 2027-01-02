@@ -32,7 +32,7 @@ test("只寫時間的舊網址仍是今天；從半年換成單日會停在今�
   await page.goto("/"); await dates(page); await page.getByRole("button", { name: "單日", exact: true }).click(); await expect(day).toContainText("今天");
 });
 test("長期施工收成一行並寫數量，點開才列出", async ({ page }) => {
-  await page.goto("/?range=half"); const g = page.locator(".group"); await expect(g.locator("summary")).toHaveText(/^長期施工和常態管制 \d+ 項$/); await expect(g.locator(".item").first()).toBeHidden(); await g.locator("summary").click(); await expect(g.locator(".item").first()).toBeVisible();
+  await page.goto("/?range=half"); const g = page.locator(".group"); await expect(g.locator("summary")).toHaveText(/^長期施工和常態管制 \d+ 項，其中 \d+ 項不能騎$/); await expect(g.locator(".item").first()).toBeHidden(); await g.locator("summary").click(); await expect(g.locator(".item").first()).toBeVisible();
 });
 test("選縣市：清單、等級和地圖一起換，下次會記住；分享的網址優先", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/?range=half"); await mapReady(page); await page.getByRole("combobox", { name: "縣市" }).selectOption("連江縣"); await expect(page).toHaveURL(/city=lienchiang/); await expect(page.locator(".level")).toContainText("基本"); await expect(count(page)).toContainText("連江縣沒有查到");
@@ -53,7 +53,7 @@ test("深色模式：跟隨系統、可以改，重新整理會記住，地圖�
   await page.emulateMedia({ colorScheme: "dark" }); await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/?date=2027-01-23&id=2027-01-23-good-morning-taipei"); const html = page.locator("html"), styles: string[] = []; page.on("request", (x) => { if (/\/styles\//.test(x.url())) styles.push(x.url()); });
   await expect(html).toHaveAttribute("data-theme", "dark"); await mapReady(page); await page.waitForTimeout(1500); await page.screenshot({ path: "test-results/shots/dark-1440.png" });
   await page.getByLabel("外觀").selectOption("light"); await expect(html).toHaveAttribute("data-theme", "light"); await expect.poll(() => styles.some((u) => u.endsWith("/positron"))).toBe(true); await page.waitForTimeout(1500); await page.screenshot({ path: "test-results/shots/dark-to-light-1440.png" });
-  await page.reload(); await expect(html).toHaveAttribute("data-theme", "light"); await page.getByLabel("外觀").selectOption("system"); await expect(html).toHaveAttribute("data-theme", "dark");
+  await page.reload(); await expect(html).toHaveAttribute("data-theme", "light"); await expect(page.getByLabel("外觀")).toHaveValue("light"); await page.getByLabel("外觀").selectOption("system"); await expect(html).toHaveAttribute("data-theme", "dark");
 });
 test("分享封路：沒有系統分享時複製網址，打開是同一筆", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]); await page.addInitScript(() => { Object.defineProperty(navigator, "share", { value: undefined, configurable: true }); });
@@ -69,9 +69,9 @@ test("搜尋地名：選了就移到那裡，鍵盤可操作，不送出輸入�
   const sent: string[] = []; page.on("request", (r) => sent.push(decodeURIComponent(r.url())));
   await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/"); await mapReady(page);
   const box = page.getByRole("combobox", { name: "輸入地名" }), list = page.getByRole("listbox", { name: "搜尋結果" }); expect(sent.some((u) => u.includes("/places/"))).toBe(false);
-  await box.fill("臺北101"); await expect(list.getByRole("option").first()).toContainText("台北101"); await page.waitForTimeout(300); await page.screenshot({ path: "test-results/shots/search-1440.png" });
+  await box.fill("臺北101"); await expect(list.getByRole("option").first()).toContainText("臺北101"); await page.waitForTimeout(300); await page.screenshot({ path: "test-results/shots/search-1440.png" });
   await box.press("ArrowDown"); await expect(list.getByRole("option").nth(1)).toHaveAttribute("aria-selected", "true"); await box.press("ArrowUp"); await box.press("Enter");
-  await expect(list).toBeHidden(); const pin = page.locator(".place-pin"); await expect(pin).toHaveText("台北101"); await page.waitForTimeout(2500);
+  await expect(list).toBeHidden(); const pin = page.locator(".place-pin"); await expect(pin).toHaveText("臺北101"); await page.waitForTimeout(2500);
   const m = (await page.locator(".map").boundingBox())!, p = (await pin.boundingBox())!; expect(Math.abs(p.x + p.width / 2 - (m.x + m.width / 2))).toBeLessThan(5); expect(Math.abs(p.y + p.height - (m.y + m.height / 2))).toBeLessThan(40); // 避開下方的時間軸，會偏上一點
   await page.screenshot({ path: "test-results/shots/search-done-1440.png" }); expect(sent.filter((u) => u.includes("臺北101"))).toEqual([]);
   await box.fill("沒有這個地方"); await expect(page.locator(".search-note")).toContainText("找不到這個地名"); await page.getByRole("button", { name: "清除搜尋" }).click(); await expect(pin).toHaveCount(0);
@@ -171,7 +171,7 @@ test("封路內容：來源、時段、自行車與審核時間", async ({ page 
   await expect(page.locator(".preview")).toHaveCount(0); // 正式建置不含草稿
 });
 test("未審核的封路有「未確認」標示", async ({ page }) => {
-  await page.route("**/data/closures/north/2027-01.json", async (r) => { const j = await (await r.fetch()).json(); for (const c of j) { c.verification = "unverified"; delete c.verifiedAt; } await r.fulfill({ json: j }); });
+  await page.route(/\/data\/closures\/(soon|north\/2027-01)\.json$/, async (r) => { const j = await (await r.fetch()).json(); for (const c of j) { c.verification = "unverified"; delete c.verifiedAt; } await r.fulfill({ json: j }); });
   await page.goto("/?date=2027-01-23&id=2027-01-23-good-morning-taipei");
   const item = page.locator(".item[data-open]"); await expect(item).toContainText("未確認"); await expect(item).toContainText("尚未審核");
 });
@@ -227,7 +227,7 @@ test("跨多天的封路兩邊都寫日期", async ({ page }) => { await page.go
 test("關於頁的來源預設收合，不會太長", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); await page.goto("/about"); expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(7500);
   await expect(page.locator("details.sources")).toHaveCount(3); await expect(page.locator("details.sources[open]")).toHaveCount(0); await page.getByText(/^政府機關（/).click(); await expect(page.locator("details.sources[open]")).toContainText("警察廣播電臺");
-  await expect(page.getByText("政府資料開放授權條款第 1 版").first()).toBeVisible();
+  await page.locator("main").getByRole("link", { name: "授權", exact: true }).click(); await expect(page).toHaveURL(/licenses/); await expect(page.getByText(/政府資料開放授權條款/).first()).toBeVisible();
 });
 test("資料載入失敗時不會說沒有封路，並可重試", async ({ page }) => {
   await page.route("**/data/closures/north/open.json", (r) => r.abort());

@@ -19,7 +19,7 @@ export async function createMap(container: HTMLElement, label: string, setup: (m
   let theme = currentTheme(), now = await first, want = 0, gone = false; if (now.theme !== theme) now = await basemap(theme);
   const map = new ml.Map({
     container, style: now.style, bounds: TAIWAN_BOUNDS, minZoom: 4, fadeDuration: 0, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false,
-    locale: { "CooperativeGesturesHandler.WindowsHelpText": "按住 Ctrl 並捲動滑鼠可縮放地圖", "CooperativeGesturesHandler.MacHelpText": "按住 ⌘ 並捲動可縮放地圖", "CooperativeGesturesHandler.MobileHelpText": "用兩指移動地圖", "NavigationControl.ZoomIn": "放大", "NavigationControl.ZoomOut": "縮小", "Map.Title": label },
+    locale: { "CooperativeGesturesHandler.WindowsHelpText": "按住 Ctrl 並捲動滑鼠可縮放地圖", "CooperativeGesturesHandler.MacHelpText": "按住 ⌘ 並捲動可縮放地圖", "CooperativeGesturesHandler.MobileHelpText": "用兩指移動地圖", "NavigationControl.ZoomIn": "放大", "NavigationControl.ZoomOut": "縮小", "AttributionControl.ToggleAttribution": "地圖資料來源", "AttributionControl.MapFeedback": "回報地圖問題", "Map.Title": label },
     ...options,
   });
   Object.assign(container, { map }); // 給瀏覽器測試用：移動到指定的縮放層級、檢查畫出來的東西

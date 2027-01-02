@@ -1,7 +1,8 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useMemo } from "react";
-import { DATA_BASE, useNow } from "../lib/client.ts";
+import { useNow } from "../lib/client.ts";
+import { DATA_BASE } from "../lib/data-base.ts";
 import { activeOn } from "../lib/closures.ts";
 import type { Closure, SportsEvent } from "../lib/schema.ts";
 import { today as todayOf } from "../lib/time.ts";

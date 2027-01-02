@@ -38,7 +38,7 @@ export const NATIONAL_SOURCES = ["公路局省道封閉示警", "警察廣播電
 
 export type Level = "full" | "partial" | "basic";
 export const LEVEL_NAME: Record<Level, string> = { full: "每天檢查", partial: "部分收集", basic: "基本" };
-export const LEVEL_TEXT: Record<Level, string> = { full: "每天檢查當地的交管和施工公告，仍可能漏收", partial: "可能漏掉市區封路", basic: "目前只有省道和通報資料" };
+export const LEVEL_TEXT: Record<Level, string> = { full: "每天檢查當地的交管和施工公告，仍可能漏收", partial: "多半查不到市區封路，只收錄部分公告", basic: "多半查不到市區封路，目前只有省道和通報資料" };
 const NEED: Category[] = ["race", "roadwork", "event"];
 const auto = (c: CountyCode) => (LOCAL_SOURCES[c] ?? []).filter((s) => !s.manual);
 export function levelOf(c: CountyCode, reach: Reach): Level {
@@ -47,12 +47,12 @@ export function levelOf(c: CountyCode, reach: Reach): Level {
 }
 /** 有設定地方來源，但最近 7 天一個都沒抓到 */
 export const isCut = (c: CountyCode, reach: Reach): boolean => auto(c).length > 0 && levelOf(c, reach) === "basic";
-export const levelText = (c: CountyCode, reach: Reach): string => (isCut(c, reach) ? "地方公告目前抓不到，只有省道和通報資料" : LEVEL_TEXT[levelOf(c, reach)]);
+export const levelText = (c: CountyCode, reach: Reach): string => (isCut(c, reach) ? "地方公告目前抓不到，多半查不到市區封路，只有省道和通報資料" : LEVEL_TEXT[levelOf(c, reach)]);
 /** 這個縣市的地方來源最後一次成功檢查的時間 */
 export const lastReached = (c: CountyCode, reach: Reach): string | null => auto(c).flatMap((s) => reach.ok[s.id] ?? []).sort().at(-1) ?? null;
 export const sourcesFor = (c: CountyCode, k: Category): string[] => [...new Set((LOCAL_SOURCES[c] ?? []).filter((s) => s.kinds.includes(k)).map((s) => s.name))];
 /** 查不到封路時要接著說的話。等級越低說得越保守 */
-export const emptyText = (c: CountyCode, reach: Reach): string => isCut(c, reach) ? "這裡的地方公告目前抓不到，市區封路多半查不到，出發前一定要查當地公告。" : ({ full: "沒有查到不代表沒有封路，出發前請再確認主管機關公告。", partial: "這裡的資料不完整，可能有封路沒有收錄，出發前請查當地公告。", basic: "這裡還沒有地方機關的公告來源，市區封路多半查不到，出發前一定要查當地公告。" })[levelOf(c, reach)];
+export const emptyText = (c: CountyCode, reach: Reach): string => isCut(c, reach) ? "這裡的地方公告目前抓不到，市區封路多半查不到，出發前一定要查當地公告。" : ({ full: "沒有查到不代表沒有封路，出發前請再確認主管機關公告。", partial: "這裡多半查不到市區封路，出發前一定要查當地公告。", basic: "這裡還沒有地方機關的公告來源，市區封路多半查不到，出發前一定要查當地公告。" })[levelOf(c, reach)];
 /** 看全台時用最保守的說法 */
 export const levelsOf = (list: readonly CountyCode[], reach: Reach) => { const by: Record<Level, CountyCode[]> = { full: [], partial: [], basic: [] }; for (const c of list) by[levelOf(c, reach)].push(c); return by; };
 export const allLevels = (reach: Reach) => COUNTY_CODES.map((c) => ({ code: c, name: COUNTIES[c], level: levelOf(c, reach) }));

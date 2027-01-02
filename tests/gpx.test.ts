@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GpxError, parseGpx } from "../src/lib/gpx.ts";
+import { CHECK } from "../src/lib/check-config.ts";
 
 const enc = (s: string) => new TextEncoder().encode(s);
 const pts = (a: [number, number][], tag = "trkpt") => a.map(([lat, lon]) => `<${tag} lat="${lat}" lon="${lon}"/>`).join("");
@@ -25,4 +26,11 @@ describe("GPX 解析", () => {
   it("壞座標略過並提示；全部都壞就失敗", () => { expect(parseGpx(gpx(`<trk><trkseg>${pts(A)}<trkpt lat="abc" lon="1"/><trkpt lat="95" lon="1"/></trkseg></trk>`)).notices.join()).toContain("2 個點"); expect(message(gpx(`<trk><trkseg><trkpt lat="" lon=""/><trkpt/></trkseg></trk>`))).toContain("沒有路線"); });
   it("超過 10 MB", () => { expect(message(new Uint8Array(10 * 1024 * 1024 + 1))).toContain("10 MB"); });
   it("實體展開攻擊不會展開", () => { const m = message(enc(`<!DOCTYPE gpx [<!ENTITY a "aaaa"><!ENTITY b "&a;&a;">]><gpx><trk><name>&b;</name><trkseg>${pts(A)}</trkseg></trk></gpx>`)); expect(m).toContain("損壞"); });
+});
+describe("很大或很怪的檔案不會讓頁面當掉", () => {
+  it("28 萬個點在 5 秒內讀完", () => { const many = Array.from({ length: 280_000 }, (_, i): [number, number] => [+(25 + (i % 5000) * 1e-5).toFixed(5), 121.5]), file = gpx(`<trk><trkseg>${pts(many)}</trkseg></trk>`); expect(file.length).toBeLessThan(CHECK.maxBytes); const t = performance.now(), r = parseGpx(file); expect(performance.now() - t).toBeLessThan(5000); expect(r.pieces.flat().length).toBe(280_000); });
+  it("包了兩萬層標籤", () => { expect(parseGpx(gpx(`<extensions>${"<a>".repeat(20_000)}${"</a>".repeat(20_000)}</extensions><trk><trkseg>${pts(A)}</trkseg></trk>`)).pieces[0]).toHaveLength(3); });
+  it("多層實體：不展開，直接說檔案不能用", () => { const lol = Array.from({ length: 9 }, (_, i) => `<!ENTITY l${i + 1} "${`&l${i};`.repeat(10)}">`).join(""); expect(message(enc(`<!DOCTYPE gpx [<!ENTITY l0 "lol">${lol}]><gpx><trk><name>&l9;</name><trkseg>${pts(A)}</trkseg></trk></gpx>`))).toContain("損壞"); });
+  it("少了經緯度屬性就略過", () => { const r = parseGpx(gpx(`<trk><trkseg>${pts(A)}<trkpt/><trkpt lat="25"/></trkseg></trk>`)); expect(r.pieces[0]).toHaveLength(3); expect(r.notices.join()).toContain("2 個點"); });
+  it("東京的路線照樣讀得出來，由畫面說明在範圍外", () => { expect(parseGpx(gpx(`<trk><trkseg>${pts([[35.68, 139.76], [35.681, 139.76]])}</trkseg></trk>`)).pieces).toHaveLength(1); });
 });

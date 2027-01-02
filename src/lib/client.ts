@@ -2,19 +2,20 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { Checked } from "./checked.ts";
-import { REGION_NAMES, type Region } from "./counties.ts";
+import { inMonths } from "./closures.ts";
+import { REGION_NAMES, regionOf, type Region } from "./counties.ts";
+import { DATA_BASE } from "./data-base.ts";
 import type { DataIndex, EventRoads, EventSites } from "./dataset.ts";
+import { takeEarly } from "./early.ts";
 import { freshLive, freshRadio, LIVE, type LiveAll } from "./live-types.ts";
 import { indexPlaces, type PlaceFile, type PlaceIndex } from "./places.ts";
 import type { Closure, SportsEvent } from "./schema.ts";
 
-/** 練習模式改讀另一份資料，見 scripts/practice.ts */
-export const DATA_BASE = process.env.NEXT_PUBLIC_DATA_BASE ?? "/data";
 const cache = new Map<string, Promise<unknown>>();
 function get<T>(file: string): Promise<T> {
   let p = cache.get(file) as Promise<T> | undefined;
   if (!p) {
-    p = fetch(`${DATA_BASE}/${file}`).then((r) => { if (!r.ok) throw new Error(`${file} ${r.status}`); return r.json() as Promise<T>; });
+    p = (takeEarly(file) ?? fetch(`${DATA_BASE}/${file}`)).then((r) => { if (!r.ok) throw new Error(`${file} ${r.status}`); return r.json() as Promise<T>; });
     p.catch(() => cache.delete(file)); // 失敗的不快取，重試才有用
     cache.set(file, p);
   }
@@ -23,7 +24,9 @@ function get<T>(file: string): Promise<T> {
 export const loadIndex = () => get<DataIndex>("index.json");
 /** 只載入所選區域和月份，加上沒有結束日或橫跨很久的封路 */
 export async function loadClosures(from: string, to = from, regions: readonly Region[] = REGION_NAMES): Promise<Closure[]> {
-  const index = await loadIndex(), files = regions.flatMap((r) => { const f = index.regions[r]; return f ? [...f.months.filter((m) => m >= from && m <= to), ...(f.open ? ["open"] : [])].map((m) => `closures/${r}/${m}.json`) : []; });
+  const index = await loadIndex();
+  if (from >= index.soonFrom) try { const want = new Set<string>(regions); return (await get<Closure[]>("closures/soon.json")).filter((c) => c.city.some((x) => want.has(regionOf(x))) && inMonths(c, from, to)); } catch { /* 改抓月份檔 */ }
+  const files = regions.flatMap((r) => { const f = index.regions[r]; return f ? [...f.months.filter((m) => m >= from && m <= to), ...(f.open ? ["open"] : [])].map((m) => `closures/${r}/${m}.json`) : []; });
   const all = (await Promise.all(files.map((f) => get<Closure[]>(f)))).flat();
   return [...new Map(all.map((c) => [c.id, c])).values()]; // 跨月、跨區的封路每個檔案都有一份
 }

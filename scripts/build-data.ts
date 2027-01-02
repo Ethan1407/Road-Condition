@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { loadDataset } from "../src/lib/dataset.ts";
 import { findDuplicates } from "../src/lib/duplicates.ts";
 import { publish } from "../src/lib/publish.ts";
-import { readReach } from "../src/lib/reach.ts";
+import { readReach } from "../src/lib/reach-read.ts";
 
 const drafts = process.argv.includes("--drafts"), root = process.env.REVIEW_ROOT, out = process.env.DATA_OUT;
 if ((drafts || root || out) && process.env.VERCEL) { console.error("正式環境不能包含草稿或練習資料"); process.exit(1); }

@@ -12,8 +12,7 @@ import { Actions, NONE, Notice, RegText } from "./EventBits.tsx";
 
 const CITY_KEY = "events-city", SPORT_KEY = "events-sport";
 const store = { get: () => saved.get(CITY_KEY), set: (v: string) => saved.set(CITY_KEY, v) };
-/** 車友最常看自行車，放在最前面 */
-const QUICK = [["cycling", "自行車"], ["running", "路跑"], ["triathlon", "鐵人"], ["other", "其他"], ["", "全部"]] as const;
+const QUICK = [["", "全部"], ["cycling", "自行車"], ["running", "路跑"], ["triathlon", "鐵人"], ["other", "其他"]] as const;
 
 export function EventsPage({ coming, first }: { coming: SportsEvent[]; first: SportsEvent[] }) {
   const now = useNow();
@@ -37,6 +36,7 @@ function Loaded({ now, coming }: { now: number; coming: SportsEvent[] }) {
   useEffect(() => { if (window.location.search) return; const c = store.get(), s = saved.get(SPORT_KEY); set({ ...(c && (COUNTY_NAMES as readonly string[]).includes(c) ? { city: c } : {}), ...(s && Object.hasOwn(SPORT, s) ? { sport: s } : {}) }); }, [set]);
   const setSport = (v: string) => { saved.set(SPORT_KEY, v); set({ sport: v }); };
   const extra = [from || to, f.city, f.reg].filter(Boolean).length;
+  const narrowed = extra > 0 || !!f.sport || !!f.q, clear = () => { store.set(""); saved.set(SPORT_KEY, ""); set({ sport: null, city: null, reg: null, from: null, to: null, q: null }); };
   const pick = (key: string, label: string, options: readonly (readonly [string, string])[], value: string, onChange = (v: string) => set({ [key]: v })) => (
     <label>{label}<select value={value} onChange={(e) => onChange(e.target.value)}><option value="">全部</option>{options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
   );
@@ -50,14 +50,14 @@ function Loaded({ now, coming }: { now: number; coming: SportsEvent[] }) {
         <div className="chips" role="group" aria-label="顯示方式">{([["list", "列表"], ["month", "月曆"]] as const).map(([k, t]) => <button key={k} type="button" className="chip" aria-pressed={view === k} onClick={() => set({ view: k === "month" ? k : null, day: null })}>{t}</button>)}</div>
       </div>
       <div className="filters" data-open={open || undefined}>
-        <label className="search">搜尋名稱<input type="search" value={p("q")} onChange={(e) => set({ q: e.target.value })} /></label>
+        <label className="search"><span className="sr">搜尋名稱</span><input type="search" placeholder="搜尋活動名稱" value={p("q")} onChange={(e) => set({ q: e.target.value })} /></label>
         <button type="button" className="chip filter-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>篩選{extra > 0 && ` ${extra}`}</button>
         <div className="more">
           {pick("city", "縣市", COUNTY_NAMES.map((c) => [c, c] as const), f.city!, (v) => { store.set(v); set({ city: v }); })}
           {tab === "upcoming" && pick("reg", "報名", Object.entries(REG), f.reg!)}
           <label>從<input type="date" value={from} onChange={(e) => set({ from: e.target.value })} /></label>
           <label>到<input type="date" value={to} min={from || undefined} onChange={(e) => set({ to: e.target.value })} /></label>
-          {(extra > 0 || f.sport || f.q) && <button type="button" className="chip" onClick={() => { store.set(""); saved.set(SPORT_KEY, ""); set({ sport: null, city: null, reg: null, from: null, to: null, q: null }); }}>清除篩選</button>}
+          {narrowed && <button type="button" className="chip" onClick={clear}>清除篩選</button>}
         </div>
       </div>
       {tab === "past" && <p className="history"><b>歷史資料</b>　可能不完整</p>}
@@ -65,6 +65,7 @@ function Loaded({ now, coming }: { now: number; coming: SportsEvent[] }) {
       {data.state === "error" && <div className="warn" role="alert"><p>活動資料載入失敗。</p><button type="button" className="chip" onClick={data.retry}>重新載入</button></div>}
       {data.state === "ready" && (view === "month" ? <Month key={tab} events={events} now={now} today={today} /> : <>
         <p className="count" role="status">{events.length ? `${events.length} 場活動` : "沒有符合條件的活動"}</p>
+        {!events.length && <div className="next-step"><p>{narrowed ? "可能是篩選太窄，或這類活動還沒公布。" : tab === "past" ? "過去的活動可能沒有收錄。" : "目前沒有收錄到即將舉行的活動。"}</p><p>{narrowed && <button type="button" className="chip" onClick={clear}>清除篩選</button>}<button type="button" className="chip" onClick={() => set({ tab: tab === "past" ? null : "past", month: null, day: null })}>{tab === "past" ? "看即將舉行的活動" : "看過去活動"}</button></p></div>}
         <List key={JSON.stringify(f)} events={events} now={now} today={today} /></>)}
     </div>
   );

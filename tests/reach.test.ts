@@ -16,7 +16,7 @@ import { emptyText, isCut, lastReached, levelOf, levelText } from "../src/lib/co
 import { loadDataset } from "../src/lib/dataset.ts";
 import type { DraftFile } from "../src/lib/draft.ts";
 import { signs, type SignProps } from "../src/lib/map-marks.ts";
-import { readReach } from "../src/lib/reach.ts";
+import { readReach } from "../src/lib/reach-read.ts";
 import { rideOf, rideOfSegment } from "../src/lib/ride.ts";
 import type { Closure } from "../src/lib/schema.ts";
 import { datedWindow, ms, windowText } from "../src/lib/time.ts";

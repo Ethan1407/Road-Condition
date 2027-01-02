@@ -26,7 +26,7 @@ describe("能不能騎的顏色", () => {
   });
   it("管制程度不影響顏色：紗帽路只管一個方向，但不能騎就是紅色", () => { const s = all.find((i) => i.closure.title.startsWith("紗帽路"))!; expect(s.closure.severity).toBe("partial"); expect(rideOf(s)).toBe("closed"); expect(lines([s]).every((f) => f.properties!.ride === "closed")).toBe(true); });
   it("所有已核准的封路：路牌、線和清單文字都來自同一個結論", () => {
-    const word: Record<Ride, RegExp> = { closed: /^不能騎$/, caution: /部分路段(不能騎|只能牽行)|^只能牽行$/, unknown: /公告沒寫|還沒公告/, open: /^可以騎$/ };
+    const word: Record<Ride, RegExp> = { closed: /^不能騎$/, caution: /部分路段(不能騎|只能牽行)|^只能牽行$/, unknown: /公告沒寫|還沒公告|^看路況$/, open: /^可以騎$/ };
     for (const i of all) { const r = rideOf(i), v = verdict(i); expect(v.text, i.closure.id).toMatch(word[r]); for (const f of signs([i])) expect(f.properties!.ride).toBe(r); if (r === "closed") for (const f of lines([i])) expect(f.properties!.ride, i.closure.id).toBe("closed"); if (i.closure.status === "estimated") expect(v.text).not.toContain("公告沒寫"); }
   });
   const lum = (h: string) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)) as [number, number, number]; return 0.2126 * r + 0.7152 * g + 0.0722 * b; }, ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p) as [number, number]; return (x + 0.05) / (y + 0.05); };

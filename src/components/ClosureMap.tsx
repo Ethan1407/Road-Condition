@@ -6,7 +6,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { LIVE_NOTE, verdict, type ActiveClosure } from "../lib/closures.ts";
 import { roadTag } from "../lib/closure-text.ts";
 import { COUNTIES, COUNTY_BOUNDS, type CountyCode } from "../lib/counties.ts";
-import { byCounty, countyTags, ISLANDS, TAG_H, tagWidth, type Tag } from "../lib/county-tags.ts";
+import { byCounty, countyTags, ISLANDS, TAG_SEEN, tagWidth, type Tag } from "../lib/county-tags.ts";
 import type { LiveItem } from "../lib/live-types.ts";
 import { blankImage, blankOffset, gapImage, IMAGE, iconOf, iconOffset, signImage, tagImage, TAG_STRETCH, warnImage } from "../lib/map-draw.ts";
 import labels from "../lib/map-labels.json" with { type: "json" };
@@ -101,7 +101,7 @@ export function ClosureMap({ items: given, live = NO_LIVE, selected = null, onSe
       m.setMissingStyleImageResolver((id) => { if (!m!.hasImage(id)) m!.addImage(id, id.startsWith("sign|") ? signImage(id, currentTheme()) : id.startsWith("gap|") ? gapImage(id) : new ImageData(1, 1), IMAGE); });
       // 縣市標籤：縮放時重新排，放大後等路牌畫好才拿掉
       let frames = 0, step = NaN;
-      const placed = tags.current, gaps = () => void (m!.getSource("gaps") as GeoJSONSource | undefined)?.setData({ type: "FeatureCollection", features: [...placed.values()].filter((p) => p.el.style.visibility !== "hidden").map(({ tag, el }) => ({ type: "Feature", geometry: { type: "Point", coordinates: tag.at }, properties: { image: `gap|${el.offsetWidth || tagWidth(tag.name, tag.n)}|${TAG_H}` } })) });
+      const placed = tags.current, gaps = () => void (m!.getSource("gaps") as GeoJSONSource | undefined)?.setData({ type: "FeatureCollection", features: [...placed.values()].filter((p) => p.el.style.visibility !== "hidden").map(({ tag, el }) => ({ type: "Feature", geometry: { type: "Point", coordinates: tag.at }, properties: { image: `gap|${el.offsetWidth || tagWidth(tag.name, tag.n)}|${TAG_SEEN}` } })) });
       const clear = () => { if (!placed.size) return; for (const { mark } of placed.values()) mark.remove(); placed.clear(); gaps(); };
       const layout = (force = false) => {
         const { counties: on, items: now } = latest.current, z = m!.getZoom(); if (!on) { clear(); step = NaN; return; }

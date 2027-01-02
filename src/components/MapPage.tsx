@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { activeBetween, activeOn, arrange, CATEGORY, isCategory, isRange, RANGES, type ActiveClosure, type Category, type Range } from "../lib/closures.ts";
+import { activeBetween, activeOn, arrange, arrangeSpan, cannotRide, verdict, CATEGORY, isCategory, isRange, RANGES, type ActiveClosure, type Category, type Range } from "../lib/closures.ts";
 import { HISTORY_START, RECORDS_COMPLETE_FROM, SITE_NAME } from "../lib/config.ts";
 import { loadClosures, loadIndex, useLive, useLoad, useNow, useUrl } from "../lib/client.ts";
 import type { FirstItem } from "../lib/closure-text.ts";
@@ -20,6 +20,7 @@ import { addDays, atMinutes, clock, dayRange, isDate, longDate, shortDate, today
 import { RIDE, RIDES } from "../lib/ride.ts";
 import { ClosureItem, Verdict } from "./ClosureItem.tsx";
 import { Sign } from "./Sign.tsx";
+import { FootLinks } from "./Foot.tsx";
 import { LiveRoads, RoadsGone } from "./LiveRoads.tsx";
 import { Logo } from "./Logo.tsx";
 import { PlaceSearch } from "./PlaceSearch.tsx";
@@ -40,14 +41,16 @@ export function MapPage({ first }: { first: FirstItem[] }) {
   // 「今天」只能在使用者的瀏覽器決定，所以先顯示骨架
   return now === null ? <MapSkeleton first={first} /> : <Loaded now={now} today={todayOf(now)} first={first} />;
 }
-const Brand = () => <span className="map-brand"><Logo /><b>{SITE_NAME}</b></span>;
+const Brand = () => <Link href="/" prefetch={false} className="map-brand"><Logo /><b>{SITE_NAME}</b></Link>;
+/** 每次都看得到，但不跳視窗 */
+const Hint = () => <p className="hint"><span>非官方網站，出發前請以公告和現場為準</span><a href="/check">檢查我的 GPX 路線</a></p>;
 /** 骨架和載入後的版面同高，內容才不會跳動 */
 export function MapSkeleton({ first }: { first: FirstItem[] }) {
-  return <div className="map-page" data-snap="half"><div className="controls skeleton"><div className="bar-row"><Brand /><span className="muted">載入中</span></div></div><div className="map-area"><div className="map" /></div><section className="panel"><div className="handle"><i /></div><div className="panel-scroll"><p className="count" role="status">{FIRST_TEXT}</p><p className="level">各縣市的資料完整程度不同</p><div className="live-box skeleton-line"><b>即時狀況</b><span>載入中</span></div><FirstList first={first} /></div></section></div>;
+  return <div className="map-page" data-snap="half"><div className="controls skeleton"><div className="bar-row"><Brand /><span className="muted">載入中</span></div></div><div className="map-area"><div className="map" /></div><section className="panel"><div className="handle"><i /></div><div className="panel-scroll"><p className="count" role="status">{FIRST_TEXT}</p><p className="level">各縣市的資料完整程度不同</p><div className="live-box skeleton-line"><b>即時狀況</b><span>載入中</span></div><Hint /><FirstList first={first} /></div></section></div>;
 }
 const FIRST_TEXT = "近期的封路，正在載入接下來半年的清單";
 function FirstList({ first }: { first: FirstItem[] }) {
-  return <ul className="items">{first.map((i) => <li key={i.id} className="item"><h2><span className="t"><Verdict ride={i.ride} text={i.verdict.text} /><span className="name">{i.title}</span></span></h2><p className="when">{i.when}</p><p className="where">{i.where}</p><span className="status">{i.status}</span></li>)}</ul>;
+  return <><h2 className="span-head">今天和未來 7 天</h2><ul className="items">{first.map((i) => <li key={i.id} className="item"><h2><span className="t"><Verdict ride={i.ride} text={i.verdict.text} /><span className="name">{i.title}</span></span></h2><p className="when">{i.when}</p><div className="sub"><p className="where">{i.where}</p><span className="status">{i.status}</span></div></li>)}</ul></>;
 }
 
 function Loaded({ now, today, first }: { now: number; today: string; first: FirstItem[] }) {
@@ -63,6 +66,7 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
   const county: CountyCode | null = isCounty(cRaw) ? cRaw : cRaw === null && !linked && isCounty(remembered) ? remembered : null;
   const regions = county ? [regionOf(county)] : REGION_NAMES, area = county ? COUNTY_BOUNDS[county] : ALL;
   const from = isToday ? now : dayRange(date)[0], end = until ?? date, where = county ?? "all", data = useLoad(`${date.slice(0, 7)}~${end.slice(0, 7)}@${regions.join()}`, () => loadClosures(date.slice(0, 7), end.slice(0, 7), regions)), index = useLoad("index", loadIndex);
+  const [mapOn, setMapOn] = useState(false); if (!mapOn && data.state !== "loading") setMapOn(true);
   const [wide] = useState(() => !narrow());
   const [open, setOpen] = useState(false), [more, setMore] = useState<"date" | null>(null), [snap, setSnap] = useState<Snap>("half"), [place, setPlace] = useState<{ name: string; at: [number, number]; zoom: number } | null>(null), [locating, setLocating] = useState(""), center = useRef<(() => [number, number] | undefined) | null>(null);
   const goTo = (p: Place) => setPlace({ name: p.name, at: p.at, zoom: PLACE_ZOOM[p.kind] ?? 16 });
@@ -75,7 +79,8 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
   // 省道即時封閉和其他封路放在同一份清單，數字、地圖和縣市標籤才會一致。只在從今天開始的日期出現；讀不到封路資料時仍然列出
   const live = useLive(isToday, now), onRoads = live?.roads.state === "ok" ? liveOn(live.roads.items, date, null, now) : [];
   const ours = mergeLive(data.state === "ready" ? data.data : [], onRoads, now).filter((c) => !county || c.city.includes(county) || (c.verification === "live" && !c.city.length));
-  const items = until ? activeBetween(ours, from, until, cats) : activeOn(ours, date, minute, cats), { main, long } = arrange(items, isToday && !until ? (minute === null ? now : atMinutes(date, minute)) : null);
+  const items = until ? activeBetween(ours, from, until, cats) : activeOn(ours, date, minute, cats), spans = until ? arrangeSpan(items, from) : null, day = spans ? null : arrange(items, isToday ? (minute === null ? now : atMinutes(date, minute)) : null);
+  const long = spans?.long ?? day!.long, main = day?.main ?? [...spans!.soon, ...spans!.rest], split = isToday && spans && spans.soon.length + spans.rest.length > 0 ? spans : null, longShut = long.filter((i) => cannotRide(verdict(i).kind)).length;
   // 所選日期之後才開始的封路：點開才載入後面的月份，已經列在上面的不重複
   const span = `${date}~${end}@${where}`, [openSpan, setOpenSpan] = useState(""), showLater = openSpan === span, afterEnd = dayRange(end)[1];
   const lastMonth = index.state === "ready" ? (index.data.lastMonth ?? end.slice(0, 7)) : end.slice(0, 7);
@@ -120,6 +125,8 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
   return (
     <div className="map-page" data-snap={snap}>
       <h1 className="sr">{SITE_NAME}封路地圖</h1>
+      {/* 地圖上的標籤很多，用鍵盤的人可以直接到清單 */}
+      <a className="skip" href="#list" onClick={(e) => { e.preventDefault(); document.getElementById("list")?.focus(); }}>跳過地圖，到封路清單</a>
       <section className="controls" aria-label="日期、縣市和種類" data-open={open || undefined}>
         <div className="bar-row"><Brand /><button type="button" className="chip summary-toggle" aria-expanded={open} onClick={() => setOpen(!open)}><span>{dayText}・{placeText}{cats.length > 0 && `・${cats.length} 種`}</span></button></div>
         <div className="day-row"><strong className="day-now" aria-live="polite">{dayText}</strong>{filtered && <button type="button" className="clear-all" onClick={clearAll}>清除篩選</button>}</div>
@@ -141,7 +148,8 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
         {past && <p className="history"><b>歷史資料</b>　可能不完整</p>}
       </section>
       <div className="map-area">
-        <ClosureMap items={shown} live={alerts} selected={selected} onSelect={select} focus={selected} area={area} pad={pad} place={place} centerRef={center} label="封路地圖" counties={!county} day={until ? null : date} now={now} />
+        {/* 清單先出現，才下載地圖程式，慢的網路才不會互搶 */}
+        {!mapOn ? <div className="map"><p className="map-problem">地圖載入中</p></div> : <ClosureMap items={shown} live={alerts} selected={selected} onSelect={select} focus={selected} area={area} pad={pad} place={place} centerRef={center} label="封路地圖" counties={!county} day={until ? null : date} now={now} />}
         <PlaceSearch county={county} near={() => center.current?.()} onPick={goTo} onClear={() => setPlace(null)} />
         <button type="button" className="locate" aria-label="我的位置" title="我的位置（只在你的瀏覽器使用）" onClick={locate}><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="12" r="2" fill="currentColor" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" strokeWidth="2" /></svg></button>
         {locating && <p className="map-note" role="status">{locating}</p>}
@@ -152,7 +160,7 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
           {alerts.length > 0 && <li><span className="key"><i className="warn-sign" aria-hidden="true">▲</i></span>坍方通報，大約位置</li>}</ul></details>
         {!until && slider("on-map")}
       </div>
-      <section className="panel" aria-label="封路清單">
+      <section className="panel" id="list" tabIndex={-1} aria-label="封路清單">
         <SheetHandle snap={snap} setSnap={setSnap} />
         <div className="panel-scroll" ref={list}>
           <Stale now={now} />
@@ -161,14 +169,20 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
           {data.state === "error" && <div className="warn" role="alert"><p>封路資料載入失敗，目前無法判斷有沒有封路。</p><button type="button" className="chip" onClick={data.retry}>重新載入</button></div>}
           {data.state === "ready" && <p className="count" role="status">{items.length ? `${spanText || (isToday ? "今天" : shortDate(date))}${placeText}查到 ${items.length} 項封路${until || minute === null ? "" : `（${clock(minute)}）`}` : cats.length || (!until && minute !== null) ? "這個篩選條件下沒有查到封路" : noRecord ? (until ? "沒有這段期間的紀錄" : "沒有這天的紀錄") : `${spanText || (isToday ? "今天" : shortDate(date))}${placeText}沒有查到已公告的封路`}</p>}
           {county ? <p className="level"><b>{LEVEL_NAME[levelOf(county, reach)]}</b>{levelText(county, reach)}{data.state === "ready" && !items.length && !noRecord && <span>{emptyText(county, reach)}</span>}</p>
-            : <p className="level">{data.state === "ready" && !items.length && !noRecord && <span>沒有查到不代表沒有封路。</span>}各縣市的資料完整程度不同，<Link href="/about#coverage" prefetch={false}>看各縣市等級</Link></p>}
+            : <p className="level">{data.state === "ready" && !items.length && !noRecord && <span>沒有查到不代表沒有封路。</span>}各縣市的資料完整程度不同，<Link href="/about#coverage" prefetch={false}>看各縣市收錄情況</Link></p>}
           {isToday && (roads || cats.includes("floodgate")) && <LiveRoads compact now={now} live={live} listed={liveCount} items={alerts} day={date} selected={selected} onSelect={select} roads={roads} gates={!cats.length || cats.includes("floodgate")} />}
+          <Hint />
           {/* 等級和即時狀況的位置載入前後都一樣，畫面才不會跳 */}
           {data.state === "loading" && params.size === 0 && !county && <FirstList first={first} />}
           {data.state === "error" && main.length > 0 && <ul className="items">{main.map((i) => card(i, until ? null : date))}</ul>}
           {data.state === "ready" && <>
-            <ul className="items">{main.map((i) => card(i, until ? null : date))}</ul>
-            {long.length > 0 && <details className="group" open={long.some((i) => i.closure.id === selected) || undefined}><summary>長期施工和常態管制 {long.length} 項</summary><ul className="items">{long.map((i) => card(i, until ? null : date))}</ul></details>}
+            {split ? <>
+              <h2 className="span-head">今天和未來 7 天<small>{split.soon.length ? `${split.soon.length} 項` : "沒有查到已公告的封路"}</small></h2>
+              <ul className="items">{split.soon.map((i) => card(i, null))}</ul>
+              {split.rest.length > 0 && <><h2 className="span-head">之後<small>{split.rest.length} 項</small></h2><ul className="items">{split.rest.map((i) => card(i, null))}</ul></>}
+            </> : <ul className="items">{main.map((i) => card(i, until ? null : date))}</ul>}
+            {!items.length && <NextStep filtered={cats.length > 0 || (!until && minute !== null)} old={noRecord} county={!!county} clear={clearAll} />}
+            {long.length > 0 && <details className="group" open={long.some((i) => i.closure.id === selected) || undefined}><summary>長期施工和常態管制 {long.length} 項{longShut > 0 && `，其中 ${longShut} 項不能騎`}</summary><ul className="items">{long.map((i) => card(i, until ? null : date))}</ul></details>}
             {hasLater && <button type="button" className="later" aria-expanded={showLater} onClick={() => setOpenSpan(showLater ? "" : span)}>{showLater ? "收起未來封路路段" : "查看未來封路路段"}</button>}
             {showLater && <section aria-label="未來封路路段">
               {future.state === "loading" && <p role="status">載入未來的封路</p>}
@@ -176,13 +190,17 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
               {future.state === "ready" && <><p className="count">{shortDate(end)} 之後查到 {later.length} 項封路</p><ul className="items">{later.map((i) => card(i, null))}</ul></>}
             </section>}
           </>}
-          <div className="foot"><Updated updatedAt={index.state === "ready" ? index.data.updatedAt : null} /></div>
+          <div className="foot"><Updated updatedAt={index.state === "ready" ? index.data.updatedAt : null} /><FootLinks /></div>
         </div>
       </section>
     </div>
   );
 }
 
+/** 沒有結果時說明原因和下一步 */
+const NextStep = ({ filtered, old, county, clear }: { filtered: boolean; old: boolean; county: boolean; clear: () => void }) => <div className="next-step">
+  <p>{filtered ? "可能是種類或時間選得太窄。" : old ? "那時候還沒有開始收集，所以沒有資料。" : "可能真的沒有，也可能還沒公告或沒有收錄到。"}</p>
+  <p>{(filtered || old || county) && <button type="button" className="chip" onClick={clear}>{filtered ? "清除篩選" : "看全台接下來半年"}</button>}{!old && <a href="https://168.thb.gov.tw/" target="_blank" rel="noopener noreferrer">查公路局路況</a>}</p></div>;
 /** 手機底部抽屜的把手：只有把手接收拖曳，不會和地圖或清單的手勢互搶 */
 function SheetHandle({ snap, setSnap }: { snap: Snap; setSnap: (s: Snap) => void }) {
   const start = useRef<number | null>(null), moved = useRef(false), i = SNAPS.indexOf(snap);

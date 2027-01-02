@@ -1,0 +1,32 @@
+name: 每週連結檢查
+on:
+  schedule:
+    - cron: "43 19 * * 2" # 臺灣時間週三 03:43
+  workflow_dispatch:
+
+permissions:
+  contents: write # 只用來提交 data/status
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  links:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+      # 失效的連結只列出來給人看，不算失敗
+      - name: 檢查連結
+        continue-on-error: true
+        run: node scripts/check-links.ts
+      - name: 檢查變動範圍和個人資料
+        run: node scripts/collect-guard.ts
+      - name: 提交結果
+        run: bash scripts/collect-commit.sh "每週連結檢查"

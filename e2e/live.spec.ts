@@ -35,7 +35,7 @@ test("路線檢查：沒有經過翠峰也會遇到；隔天早上也算", async
 });
 test("路線檢查：有即時封閉時只比對一次，不會一直重算", async ({ page }) => { await page.addInitScript(() => { const post = Worker.prototype.postMessage; Object.assign(window, { asked: 0 }); Worker.prototype.postMessage = function (this: Worker, ...a: unknown[]) { if ((a[0] as { type?: string })?.type === "check") (window as unknown as { asked: number }).asked++; return (post as (...x: unknown[]) => void).apply(this, a); } as never; }); await ride(page, line(24, 28), "2027-01-01", "21:00"); await page.waitForTimeout(1500); expect(await page.evaluate(() => (window as unknown as { asked: number }).asked)).toBeLessThanOrEqual(3); });
 test("路線檢查：換算不出路段時一定提醒；省道讀不到時也提醒", async ({ page }) => {
-  await live(page, { ...OK, items: [{ ...ITEM, lines: undefined, road: [line(0, 41)] }] }); await ride(page, line(34, 40), "2027-01-01", "21:00"); await expect(page.locator(".outcome .warn")).toContainText("這條路有即時封閉，無法確認是否在你的路段"); await expect(page.locator(".none")).not.toHaveText("目前沒有查到已公告的封路");
+  await live(page, { ...OK, items: [{ ...ITEM, lines: undefined, road: [line(0, 41)] }] }); await ride(page, line(34, 40), "2027-01-01", "21:00"); await expect(page.locator(".outcome .warn")).toContainText("這條路有即時封閉，無法確認是否在你的路段"); await expect(page.locator(".none", { hasText: "目前沒有查到已公告的封路" })).toHaveCount(0);
   await live(page, GONE); await ride(page, line(34, 40), "2027-01-01", "21:00"); await expect(page.locator(".outcome .warn")).toContainText("省道即時封閉目前無法取得"); await expect(page.locator(".outcome .warn a")).toHaveAttribute("href", /168\.thb\.gov\.tw/);
 });
 test("省道即時資料讀不到：清單最上面提醒", async ({ page }) => { await live(page, GONE); await page.goto("/"); const w = page.locator(".panel-scroll > .warn").first(); await expect(w).toContainText("省道即時封閉目前無法取得"); await expect(w.getByRole("link")).toHaveAttribute("href", /168\.thb\.gov\.tw/); expect(await w.evaluate((e) => !!(e.compareDocumentPosition(document.querySelector(".count")!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true); });
@@ -44,7 +44,7 @@ test("公告很久沒檢查：48 小時提醒、7 天警告", async ({ page }) =
   await checked(page, "2027-01-01T05:20:00+08:00"); await page.reload(); await expect(count(page)).toContainText("查到"); await expect(page.locator(".panel-scroll > .warn")).toHaveCount(0);
 });
 test("資料檔 404 或部分月份失敗：寫無法判斷，不寫沒有封路；即時封閉仍然列出", async ({ page }) => {
-  for (const bad of ["**/data/index.json", "**/data/closures/north/2027-02.json"]) { await page.route(bad, (r) => r.fulfill({ status: 404, body: "" })); await page.goto("/"); await expect(page.getByRole("alert").filter({ hasText: "無法判斷有沒有封路" })).toBeVisible(); await expect(page.locator(".panel")).not.toContainText("沒有查到已公告的封路"); await expect(page.locator("#c-live-24231")).toBeVisible(); await page.unroute(bad); }
+  for (const bad of ["**/data/index.json", /\/data\/closures\/(soon|north\/2027-02)\.json$/]) { await page.route(bad, (r) => r.fulfill({ status: 404, body: "" })); await page.goto("/"); await expect(page.getByRole("alert").filter({ hasText: "無法判斷有沒有封路" })).toBeVisible(); await expect(page.locator(".panel")).not.toContainText("沒有查到已公告的封路"); await expect(page.locator("#c-live-24231")).toBeVisible(); await page.unroute(bad); }
 });
 
 const TILES = "https://tiles.openfreemap.org/**";

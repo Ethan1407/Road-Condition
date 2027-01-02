@@ -1,2 +1,7 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-export default function NotFound() { return <div className="page"><h1>找不到這個頁面</h1><p>活動可能已移除，或網址有誤。</p><p><Link href="/events">看活動列表</Link>　<Link href="/">看封路地圖</Link></p></div>; }
+export const metadata: Metadata = { title: "找不到這個頁面", robots: { index: false } };
+export default function NotFound() {
+  return <div className="page"><h1>找不到這個頁面</h1><p>網址可能打錯了，或這個頁面已經移走。可以從這裡繼續：</p>
+    <ul className="ways"><li><Link href="/">看封路地圖</Link><small>查某一天哪裡封路</small></li><li><Link href="/events">看活動行事曆</Link><small>自行車、路跑、鐵人賽事</small></li><li><a href="/check">檢查我的路線</a><small>上傳 GPX，看會不會遇到封路</small></li></ul></div>;
+}

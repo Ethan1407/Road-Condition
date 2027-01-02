@@ -87,6 +87,7 @@ describe("即時封閉放進主要清單", () => {
     expect(ids([closure({ id: "same", windows: day, segments: [seg(17, 33)], bicycleAccess: "closed" })])).toEqual(["same"]); // 已審核的涵蓋整段，又寫了自行車
     expect(ids([closure({ id: "small", windows: day, segments: [seg(20, 22)] })])).toEqual(["live-1"]); // 已審核的只有一小段，又沒有寫自行車
     expect(ids([closure({ id: "small", windows: day, segments: [seg(20, 22)], bicycleAccess: "closed" })]).sort()).toEqual(["live-1", "small"]); // 寫了不能騎的不能藏起來
+    expect(ids([closure({ id: "snow", segments: [seg(17, 33)], windows: day, conditional: "路面結冰或積雪時" })]).sort()).toEqual(["live-1", "snow"]); // 看路況才封的，不能蓋掉真的在封的
     expect(ids([closure({ id: "other", windows: day })]).sort()).toEqual(["live-1", "other"]);
     expect(ids([closure({ id: "later", segments: [seg(17, 33)], windows: [{ start: "2027-02-01T17:00:00+08:00", end: "2027-02-02T10:00:00+08:00" }] })]).sort()).toEqual(["later", "live-1"]);
   });

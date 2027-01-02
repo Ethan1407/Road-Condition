@@ -37,8 +37,8 @@ function Item({ i, open, onSelect }: { i: LiveItem; open: boolean; onSelect: Pro
     <li className="item" id={`c-${i.id}`} data-open={open || undefined}>
       <h3><button type="button" aria-expanded={open} onClick={() => onSelect(open ? null : i.id)}>{i.title}</button></h3>
       <p className="when">{i.end ? datedWindow({ start: i.start, end: i.end }) : `${shortDate(isoDate(i.start))} ${i.start.slice(11, 16)} 起`}{i.kind && `　${i.kind}`}</p>
-      {open && <div className="detail"><dl><dt>通報</dt><dd>{i.area || "來源沒有寫"}</dd><dt>內容</dt><dd>{i.reason || "來源沒有寫"}</dd><dt>時間</dt><dd>{i.end ? "可能延長或提前開放" : "來源沒有寫結束時間，現在可能已經排除"}</dd><dt>自行車</dt><dd>來源沒有說明能否通行</dd><dt>位置</dt><dd>{i.point ? "地圖上只標代表點，實際範圍以公里數為準" : "沒有座標，地圖上沒有標示"}</dd></dl>
-        <p className="links"><a href={src.site} target="_blank" rel="noopener noreferrer">來源：{src.name}</a></p><p className="muted">最後更新：{longDate(isoDate(i.updatedAt))} {i.updatedAt.slice(11, 16)}</p></div>}
+      {open && <div className="detail"><dl><dt>通報</dt><dd>{i.area || "通報沒有寫"}</dd><dt>內容</dt><dd>{i.reason || "通報沒有寫"}</dd><dt>時間</dt><dd>{i.end ? "可能延長或提前開放" : "通報沒有寫結束時間，現在可能已經排除"}</dd><dt>自行車</dt><dd>通報沒有寫能不能騎</dd><dt>位置</dt><dd>{i.point ? "地圖上只標大約位置，實際範圍以公里數為準" : "沒有座標，地圖上沒有標示"}</dd></dl>
+        <p className="links"><a href={src.site} target="_blank" rel="noopener noreferrer">看原始資料：{src.name}</a></p><p className="muted">最後更新：{longDate(isoDate(i.updatedAt))} {i.updatedAt.slice(11, 16)}</p></div>}
     </li>
   );
 }

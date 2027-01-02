@@ -35,7 +35,7 @@ export function mergeLive(closures: Closure[], items: LiveItem[], now: number): 
     const w = l.windows[0]!, mine = linesOf(l.segments[0]!); if (l.segments[0]!.extent !== "exact") continue;
     const box = mine.flat().reduce((b, p) => [Math.min(b[0]!, p[0]), Math.min(b[1]!, p[1]), Math.max(b[2]!, p[0]), Math.max(b[3]!, p[1])], [180, 90, -180, -90]), inBox = (p: LngLat) => p[0] > box[0]! - 0.001 && p[0] < box[2]! + 0.001 && p[1] > box[1]! - 0.001 && p[1] < box[3]! + 0.001;
     for (const c of closures) {
-      if (c.status === "cancelled" || gone.has(c.id)) continue; const near = c.segments.filter((s) => !s.geometry.type.endsWith("Polygon") && linesOf(s).some((x) => x.some(inBox))); if (!near.length) continue;
+      if (c.status === "cancelled" || c.conditional || gone.has(c.id)) continue; const near = c.segments.filter((s) => !s.geometry.type.endsWith("Polygon") && linesOf(s).some((x) => x.some(inBox))); if (!near.length) continue;
       const from = Math.max(now, ms(w.start)), times = near.map((s) => [day, addDays(day, 1), addDays(day, 2)].flatMap((d) => windowsOn(c, s, d)));
       const whole = near.filter((s, i) => times[i]!.some((x) => ms(x.start) <= from && ms(x.end) >= ms(w.end)) && (s.severity ?? c.severity) === "full");
       if (whole.length && share(mine, whole.flatMap(linesOf)) >= 0.9) { gone.add(l.id); break; }
