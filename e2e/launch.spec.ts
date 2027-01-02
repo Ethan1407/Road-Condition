@@ -87,6 +87,7 @@ test("頁首的程式真的有執行：深淺色和先抓資料", async ({ page 
 });
 test("只用鍵盤：能跳過地圖、打開一筆封路，焦點一直看得見", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 }); await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/"); await expect(page.locator(".county-tag:visible").first()).toBeVisible();
+  for (const s of await page.locator(".skip").all()) expect(await s.evaluate((e) => getComputedStyle(e).clipPath)).toBe("inset(50%)"); expect(await page.evaluate(() => { const r = document.querySelector(".brand")!.getBoundingClientRect(); return !!document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest(".brand"); })).toBe(true); // 平常看不到，也不能蓋住網站名稱
   const at = () => page.evaluate(() => { const e = document.activeElement!, s = getComputedStyle(e); return { text: (e.getAttribute("aria-label") ?? e.textContent ?? "").trim(), ring: s.outlineStyle !== "none" && parseFloat(s.outlineWidth) >= 2 }; });
   const seen: string[] = []; for (let i = 0; i < 34; i++) { await page.keyboard.press("Tab"); const a = await at(); expect(a.ring, a.text).toBe(true); seen.push(a.text); } expect(seen.join("、")).toContain("地圖資料來源"); expect(seen.join("、")).not.toMatch(/Toggle|Zoom/);
   const skip = page.getByRole("link", { name: "跳過地圖，到封路清單" }); await skip.focus(); await page.keyboard.press("Enter"); await expect(page.locator("#list")).toBeFocused(); await page.keyboard.press("Tab"); expect(await page.evaluate(() => !!document.activeElement!.closest("#list"))).toBe(true);
@@ -100,4 +101,20 @@ test("重複瀏覽不會一直詢問伺服器：資料 5 分鐘、圖示 1 天�
   const age = async (u: string) => (await request.get(u)).headers()["cache-control"]; expect(await age("/data/index.json")).toBe("public, max-age=300"); expect(await age("/data/closures/soon.json")).toBe("public, max-age=300"); expect(await age("/icon.svg")).toBe("public, max-age=86400");
   const all: string[] = []; page.on("request", (r) => all.push(new URL(r.url()).pathname + new URL(r.url()).search)); await page.goto("/"); await expect(page.locator(".county-tag:visible").first()).toBeVisible(); const w = all.find((u) => u.includes("maplibre-gl-worker"))!; expect(w).toMatch(/^\/maplibre\/\d+\.\d+\.\d+\/maplibre-gl-worker\.mjs$/); expect(await age(w)).toContain("immutable");
   all.length = 0; await page.goto("/events"); await page.waitForTimeout(1500); expect(all.filter((u) => u.includes("_rsc"))).toEqual([]);
+});
+test("選明天：不把即時封閉算進清單，但公告到明天還沒解除的要提醒", async ({ page }) => {
+  const item = (id: string, end: string | null) => ({ id, title: `台14甲線 ${id}`, area: "南投縣 仁愛鄉", county: "nantou", reason: "預警性封閉", kind: "預警性封閉", start: "2026-12-27T17:00:00+08:00", end, updatedAt: "2026-12-27T09:40:00+08:00", point: [121.28, 24.14] });
+  await page.route("**/api/live", (r) => r.fulfill({ json: { roads: { state: "ok", dataAt: "2026-12-27T09:52:00+08:00", items: [item("live-1", "2026-12-28T11:00:00+08:00"), item("live-2", "2026-12-27T23:00:00+08:00"), item("live-3", null)] }, radio: { state: "unavailable" } } }));
+  await page.goto("/?date=2026-12-28&city=nantou"); const w = page.locator(".warn", { hasText: "公告到這一天還沒解除" }); await expect(w).toContainText("台14甲線 live-1（到 12/28 11:00）"); await expect(w).not.toContainText("live-2"); await expect(w).not.toContainText("live-3"); await expect(page.locator("#c-live-1")).toHaveCount(0);
+  await w.getByRole("button", { name: "看今天的封路" }).click(); await expect(page.locator("#c-live-1")).toBeVisible(); await expect(w).toHaveCount(0);
+  await page.goto("/?date=2026-12-29&city=nantou"); await expect(page.locator(".count")).toBeVisible(); await expect(w).toHaveCount(0); await page.goto("/?date=2026-12-28&city=taipei"); await expect(page.locator(".count")).toBeVisible(); await expect(w).toHaveCount(0);
+});
+test("全部同時失敗：不說沒有封路，也不讓人以為可以騎", async ({ page }) => {
+  await page.route("**/data/**", (r) => r.abort()); await page.route("**/api/**", (r) => r.fulfill({ status: 500, body: "" })); await page.route("https://**", (r) => r.abort());
+  for (const u of ["/", "/?date=2026-12-28", "/events", "/check"]) { await page.goto(u); await page.waitForTimeout(1500); const t = await page.locator("body").innerText(); expect(t, u).not.toMatch(/沒有查到已公告|查到 0|可以放心|都沒有封路/); if (u === "/events") await expect(page.getByText(/\d+ 場活動/)).toBeVisible(); /* 活動清單建置時就在頁面裡 */ else if (u !== "/check") await expect(page.getByRole("alert").filter({ hasText: /失敗|無法/ }).first(), u).toBeVisible(); }
+  await page.goto("/"); await expect(page.getByText("無法判斷有沒有封路")).toBeVisible(); await expect(page.getByText("省道即時封閉目前無法取得")).toBeVisible();
+});
+test("直接打開即時封閉的連結：即時資料晚到也會捲到那一筆", async ({ page }) => {
+  await page.route("**/api/live", async (r) => { await new Promise((d) => setTimeout(d, 2500)); await r.fulfill({ json: { roads: { state: "ok", dataAt: "2026-12-27T09:52:00+08:00", items: [{ id: "live-1", title: "台14甲線 測試", area: "南投縣 仁愛鄉", county: "nantou", reason: "預警性封閉", kind: "預警性封閉", start: "2026-12-27T17:00:00+08:00", end: "2026-12-28T11:00:00+08:00", updatedAt: "2026-12-27T09:40:00+08:00", point: [121.28, 24.14] }] }, radio: { state: "unavailable" } } }); });
+  await page.setViewportSize({ width: 390, height: 844 }); await page.goto("/?date=2026-12-27&id=live-1"); const row = page.locator("#c-live-1"); await expect(row).toHaveAttribute("data-open", "true"); await expect(row.locator("h2")).toBeInViewport();
 });

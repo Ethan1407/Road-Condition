@@ -1,57 +1,44 @@
 # 避封港
 
-查全台某一天的封路，以及自行車、路跑、鐵人賽事。免費、非營利、不用登入。網址：https://road-condition.vercel.app
+騎車出門前，先看哪裡封路。
 
-各縣市的資料多寡不同，分成「每天檢查」「部分收集」「基本」三級，網站會寫出你選的縣市是哪一級。沒有查到封路不代表一定沒有，請以主管機關公告和現場指揮為準。
+**網站：https://road-condition.vercel.app**（免費、不用登入、沒有廣告）
 
-測試結果和部署步驟見 `docs/launch.md`，審核說明見 `docs/review.md`，資料來源見 `docs/sources.md`，做過的決定見 `docs/decisions.md`。
+- **封路地圖**：選日期和縣市，看哪裡因賽事、活動、施工、河濱管制或山區道路封閉，以及自行車能不能過。首頁先列接下來半年。
+- **路線檢查**：放進 GPX 檔，看會在第幾公里、幾點遇到封路，也可以比較哪個時間出發影響最少。**檔案只在你的瀏覽器裡處理，不會上傳。**
+- **活動行事曆**：全台自行車、路跑、鐵人賽事的日期、報名和封路狀態。
 
-## 在自己的電腦上看
+## 使用前請知道
 
-需要 Node.js 24。在這個資料夾開終端機：
+- 這不是政府網站。資料可能有誤或延遲，請以主管機關公告和現場指揮為準。
+- **沒有查到封路，不代表一定沒有。** 各縣市收錄的程度不同，網站的「關於」頁會寫明。
+- 每筆資料都附原始公告的連結，並標出是政府已公告、主辦單位公布，還是推測。
+
+## 回報錯誤
+
+網站上每筆封路和活動都有「回報」。也可以直接[開一個 Issue](https://github.com/Ethan1407/Road-Condition/issues/new?template=report.yml)。請不要寫電話等個人資料。
+
+發現資安問題請看 [SECURITY.md](SECURITY.md)，不要公開貼出來。
+
+## 授權
+
+- **資料**：各來源的授權不同，見 [DATA-LICENSE.md](DATA-LICENSE.md) 和網站的[授權頁](https://road-condition.vercel.app/licenses)。道路資料 © OpenStreetMap 貢獻者（ODbL），底圖由 OpenFreeMap 提供。
+- **程式碼**：還沒有選定授權。在選定之前保留所有權利，要使用請先詢問。
+
+---
+
+## 給開發者
+
+需要 Node.js 24。
 
     npm install
-    npm run dev
+    npm run dev              # http://localhost:3000，包含還沒審核的草稿
 
-然後用瀏覽器打開 http://localhost:3000 。按 Ctrl+C 停止。
-`npm run dev` 會包含尚未審核的草稿，頁面上方有黃色提示。
+用 Next.js、TypeScript 和 MapLibre。資料是 `data/` 裡的 JSON 檔，建置時檢查格式並產生網站讀取的檔案，沒有資料庫。
 
-## 路線檢查
+    政府和主辦單位的公告 → 每天自動收集 → data/drafts/（草稿）→ 人工審核 → data/closures/、data/events/ → 網站
 
-打開 http://localhost:3000/check ，選 GPX 檔、日期、出發時間和均速。GPX 只在瀏覽器裡處理。也可以比較一段期間裡哪個出發時間遇到的封路最少。
-沒有現成的檔案時，可以用 `tests/fixtures/` 裡的測試路線。判斷門檻集中在 `src/lib/check-config.ts`。
-
-## 即時狀況
-
-看「今天」時，網站伺服器會查省道封閉示警和警廣通報，結果共用 5 分鐘。抓不到時顯示「目前無法取得」。河濱水門沒有可用的即時資料。
-
-警廣常常不接受國外連線，所以可以由台灣的電腦轉送（警廣每週一次，GitHub 連不上的縣市公告每天一次）：執行 `npm run live:install` 安裝排程，`npm run live:status` 看有沒有成功，`npm run live:uninstall` 移除。說明見 `docs/live-radio.md`。
-
-## 收集資料
-
-    npm run collect:events     # 全台賽事
-    npm run collect:closures   # 各縣市機關公告
-    npm run collect:missing    # 重查缺資料的活動
-    npm run completeness       # 列出活動還缺哪些資料
-    npm run update             # 取得 GitHub 最新草稿，再抓警廣路況
-
-**審核前先執行 `npm run update`。** 警廣的施工資料和部分機關從 GitHub 連不上，只能在自己的電腦上抓；超過 2 天沒抓，審核頁會提醒。
-
-GitHub 每天早上 5 點多也會自動執行一次（`.github/workflows/collect.yml`），新草稿會直接提交到 `main`。要手動執行，到 GitHub 的 Actions 頁面，選「每天收集資料」，按 Run workflow。
-
-只會新增或更新 `data/drafts/` 和 `data/status/`，不會改已核准的資料。
-
-## 審核資料
-
-用 `npm run dev` 後打開 http://localhost:3000/review ，分「封路」和「活動」兩區；活動可以整批核准。活動區的「缺資料的活動」可以貼上簡章文字，找出時間和距離後補進空白欄位；貼上的原文不會存檔。也可以用指令：
-
-草稿在 `data/drafts/`。確認路線和時間都對之後：
-
-    npm run approve -- 2026-12-31-taipei-new-year
-
-草稿會移到 `data/closures/` 或 `data/events/`，並記下審核時間。可以一次給多個 id。封路和活動分開審核。
-
-## 檢查
+### 檢查
 
     npm run typecheck
     npm run lint
@@ -59,7 +46,28 @@ GitHub 每天早上 5 點多也會自動執行一次（`.github/workflows/collec
     npm run build            # 正式建置，不含草稿；瀏覽器測試用的就是它
     npm run e2e              # 使用電腦上的 Microsoft Edge
     npm run e2e:review       # 審核頁
+    npm run check:site       # 檢查正式網站
 
-## 授權標示
+### 收集和審核
 
-道路線形與底圖資料 © OpenStreetMap 貢獻者（ODbL）。底圖由 OpenFreeMap 提供。政府資料依政府資料開放授權條款第 1 版標示，完整清單在網站的「關於」頁。
+    npm run update             # 取得 GitHub 最新草稿，再抓警廣路況；審核前先執行
+    npm run collect:events     # 全台賽事
+    npm run collect:closures   # 各縣市機關公告
+    npm run collect:missing    # 重查缺資料的活動
+    npm run completeness       # 活動還缺哪些資料
+    npm run links              # 檢查來源連結是否失效
+
+審核在 http://localhost:3000/review ，只有本機有，正式網站沒有這個頁面。自動收集只會新增草稿和狀態，不會改已核准的資料。
+
+### 文件
+
+| 文件 | 內容 |
+|---|---|
+| [docs/operations.md](docs/operations.md) | 平常要做的事、出問題怎麼處理、還原、設定聯絡方式 |
+| [docs/review.md](docs/review.md) | 審核、更正和移除 |
+| [docs/live-radio.md](docs/live-radio.md) | 由台灣的電腦轉送警廣和部分縣市公告 |
+| [docs/sources.md](docs/sources.md) | 每個資料來源和使用條款 |
+| [docs/launch.md](docs/launch.md) | 測試結果、用量估算、部署步驟 |
+| [docs/decisions.md](docs/decisions.md) | 做過的決定和原因 |
+| [docs/progress.md](docs/progress.md) | 目前進度 |
+| `docs/archive/` | 舊規格和早期試作，程式沒有用到 |

@@ -16,7 +16,7 @@ import type { Closure } from "../lib/schema.ts";
 import { mergeLive } from "../lib/live-closure.ts";
 import { liveOn } from "../lib/live-types.ts";
 import { saved } from "../lib/saved.ts";
-import { addDays, atMinutes, clock, dayRange, isDate, longDate, shortDate, today as todayOf, weekdayName } from "../lib/time.ts";
+import { isoDate, addDays, atMinutes, clock, dayRange, isDate, longDate, shortDate, today as todayOf, weekdayName } from "../lib/time.ts";
 import { RIDE, RIDES } from "../lib/ride.ts";
 import { ClosureItem, Verdict } from "./ClosureItem.tsx";
 import { Sign } from "./Sign.tsx";
@@ -77,7 +77,9 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
   };
 
   // 省道即時封閉和其他封路放在同一份清單，數字、地圖和縣市標籤才會一致。只在從今天開始的日期出現；讀不到封路資料時仍然列出
-  const live = useLive(isToday, now), onRoads = live?.roads.state === "ok" ? liveOn(live.roads.items, date, null, now) : [];
+  const live = useLive(date >= today, now), liveRoads = live?.roads.state === "ok" ? live.roads.items : [], onRoads = isToday ? liveOn(liveRoads, date, null, now) : [];
+  // 之後的日期不列即時封閉，但公告寫明到那天還沒解除的要提醒
+  const until0 = (i: (typeof liveRoads)[number]) => i.end !== null && Date.parse(i.end) > dayRange(date)[0], still = date > today ? mergeLive([], liveRoads.filter(until0), now).filter((c) => !county || c.city.includes(county) || !c.city.length) : [];
   const ours = mergeLive(data.state === "ready" ? data.data : [], onRoads, now).filter((c) => !county || c.city.includes(county) || (c.verification === "live" && !c.city.length));
   const items = until ? activeBetween(ours, from, until, cats) : activeOn(ours, date, minute, cats), spans = until ? arrangeSpan(items, from) : null, day = spans ? null : arrange(items, isToday ? (minute === null ? now : atMinutes(date, minute)) : null);
   const long = spans?.long ?? day!.long, main = day?.main ?? [...spans!.soon, ...spans!.rest], split = isToday && spans && spans.soon.length + spans.rest.length > 0 ? spans : null, longShut = long.filter((i) => cannotRide(verdict(i).kind)).length;
@@ -107,11 +109,11 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
   const pickDate = (label: string, value: string, change: (d: string) => void, min: string) => <label className="date-input"><span className="sr">{label}</span><input type="date" value={value} min={min} onChange={(e) => { const v = e.target.value; if (isDate(v) && v >= HISTORY_START) change(v); }} /></label>;
 
   // 從地圖點選時，把清單捲到那一筆（只捲清單，不動整頁）
-  const list = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null), hasLive = live !== null;
   useEffect(() => {
     const el = selected && document.getElementById(`c-${selected}`), box = list.current;
     if (el && box) box.scrollTo({ top: el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 8 });
-  }, [selected, data.state]);
+  }, [selected, data.state, hasLive]); // 即時封閉比較晚到，到了再捲一次
 
   const spanText = until ? (range && isToday ? RANGES[range][0] : `${shortDate(date)} 到 ${shortDate(until)}`) : "", dayText = until ? spanText : pressed === "today" ? `今天 ${shortDate(date)}（${weekdayName(date).slice(1)}）` : pressed === "tomorrow" ? `明天 ${shortDate(date)}（${weekdayName(date).slice(1)}）` : longDate(date);
   const reach = useReach(), past = end < today, noRecord = past && (!RECORDS_COMPLETE_FROM || date < RECORDS_COMPLETE_FROM), placeText = county ? COUNTIES[county] : "全台";
@@ -165,9 +167,10 @@ function Loaded({ now, today, first }: { now: number; today: string; first: Firs
         <div className="panel-scroll" ref={list}>
           <Stale now={now} />
           {isToday && roads && live?.roads.state === "unavailable" && <RoadsGone />}
+          {roads && still.length > 0 && <div className="warn" role="status"><p><b>現在的省道即時封閉，公告到這一天還沒解除：</b></p><ul className="still">{still.map((c) => <li key={c.id}>{c.title}（到 {shortDate(isoDate(c.windows[0]!.end))} {c.windows[0]!.end.slice(11, 16)}）</li>)}</ul><button type="button" className="chip" onClick={() => setDate(today)}>看今天的封路</button></div>}
           {data.state === "loading" && <p className="count" role="status">{params.size === 0 && !county ? FIRST_TEXT : "載入封路資料"}</p>}
           {data.state === "error" && <div className="warn" role="alert"><p>封路資料載入失敗，目前無法判斷有沒有封路。</p><button type="button" className="chip" onClick={data.retry}>重新載入</button></div>}
-          {data.state === "ready" && <p className="count" role="status">{items.length ? `${spanText || (isToday ? "今天" : shortDate(date))}${placeText}查到 ${items.length} 項封路${until || minute === null ? "" : `（${clock(minute)}）`}` : cats.length || (!until && minute !== null) ? "這個篩選條件下沒有查到封路" : noRecord ? (until ? "沒有這段期間的紀錄" : "沒有這天的紀錄") : `${spanText || (isToday ? "今天" : shortDate(date))}${placeText}沒有查到已公告的封路`}</p>}
+          {data.state === "ready" && <p className="count" role="status">{items.length ? `${spanText || (isToday ? "今天" : `${shortDate(date)} `)}${placeText}查到 ${items.length} 項封路${until || minute === null ? "" : `（${clock(minute)}）`}` : cats.length || (!until && minute !== null) ? "這個篩選條件下沒有查到封路" : noRecord ? (until ? "沒有這段期間的紀錄" : "沒有這天的紀錄") : `${spanText || (isToday ? "今天" : shortDate(date))}${placeText}沒有查到已公告的封路`}</p>}
           {county ? <p className="level"><b>{LEVEL_NAME[levelOf(county, reach)]}</b>{levelText(county, reach)}{data.state === "ready" && !items.length && !noRecord && <span>{emptyText(county, reach)}</span>}</p>
             : <p className="level">{data.state === "ready" && !items.length && !noRecord && <span>沒有查到不代表沒有封路。</span>}各縣市的資料完整程度不同，<Link href="/about#coverage" prefetch={false}>看各縣市收錄情況</Link></p>}
           {isToday && (roads || cats.includes("floodgate")) && <LiveRoads compact now={now} live={live} listed={liveCount} items={alerts} day={date} selected={selected} onSelect={select} roads={roads} gates={!cats.length || cats.includes("floodgate")} />}
